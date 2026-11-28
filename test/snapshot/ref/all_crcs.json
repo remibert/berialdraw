@@ -4067,7 +4067,7 @@
 		"$(ui.tests)/out/sample_icon_list_1.svg" : 
 		{
 			"scale_2" : 3751602676,
-			"scale_1" : 126760762
+			"scale_1" : 1971304011
 		},
 		"$(ui.tests)/out/sample_buton_1.svg" : 
 		{
@@ -5774,5 +5774,9 @@
 		"$(ui.tests)/out/calendar6.svg" : 
 		{
 			"scale_1" : 4178631269
+		},
+		"$(ui.tests)/out/sample_calendar_1.svg" : 
+		{
+			"scale_1" : 3542637172
 		}
 	}

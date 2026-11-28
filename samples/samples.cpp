@@ -12,6 +12,7 @@ struct MenuBinding {
 static const MenuBinding menu_bindings[] = {
 	{"Button",      "$(ui.icons)/view_agenda.icn",        sample_button      },
 	{"Canvas",      "$(ui.icons)/draw_abstract.icn",      sample_canvas      },
+	{"Calendar",    "$(ui.icons)/calendar_month.icn",     sample_calendar    },
 	{"Column",      "$(ui.icons)/table_rows_narrow.icn",  sample_column      },
 	{"Combo",       "$(ui.icons)/sort.icn",               sample_combo       },
 	{"Edit",        "$(ui.icons)/text_fields_alt.icn",    sample_edit        },

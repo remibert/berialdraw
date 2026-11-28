@@ -5,6 +5,7 @@ from samples.menu_dialog import MenuDialog
 
 from samples.sample_button import sample_button
 from samples.sample_canvas import sample_canvas
+from samples.sample_calendar import sample_calendar
 from samples.sample_column import sample_column
 from samples.sample_edit import sample_edit
 from samples.sample_grid import sample_grid
@@ -32,6 +33,7 @@ from samples.sample_popup import sample_popup
 menu_bindings = [
 	("Button",      "$(ui.icons)/view_agenda.icn",        sample_button),
 	("Canvas",      "$(ui.icons)/draw_abstract.icn",      sample_canvas),
+	("Calendar",    "$(ui.icons)/calendar_month.icn",     sample_calendar),
 	("Column",      "$(ui.icons)/table_rows_narrow.icn",  sample_column),
 	("Combo",       "$(ui.icons)/sort.icn",                sample_combo),
 	("Edit",        "$(ui.icons)/text_fields_alt.icn",    sample_edit),

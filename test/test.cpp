@@ -109,6 +109,11 @@ namespace berialdraw
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
 				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
 
+			String calendar_test =
+				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_calendar_%d.svg'},"
+				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+
 			String column_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_column_%d.svg'},"
 				"{'type':'touch','x':296,'y': 68,'state':'down'},"
@@ -669,6 +674,7 @@ namespace berialdraw
 				script += icon_list_test;
 				script += focus_on("Button")      + enter_test + button_test     + exit_test;
 				script += focus_on("Canvas")      + enter_test + canvas_test     + exit_test;
+				script += focus_on("Calendar")    + enter_test + calendar_test   + exit_test;
 				script += focus_on("Column")      + enter_test + column_test     + exit_test;
 				script += focus_on("Combo")       + enter_test + combo_test      + exit_test;
 				script += focus_on("Edit")        + enter_test + edit_test       + exit_test;

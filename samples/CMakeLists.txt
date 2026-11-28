@@ -25,6 +25,7 @@ set(SRCS_SAMPLE
 	sample_tab_view.cpp
 	sample_picture.cpp
 	sample_combo.cpp
+	sample_calendar.cpp
 	sample_list.cpp
 	sample_popup.cpp
 	sample_window.cpp
