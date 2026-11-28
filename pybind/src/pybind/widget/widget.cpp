@@ -1,6 +1,6 @@
 #include "pybind/pyberialdraw.hpp"
 void bind_widget(pybind11::module_& m) {
-    pybind11::class_<berialdraw::Widget, berialdraw::CommonStyle, berialdraw::WidgetStyle>(m, "Widget")
+    pybind11::class_<berialdraw::Widget, berialdraw::CommonStyle, berialdraw::WidgetStyle, berialdraw::PaddingStyle>(m, "Widget")
         // Properties (read-only)
         .def_property_readonly("parent", &berialdraw::Widget::parent, pybind11::return_value_policy::reference_internal)
         .def_property_readonly("root", &berialdraw::Widget::root, pybind11::return_value_policy::reference_internal)
