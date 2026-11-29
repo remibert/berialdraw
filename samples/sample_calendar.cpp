@@ -20,7 +20,7 @@ public:
 		m_selected_date = new Label(content);                               // Show the currently selected date.
 		m_selected_date->margin(8);                                         // Add spacing around the date preview.
 
-		Calendar * calendar = new Calendar(content);                        // Create a calendar initialized to today's date.
+		Calendar * calendar = new Calendar(content, CalendarDate{2026, 11, 28}); // Use a fixed date for reproducible automated snapshots.
 		calendar->margin(8);                                                // Separate the calendar from the preview.
 		calendar->bind(this, &SampleCalendar::on_date_changed);             // Listen for date changes from the calendar.
 		update_selected_date(calendar->date());                             // Display the initial selection immediately.

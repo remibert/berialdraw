@@ -2,41 +2,30 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Test",
-            "type": "cppdbg",
-            "request": "launch",
-            "program": "/Users/remi/Downloads/build/samples/app_unitary_test",
-            "args": [],
-            "stopAtEntry": false,
-            "targetArchitecture": "arm64",
-            "cwd": "${workspaceFolder}",
-            "environment": [],
-            "MIMode": "lldb"
+            "name"              : "Test",
+            "program"           : "/Users/remi/Downloads/build/samples/app_unitary_test",
+            "args"              : [],
+            "cwd"               : "${workspaceFolder}",
+            "environment"       : [],
+
+            "type"              : "cppdbg",
+            "MIMode"            : "lldb",
+            "request"           : "launch",
+            "stopAtEntry"       : false,
+            // "targetArchitecture": "arm64",
         },
         {
-            "name": "Sample",
-            "type": "cppdbg",
-            "request": "launch",
-            "program": "/Users/remi/Downloads/build/samples/app_sample",
-            "args": [],
-            "stopAtEntry": false,
-            "targetArchitecture": "arm64",
-            "cwd": "${workspaceFolder}",
-            "environment": [],
-            "MIMode": "lldb"
-        },
-        {
-            "name": "C/C++: clang Générer et déboguer le fichier actif",
-            "type": "cppdbg",
-            "request": "launch",
-            "program": "${fileDirname}/${fileBasenameNoExtension}",
-            "args": [],
-            "stopAtEntry": false,
-            "cwd": "${fileDirname}",
-            "environment": [],
-            "externalConsole": false,
-            "MIMode": "lldb",
-            "preLaunchTask": "C/C++: clang générer le fichier actif"
+            "name"              : "Sample",
+            "program"           : "/Users/remi/Downloads/build/samples/app_sample",
+            "args"              : [],
+            "cwd"               : "${workspaceFolder}",
+            "environment"       : [],
+
+            "type"              : "cppdbg",
+            "MIMode"            : "lldb",
+            "request"           : "launch",
+            "stopAtEntry"       : false,
+            // "targetArchitecture": "arm64",
         }
     ]
 }
