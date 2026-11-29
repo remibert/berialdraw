@@ -130,8 +130,6 @@ void Radio::paint(const Region & parent_region)
 	// If widget visible
 	if (region.is_inside(m_backclip.position(), m_backclip.size()) != Overlap::OUT)
 	{
-		Dim thickness = (m_focused == 0 ? m_thickness: m_thickness + (m_focus_thickness<<6));
-
 		UIManager::renderer()->region(region);
 
 		// Draw checkbox box
@@ -148,7 +146,7 @@ void Radio::paint(const Region & parent_region)
 		}
 		
 		// Paint text to the right
-		if(m_text.size() > 0)
+		if (m_text.size() > 0)
 		{
 			select_font();
 			region.intersect(m_text_foreclip);
