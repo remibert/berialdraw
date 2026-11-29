@@ -68,6 +68,8 @@ namespace berialdraw
 		Area m_text_backclip;
 		Area m_radio_foreclip;
 		TextBox m_text_box;
+		FontPtr m_radio_mark_font;
+		TextBox m_radio_mark_text_box;
 		Size m_text_size;
 /// @endcond
 	};

@@ -137,37 +137,14 @@ void Radio::paint(const Region & parent_region)
 		// Draw checkbox box
 		paint_background(m_radio_foreclip, *(CommonStyle*)this, *(BorderStyle*)this);
 
-		// Draw check mark if checked
-		if (m_checked)
+		// Draw the configured radio mark when checked
+		if (m_checked && m_radio_mark.size() > 0)
 		{
 			Area area_radio(m_radio_foreclip);
 			area_radio.size().decrease_q6(m_radio_padding << 1, m_radio_padding << 1);
 			area_radio.position().move_q6(m_radio_padding, m_radio_padding);
-
-			// Parse and draw the radio sketch using VectorScript
-			if (m_radio_sketch.size() > 0)
-			{
-				Polygon polygon(0);
-				VectorsScript script(m_radio_sketch.c_str(), polygon);
-				
-				if (script.parse() == VectorsScript::SUCCESS)
-				{
-					Coord resolution = script.get('R');
-
-					// Render the radio mark polygon in the specified color
-					polygon.color(stated_color(m_radio_color));
-
-					Coord min_size = min(area_radio.size().width_q6(), area_radio.size().height_q6());
-					polygon.zoom_q6((min_size << 6)/resolution);
-
-					UIManager::renderer()->draw(polygon, Point(area_radio.position().x_q6(), area_radio.position().y_q6(),false));
-				}
-			}
-			else
-			{
-				// Default radio mark (simple square)
-				RectRenderer::paint_round_rect(area_radio, m_radius,stated_color(m_radio_color));
-			}
+			paint_indicator_mark(region, area_radio, m_radio_mark, font_familly(),
+				stated_color(m_radio_color), m_radio_mark_font, m_radio_mark_text_box);
 		}
 		
 		// Paint text to the right

@@ -68,14 +68,11 @@ namespace berialdraw
 		void check_color(uint32_t col, uint8_t alpha);
 
 
-		/** Get the check mark sketch (VectorScript) */
-		inline const String & check_sketch() const
-		{
-			return m_check_sketch;
-		}
+		/** Get the check mark text, including optional rich-text tags */
+		const String & check_mark() const { return m_check_mark; }
 
-		/** Set the check mark sketch (VectorScript) */
-		void check_sketch(const String & sketch);
+		/** Set the check mark text, including optional rich-text tags */
+		void check_mark(const String & mark);
 
 		/** Get the text padding in pixels */
 		inline Dim text_padding() const
@@ -95,7 +92,7 @@ namespace berialdraw
 		Size m_checkbox_size;
 		Dim m_check_padding = 2<<6;
 		uint32_t m_check_color = 0xFF000000;
-		String m_check_sketch;
+		String m_check_mark;
 		Dim m_text_padding = 2 << 6;
 /// @endcond
 	}; 

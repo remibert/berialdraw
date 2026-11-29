@@ -14,7 +14,7 @@ void RadioStyle::serialize(JsonIterator & it)
 	it[q6(StyleNames::RADIO_PADDING)]      = m_radio_padding >> 6;
 	it[q6(StyleNames::RADIO_TEXT_PADDING)] = m_text_padding >> 6;
 	it[StyleNames::RADIO_COLOR]        = m_radio_color;
-	it[StyleNames::RADIO_SKETCH]       = m_radio_sketch.c_str();
+	it[StyleNames::RADIO_MARK]         = m_radio_mark.c_str();
 	it[StyleNames::RADIO_GROUP]        = m_group.c_str();
 }
 
@@ -23,7 +23,7 @@ void RadioStyle::unserialize(JsonIterator & it)
 {
 	m_radio_size.unserialize(StyleNames::RADIO_SIZE, it);
 	m_radio_color  = (int)(it[StyleNames::RADIO_COLOR] | (int)m_radio_color);
-	m_radio_sketch = it[StyleNames::RADIO_SKETCH] | m_radio_sketch.c_str();
+	m_radio_mark = it[StyleNames::RADIO_MARK] | m_radio_mark.c_str();
 	berialdraw::unserialize(q6(StyleNames::RADIO_PADDING), it, m_radio_padding);
 	berialdraw::unserialize(q6(StyleNames::RADIO_TEXT_PADDING), it, m_text_padding);
 	m_group = it[StyleNames::RADIO_GROUP] | m_group.c_str();
@@ -45,7 +45,7 @@ void RadioStyle::set(const RadioStyle & other)
 		m_radio_size   = other.m_radio_size;
 		m_radio_padding= other.m_radio_padding;
 		m_radio_color  = other.m_radio_color;
-		m_radio_sketch = other.m_radio_sketch;
+		m_radio_mark   = other.m_radio_mark;
 		m_text_padding = other.m_text_padding;
 		m_group        = other.m_group;
 	}
@@ -92,11 +92,11 @@ void RadioStyle::radio_color(uint32_t col)
 	m_radio_color = col;
 }
 
-/** Set the radio indicator sketch (VectorScript) */
-void RadioStyle::radio_sketch(const String & sketch)
+/** Set the radio indicator text, including optional rich-text tags */
+void RadioStyle::radio_mark(const String & mark)
 {
 	UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
-	m_radio_sketch = sketch;
+	m_radio_mark = mark;
 }
 
 /** Set the radio group name */

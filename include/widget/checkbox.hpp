@@ -64,6 +64,8 @@ namespace berialdraw
 		Area m_text_foreclip;
 		Area m_check_foreclip;
 		TextBox m_text_box;
+		FontPtr m_check_mark_font;
+		TextBox m_check_mark_text_box;
 		Size m_text_size;
 		bool m_selected = false;
 /// @endcond

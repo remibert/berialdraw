@@ -130,44 +130,21 @@ void Checkbox::paint(const Region & parent_region)
 	// If widget visible
 	if (region.is_inside(m_backclip.position(), m_backclip.size()) != Overlap::OUT)
 	{
-		Dim thickness = (m_focused == 0 ? m_thickness: m_thickness + (m_focus_thickness<<6));
+		// Dim thickness = (m_focused == 0 ? m_thickness: m_thickness + (m_focus_thickness<<6));
 
 		UIManager::renderer()->region(region);
 
 		// Draw checkbox box
 		paint_background(m_check_foreclip, *(CommonStyle*)this, *(BorderStyle*)this);
 
-		// Draw check mark if checked
-		if (m_checked)
+		// Draw the configured check mark when checked
+		if (m_checked && m_check_mark.size() > 0)
 		{
 			Area area_check(m_check_foreclip);
 			area_check.size().decrease_q6(m_check_padding << 1, m_check_padding << 1);
 			area_check.position().move_q6(m_check_padding, m_check_padding);
-
-			// Parse and draw the check sketch using VectorScript
-			if (m_check_sketch.size() > 0)
-			{
-				Polygon polygon(0);
-				VectorsScript script(m_check_sketch.c_str(), polygon);
-				
-				if (script.parse() == VectorsScript::SUCCESS)
-				{
-					Coord resolution = script.get('R');
-
-					// Render the check mark polygon in the specified color
-					polygon.color(stated_color(m_check_color));
-
-					Coord min_size = min(area_check.size().width_q6(), area_check.size().height_q6());
-					polygon.zoom_q6((min_size << 6)/resolution);
-
-					UIManager::renderer()->draw(polygon, Point(area_check.position().x_q6(), area_check.position().y_q6(),false));
-				}
-			}
-			else
-			{
-				// Default check mark (simple square)
-				RectRenderer::paint_round_rect(area_check, m_radius,stated_color(m_check_color));
-			}
+			paint_indicator_mark(region, area_check, m_check_mark, font_familly(),
+				stated_color(m_check_color), m_check_mark_font, m_check_mark_text_box);
 		}
 		
 		// Paint text to the right

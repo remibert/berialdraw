@@ -15,6 +15,8 @@ namespace berialdraw
 		UIManager::colors()->palette(Color::PALETTE_LIME);
 
 #if defined(_DEBUG) && defined(ALL_TESTS)
+		Radio::test();
+		Checkbox::test();
 		Calendar::test();
 
 		// Widget

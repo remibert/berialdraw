@@ -41,13 +41,14 @@ bool TextBox::has_spacers() const
 }
 
 void TextBox::parse(const Area & text_area, Font & font, String & text, 
-	uint32_t cursor_pos, uint32_t sel_start, uint32_t sel_end, Align text_align, bool text_changed)
+	uint32_t cursor_pos, uint32_t sel_start, uint32_t sel_end, Align text_align,
+	bool text_changed, const Size * path_size_override)
 {
 	// If the text has changed
 	if (text_changed)
 	{
 		// Parse rich text
-		m_rich_text.parse(text, font, 0, !m_ignore_tags);
+		m_rich_text.parse(text, font, 0, !m_ignore_tags, path_size_override);
 	}
 
 	const String & clean = m_rich_text.clean_text();

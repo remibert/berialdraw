@@ -237,6 +237,11 @@ namespace berialdraw
 			Area& text_foreclip, Area& element_foreclip, Align text_align_with_bottom,
 			Extend extend);
 
+		/** Paint a rich-text indicator centered and clipped to its element area */
+		void paint_indicator_mark(const Region & parent_region, const Area & area,
+			String & mark, const String & font_family, uint32_t color,
+			FontPtr & font, TextBox & text_box);
+
 		// New placement pipeline methods
 
 		/** Check if the widget has any axis of position explicitly defined */

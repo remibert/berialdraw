@@ -32,7 +32,7 @@ namespace berialdraw
 		// Checkbox style
 		static constexpr char CHECKBOX_PADDING[] = "check_padding";
 		static constexpr char CHECKBOX_COLOR[] = "check_color";
-		static constexpr char CHECKBOX_SKETCH[] = "check_sketch";
+		static constexpr char CHECKBOX_MARK[] = "check_mark";
 		static constexpr char CHECKBOX_SIZE[] = "checkbox_size";
 		static constexpr char CHECKBOX_TEXT_PADDING[] = "text_padding";
 
@@ -93,7 +93,7 @@ namespace berialdraw
 		// Radio style
 		static constexpr char RADIO_PADDING[] = "radio_padding";
 		static constexpr char RADIO_COLOR[] = "radio_color";
-		static constexpr char RADIO_SKETCH[] = "radio_sketch";
+		static constexpr char RADIO_MARK[] = "radio_mark";
 		static constexpr char RADIO_GROUP[] = "group";
 		static constexpr char RADIO_SIZE[] = "radio_size";
 		static constexpr char RADIO_TEXT_PADDING[] = "text_padding";

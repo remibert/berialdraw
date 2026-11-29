@@ -49,7 +49,8 @@ namespace berialdraw
 		@param raw_text  The text containing formatting tags
 		@param default_font  The default font used when no span overrides it
 		@param default_color  The default text color */
-		void parse(const String & raw_text, Font & default_font, uint32_t default_color, bool parse_tags = true);
+		void parse(const String & raw_text, Font & default_font, uint32_t default_color,
+			bool parse_tags = true, const Size * path_size_override = 0);
 
 		/** Get the clean text (without formatting tags) */
 		const String & clean_text() const;
@@ -103,13 +104,15 @@ namespace berialdraw
 		uint32_t span_index_at(uint32_t clean_index) const;
 
 		/** Parse a JSON formatting tag using TextStyle and create a font span */
-		void parse_tag(const String & tag_content, Font & default_font, uint32_t default_color, TextSpan & span);
+		void parse_tag(const String & tag_content, Font & default_font, uint32_t default_color,
+			TextSpan & span, const Size * path_size_override);
 
 		/** Compute each line's height, baseline, and inline-image offsets */
 		void calculate_line_heights();
 
 		/** Load an inline sketch or vector path from a formatting tag */
-		void parse_image_tag(Json & json, JsonIterator & it, TextSpan & span);
+		void parse_image_tag(Json & json, JsonIterator & it, TextSpan & span,
+			const Size * path_size_override);
 
 		/** Apply font and color properties from a formatting tag */
 		void parse_style_tag(JsonIterator & it, Font & default_font, uint32_t default_color, TextSpan & span);

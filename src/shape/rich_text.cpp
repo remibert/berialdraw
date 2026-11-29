@@ -9,7 +9,8 @@ RichText::~RichText()
 }
 
 /** Parse a raw text string with inline formatting tags */
-void RichText::parse(const String & raw_text, Font & default_font, uint32_t default_color, bool parse_tags)
+void RichText::parse(const String & raw_text, Font & default_font, uint32_t default_color,
+	bool parse_tags, const Size * path_size_override)
 {
 	m_clean_text = "";
 	clear_spans();
@@ -57,7 +58,7 @@ void RichText::parse(const String & raw_text, Font & default_font, uint32_t defa
 						close_span(span, clean_index);
 						TextSpan new_span;
 						new_span.start = clean_index;
-						parse_tag(tag_content, default_font, default_color, new_span);
+						parse_tag(tag_content, default_font, default_color, new_span, path_size_override);
 
 						// If an image is in rich text
 						if (new_span.image != 0)
@@ -442,7 +443,7 @@ uint32_t RichText::span_index_at(uint32_t clean_index) const
 
 /** Parse a JSON formatting tag using TextStyle and create a font span */
 void RichText::parse_tag(const String & tag_content, Font & default_font, 
-	uint32_t default_color, TextSpan & span)
+	uint32_t default_color, TextSpan & span, const Size * path_size_override)
 {
 	init_default_span(span, span.start, default_font, default_color);
 
@@ -468,7 +469,7 @@ void RichText::parse_tag(const String & tag_content, Font & default_font,
 
 		if (it.exists(StyleNames::TEXT_SKETCH) || it.exists(StyleNames::TEXT_PATH))
 		{
-			parse_image_tag(json, it, span);
+			parse_image_tag(json, it, span, path_size_override);
 		}
 		else if (it.exists(StyleNames::TEXT_FONT_FAMILY) || it.exists(StyleNames::TEXT_FONT_SIZE) || 
 			it.exists(StyleNames::TEXT_COLOR))
@@ -487,7 +488,8 @@ void RichText::parse_tag(const String & tag_content, Font & default_font,
 }
 
 /** Load an inline sketch or vector path from a formatting tag */
-void RichText::parse_image_tag(Json & json, JsonIterator & it, TextSpan & span)
+void RichText::parse_image_tag(Json & json, JsonIterator & it, TextSpan & span,
+	const Size * path_size_override)
 {
 	String align = it[StyleNames::COMMON_ALIGN] | "bottom";
 	span.image_center = align == "center";
@@ -517,6 +519,10 @@ void RichText::parse_image_tag(Json & json, JsonIterator & it, TextSpan & span)
 		{
 			Size image_size = span.image->image_size();
 			image_size.unserialize(StyleNames::COMMON_SIZE, it);
+			if (it.exists(StyleNames::TEXT_PATH) && path_size_override != 0)
+			{
+				image_size = *path_size_override;
+			}
 			span.image->image_size(image_size);
 			span.image->image_color((uint32_t)(it[StyleNames::COMMON_COLOR] | (int)Color::TRANSPARENT));
 		}

@@ -61,11 +61,11 @@ namespace berialdraw
 		/** Set the radio indicator color */
 		void radio_color(uint32_t col);
 
-		/** Get the radio indicator sketch (VectorScript) */
-		const String & radio_sketch() const { return m_radio_sketch; }
+		/** Get the radio indicator text, including optional rich-text tags */
+		const String & radio_mark() const { return m_radio_mark; }
 
-		/** Set the radio indicator sketch (VectorScript) */
-		void radio_sketch(const String & sketch);
+		/** Set the radio indicator text, including optional rich-text tags */
+		void radio_mark(const String & mark);
 
 		/** Get the text padding in pixels */
 		inline Dim text_padding() const
@@ -84,7 +84,7 @@ namespace berialdraw
 		Size m_radio_size;
 		Dim m_radio_padding = 2<<6;
 		uint32_t m_radio_color = 0xFF000000;
-		String m_radio_sketch;
+		String m_radio_mark;
 		String m_group;
 		Dim m_text_padding = 2 << 6;
 /// @endcond

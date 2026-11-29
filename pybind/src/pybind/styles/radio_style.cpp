@@ -24,14 +24,14 @@ void bind_radio_style(py::module& m) {
         static_cast<void (berialdraw::RadioStyle::*)(uint32_t)>(&berialdraw::RadioStyle::radio_color),
         "Radio indicator color");
     
-    cls.def_property(berialdraw::StyleNames::RADIO_SKETCH,
-        [](berialdraw::RadioStyle& self) -> std::string { 
-            return self.radio_sketch().c_str(); 
+    cls.def_property(berialdraw::StyleNames::RADIO_MARK,
+        [](berialdraw::RadioStyle& self) -> std::string {
+            return self.radio_mark().c_str();
         },
-        [](berialdraw::RadioStyle& self, const std::string& value) { 
-            self.radio_sketch(berialdraw::String(value.c_str())); 
-        }, 
-        "Radio indicator sketch (VectorScript)");
+        [](berialdraw::RadioStyle& self, const std::string& value) {
+            self.radio_mark(berialdraw::String(value.c_str()));
+        },
+        "Radio indicator text or rich-text content");
     
     cls.def_property(berialdraw::StyleNames::RADIO_GROUP,
         [](berialdraw::RadioStyle& self) -> std::string { 

@@ -14,7 +14,7 @@ void CheckboxStyle::serialize(JsonIterator & it)
 	it[q6(StyleNames::CHECKBOX_PADDING)]      = m_check_padding >> 6;
 	it[q6(StyleNames::CHECKBOX_TEXT_PADDING)] = m_text_padding >> 6;
 	it[StyleNames::CHECKBOX_COLOR]        = m_check_color;
-	it[StyleNames::CHECKBOX_SKETCH]       = m_check_sketch.c_str();
+	it[StyleNames::CHECKBOX_MARK]         = m_check_mark.c_str();
 }
 
 /** Unserialize the content of widget from json */
@@ -24,7 +24,7 @@ void CheckboxStyle::unserialize(JsonIterator & it)
 	berialdraw::unserialize(q6(StyleNames::CHECKBOX_PADDING), it, m_check_padding);
 	berialdraw::unserialize(q6(StyleNames::CHECKBOX_TEXT_PADDING), it, m_text_padding);
 	m_check_color = (int)(it[StyleNames::CHECKBOX_COLOR] | (int)m_check_color);
-	m_check_sketch = it[StyleNames::CHECKBOX_SKETCH] | m_check_sketch.c_str();
+	m_check_mark = it[StyleNames::CHECKBOX_MARK] | m_check_mark.c_str();
 }
 
 /** Copy operator */
@@ -42,7 +42,7 @@ void CheckboxStyle::set(const CheckboxStyle & other)
 		m_checkbox_size = other.m_checkbox_size;
 		m_check_padding = other.m_check_padding;
 		m_check_color   = other.m_check_color;
-		m_check_sketch  = other.m_check_sketch;
+		m_check_mark    = other.m_check_mark;
 		m_text_padding  = other.m_text_padding;
 		UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
 	}
@@ -95,11 +95,11 @@ void CheckboxStyle::check_color(uint32_t col, uint8_t alpha)
 	m_check_color = (col & 0xFFFFFF) | (((uint32_t)(alpha)) << 24);
 }
 
-/** Set the check mark sketch (VectorScript) */
-void CheckboxStyle::check_sketch(const String & sketch)
+/** Set the check mark text, including optional rich-text tags */
+void CheckboxStyle::check_mark(const String & mark)
 {
 	UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
-	m_check_sketch = sketch;
+	m_check_mark = mark;
 }
 
 /** Set the text padding in pixels */

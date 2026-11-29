@@ -25,12 +25,12 @@ void bind_checkbox_style(py::module& m) {
         static_cast<void (berialdraw::CheckboxStyle::*)(uint32_t, uint8_t)>(&berialdraw::CheckboxStyle::check_color),
         "Check mark color");
     
-    cls.def_property("check_sketch",
-        [](berialdraw::CheckboxStyle& self) -> std::string { 
-            return self.check_sketch().c_str(); 
+    cls.def_property(berialdraw::StyleNames::CHECKBOX_MARK,
+        [](berialdraw::CheckboxStyle& self) -> std::string {
+            return self.check_mark().c_str();
         },
-        [](berialdraw::CheckboxStyle& self, const std::string& value) { 
-            self.check_sketch(berialdraw::String(value.c_str())); 
-        }, 
-        "Check mark sketch (VectorScript)");
+        [](berialdraw::CheckboxStyle& self, const std::string& value) {
+            self.check_mark(berialdraw::String(value.c_str()));
+        },
+        "Check mark text or rich-text content");
 }

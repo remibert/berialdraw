@@ -685,6 +685,43 @@ void Widget::place_text_with_element(
 	}
 }
 
+/** Paint a rich-text indicator centered and clipped to its element area */
+void Widget::paint_indicator_mark(const Region & parent_region, const Area & area,
+	String & mark, const String & font_family, uint32_t color,
+	FontPtr & font, TextBox & text_box)
+{
+	if (mark.size() > 0)
+	{
+		Size font_size;
+		font_size.set_q6(area.size().width_q6(), area.size().height_q6());
+		font = UIManager::fonts()->select(font_family, font_size);
+
+		if (font.get())
+		{
+			// Indicator paths use a 24 px reference canvas; legacy vectors span 16 px.
+			Size path_size;
+			path_size.set_q6(
+				(Dim)(((uint64_t)area.size().width_q6() * 3) / 2),
+				(Dim)(((uint64_t)area.size().height_q6() * 3) / 2));
+
+			Area text_area;
+			text_box.parse(text_area, *font.get(), mark,
+				UINT32_MAX, UINT32_MAX, UINT32_MAX, Align::ALIGN_LEFT, true, &path_size);
+
+			Size mark_size = text_box.content_size();
+			Point mark_position(area.position());
+			mark_position.move_q6(
+				((Coord)area.size().width_q6() - (Coord)mark_size.width_q6()) / 2,
+				((Coord)area.size().height_q6() - (Coord)mark_size.height_q6()) / 2);
+
+			Region mark_region(parent_region);
+			mark_region.intersect(area);
+			UIManager::renderer()->region(mark_region);
+			text_box.paint(*font.get(), mark, mark_position, area, color);
+		}
+	}
+}
+
 
 /** Indicates whether the widget is positioned absolutely */
 bool Widget::is_absolute()
