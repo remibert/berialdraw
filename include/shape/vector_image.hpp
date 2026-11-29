@@ -100,6 +100,10 @@ namespace berialdraw
 
 		/** Set the resolution with a precision of 64th of a pixel */
 		void resolution_q6(Dim w, Dim h=0);
+		void resolution_f(float w, float h=0.0f)
+		{
+			resolution_q6(float_to_q6<Dim>(w), float_to_q6<Dim>(h));
+		}
 
 		/** Get the filename value */
 		const String & filename() const;
@@ -116,6 +120,7 @@ namespace berialdraw
 		/** Zoom (Q6) fitting the resolution into size; returns zoom_q6 unchanged if size is undefined
 		@param size Target size*/
 		Dim fit_zoom_q6(const Size & size) const;
+		float fit_zoom_f(const Size & size) const { return q6_to_float(fit_zoom_q6(size)); }
 
 		/** Size of the image once zoomed
 		@param zoom_q6 Zoom value shifted by 6 bits */

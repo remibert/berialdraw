@@ -7,14 +7,14 @@ void bind_scroll_view(pybind11::module_& m) {
     cls.def(pybind11::init<berialdraw::Widget*>(), pybind11::return_value_policy::reference_internal, pybind11::keep_alive<1, 2>());
 
     // Size and position properties using helpers
-    bind_size_property<berialdraw::ScrollView>(cls, "scroll_size",
+    bind_size_from_values_property<berialdraw::ScrollView>(cls, "scroll_size",
         &berialdraw::ScrollView::scroll_size,
-        static_cast<void (berialdraw::ScrollView::*)(berialdraw::Dim, berialdraw::Dim)>(&berialdraw::ScrollView::scroll_size),
+        static_cast<void (berialdraw::ScrollView::*)(const berialdraw::Size&)>(&berialdraw::ScrollView::scroll_size),
         "Scroll size: int (square) or (width, height)");
 
-    bind_point_property<berialdraw::ScrollView>(cls, "scroll_position",
+    bind_point_from_values_property<berialdraw::ScrollView>(cls, "scroll_position",
         &berialdraw::ScrollView::scroll_position,
-        static_cast<void (berialdraw::ScrollView::*)(berialdraw::Coord, berialdraw::Coord)>(&berialdraw::ScrollView::scroll_position),
+        static_cast<void (berialdraw::ScrollView::*)(const berialdraw::Point&)>(&berialdraw::ScrollView::scroll_position),
         "Scroll position as (x, y) tuple");
 
     cls.def("content_size", &berialdraw::ScrollView::content_size, PYBIND11_RELEASE_GIL)

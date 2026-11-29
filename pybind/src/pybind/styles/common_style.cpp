@@ -11,6 +11,7 @@ void bind_common_style(pybind11::module_& m) {
         static_cast<void (berialdraw::CommonStyle::*)(berialdraw::Dim, berialdraw::Dim)>(&berialdraw::CommonStyle::margin),
         static_cast<void (berialdraw::CommonStyle::*)(berialdraw::Dim, berialdraw::Dim, berialdraw::Dim, berialdraw::Dim)>(&berialdraw::CommonStyle::margin),
         &berialdraw::CommonStyle::margin_q6,
+        &berialdraw::CommonStyle::margin_f,
         "Margin: int/float (all), (horizontal, vertical), or (top,left,bottom,right); float for high precision");
 
     // point properties: center and position
@@ -18,12 +19,14 @@ void bind_common_style(pybind11::module_& m) {
         &berialdraw::CommonStyle::center,
         static_cast<void (berialdraw::CommonStyle::*)(berialdraw::Coord, berialdraw::Coord)>(&berialdraw::CommonStyle::center),
         &berialdraw::CommonStyle::center_q6,
+        &berialdraw::CommonStyle::center_f,
         "Center as (x, y) tuple, float for high precision");
 
     bind_point_property(cls, berialdraw::StyleNames::COMMON_POSITION,
         &berialdraw::CommonStyle::position,
         static_cast<void (berialdraw::CommonStyle::*)(berialdraw::Coord, berialdraw::Coord)>(&berialdraw::CommonStyle::position),
         &berialdraw::CommonStyle::position_q6,
+        &berialdraw::CommonStyle::position_f,
         "Position as (x, y) tuple, float for high precision");
 
     // size property using generic pair binder
@@ -31,6 +34,7 @@ void bind_common_style(pybind11::module_& m) {
         &berialdraw::CommonStyle::size,
         static_cast<void (berialdraw::CommonStyle::*)(berialdraw::Dim, berialdraw::Dim)>(&berialdraw::CommonStyle::size),
         &berialdraw::CommonStyle::size_q6,
+        &berialdraw::CommonStyle::size_f,
         "Size: int/float (square) or (width, height); float for high precision");
 
     // The remaining simple properties
@@ -41,8 +45,9 @@ void bind_common_style(pybind11::module_& m) {
         "Color (accepts both uint32_t and Color enum)");
     bind_precision_property<berialdraw::CommonStyle, berialdraw::Coord>(cls, berialdraw::StyleNames::COMMON_ANGLE,
         &berialdraw::CommonStyle::angle,
-        &berialdraw::CommonStyle::angle,
         &berialdraw::CommonStyle::angle_q6,
+        &berialdraw::CommonStyle::angle,
+        &berialdraw::CommonStyle::angle_f,
         "Rotation angle (int for normal, float for high precision)");
     cls.def_property(berialdraw::StyleNames::COMMON_ALIGN,
         [](berialdraw::CommonStyle& self) -> berialdraw::Align { return self.align(); },

@@ -105,6 +105,7 @@ namespace berialdraw
 		The scale is defined in the class constructor.
 		@return The current scale factor (<< 6). */
 		Dim scale_q6();
+		float scale_f() { return q6_to_float(scale_q6()); }
 
 		/** Get the scale factor for screen resolution. The scale is defined in the class constructor.
 		@return The current scale factor. */

@@ -30,12 +30,14 @@ namespace berialdraw
 
 		/** Get the start angle with a precision of 64th of a degres */
 		Coord start_angle_q6() const { return m_start_angle; }
+		float start_angle_f() const { return q6_to_float(m_start_angle); }
 	
 		/** Set the start angle in pixels */
 		void start_angle(Coord v);
 
 		/** Set the start angle with a precision of 64th of a degres */
 		void start_angle_q6(Coord v);
+		void start_angle_f(float v) { start_angle_q6(float_to_q6<Coord>(v)); }
 
 
 
@@ -44,12 +46,14 @@ namespace berialdraw
 
 		/** Get the end angle with a precision of 64th of a degres */
 		Coord end_angle_q6() const { return m_end_angle; }
+		float end_angle_f() const { return q6_to_float(m_end_angle); }
 	
 		/** Set the end angle in pixels */
 		void end_angle(Coord v);
 
 		/** Set the end angle with a precision of 64th of a degres */
 		void end_angle_q6(Coord v);
+		void end_angle_f(float v) { end_angle_q6(float_to_q6<Coord>(v)); }
 
 
 		/** Get the rope */

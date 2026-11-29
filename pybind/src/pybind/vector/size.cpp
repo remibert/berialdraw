@@ -17,7 +17,7 @@ void bind_size(py::module& m) {
         .def("set", &berialdraw::Size::set,
              py::arg("w"), py::arg("h"),
              "Set size with width and height in pixels")
-        .def("set", [](berialdraw::Size& self, double w, double h) { self.set_q6(to_q6(w), to_q6(h)); },
+     .def("set", [](berialdraw::Size& self, double w, double h) { self.set_f(static_cast<float>(w), static_cast<float>(h)); },
              py::arg("w"), py::arg("h"),
              "Set size with float values (high precision)")
         .def("middle", &berialdraw::Size::middle,
@@ -40,10 +40,10 @@ void bind_size(py::module& m) {
         .def("increase", py::overload_cast<berialdraw::Dim, berialdraw::Dim>(&berialdraw::Size::increase),
              py::arg("w"), py::arg("h"),
              "Increase size with width and height in pixels")
-        .def("decrease", [](berialdraw::Size& self, double w, double h) { self.decrease_q6(to_q6(w), to_q6(h)); },
+     .def("decrease", [](berialdraw::Size& self, double w, double h) { self.decrease_f(static_cast<float>(w), static_cast<float>(h)); },
              py::arg("w"), py::arg("h"),
              "Decrease size with float values (high precision)")
-        .def("increase", [](berialdraw::Size& self, double w, double h) { self.increase_q6(to_q6(w), to_q6(h)); },
+     .def("increase", [](berialdraw::Size& self, double w, double h) { self.increase_f(static_cast<float>(w), static_cast<float>(h)); },
              py::arg("w"), py::arg("h"),
              "Increase size with float values (high precision)")
         .def("nearest_pixel", &berialdraw::Size::nearest_pixel,
@@ -61,12 +61,14 @@ void bind_size(py::module& m) {
     // Propriétés avec précision automatique
     bind_precision_property(cls, "width",
         &berialdraw::Size::width,
+          &berialdraw::Size::width_q6,
         &berialdraw::Size::width,
-        &berialdraw::Size::width_q6,
+          &berialdraw::Size::width_f,
         "Width (int for normal, float for high precision)");
     bind_precision_property(cls, "height",
         &berialdraw::Size::height,
+          &berialdraw::Size::height_q6,
         &berialdraw::Size::height,
-        &berialdraw::Size::height_q6,
+          &berialdraw::Size::height_f,
         "Height (int for normal, float for high precision)");
 }

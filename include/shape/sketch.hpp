@@ -57,6 +57,10 @@ namespace berialdraw
 
 		/** Set the resolution with a precision of 64th of a pixel */
 		void resolution_q6(Dim w, Dim h=0);
+		void resolution_f(float w, float h=0.0f)
+		{
+			resolution_q6(float_to_q6<Dim>(w), float_to_q6<Dim>(h));
+		}
 
 
 		/** Get the filename value */

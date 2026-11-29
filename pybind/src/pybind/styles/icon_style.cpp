@@ -8,7 +8,8 @@ void bind_icon_style(pybind11::module_& m) {
     cls.def_property(berialdraw::StyleNames::ICON_PADDING,
         [](berialdraw::IconStyle& self) -> pybind11::tuple {
             const auto& m = self.icon_padding();
-            return pybind11::make_tuple(m.top(), m.right(), m.bottom(), m.left());
+            return pybind11::make_tuple(q6_to_python(m.top_q6()), q6_to_python(m.right_q6()),
+                                        q6_to_python(m.bottom_q6()), q6_to_python(m.left_q6()));
         },
         [](berialdraw::IconStyle& self, pybind11::object value) {
             if (pybind11::isinstance<pybind11::int_>(value) || pybind11::isinstance<pybind11::float_>(value)) {
@@ -17,8 +18,8 @@ void bind_icon_style(pybind11::module_& m) {
                     self.icon_padding(static_cast<berialdraw::Dim>(dim), static_cast<berialdraw::Dim>(dim),
                                       static_cast<berialdraw::Dim>(dim), static_cast<berialdraw::Dim>(dim));
                 } else {
-                    self.icon_padding_q6(static_cast<berialdraw::Dim>(dim * 64), static_cast<berialdraw::Dim>(dim * 64),
-                                       static_cast<berialdraw::Dim>(dim * 64), static_cast<berialdraw::Dim>(dim * 64));
+                    self.icon_padding_f(static_cast<float>(dim), static_cast<float>(dim),
+                                        static_cast<float>(dim), static_cast<float>(dim));
                 }
             } else if (pybind11::isinstance<pybind11::tuple>(value) || pybind11::isinstance<pybind11::list>(value)) {
                 auto seq = value.cast<pybind11::sequence>();
@@ -32,8 +33,8 @@ void bind_icon_style(pybind11::module_& m) {
                         auto right = seq[1].cast<double>();
                         auto bottom = seq[2].cast<double>();
                         auto left = seq[3].cast<double>();
-                        self.icon_padding_q6(static_cast<berialdraw::Dim>(top * 64), static_cast<berialdraw::Dim>(right * 64),
-                                           static_cast<berialdraw::Dim>(bottom * 64), static_cast<berialdraw::Dim>(left * 64));
+                        self.icon_padding_f(static_cast<float>(top), static_cast<float>(right),
+                                            static_cast<float>(bottom), static_cast<float>(left));
                     }
                 } else {
                     throw std::invalid_argument("icon_padding tuple/list must have 4 values");
@@ -59,6 +60,7 @@ void bind_icon_style(pybind11::module_& m) {
         &berialdraw::IconStyle::icon_frame_size,
         static_cast<void (berialdraw::IconStyle::*)(berialdraw::Dim, berialdraw::Dim)>(&berialdraw::IconStyle::icon_frame_size),
         &berialdraw::IconStyle::icon_frame_size_q6,
+        &berialdraw::IconStyle::icon_frame_size_f,
         "Icon frame size: int/float (square) or (width, height); float for high precision");
 
     // icon_color property

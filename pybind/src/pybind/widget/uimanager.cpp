@@ -13,13 +13,21 @@ void bind_uimanager(pybind11::module_& m) {
 
     pybind11::class_<berialdraw::UIManager>(m, "UIManager")
         .def_static("init", [](pybind11::object device, berialdraw::Dim width, berialdraw::Dim height,
-                                berialdraw::Framebuf::Type type, uint32_t scale,
+                                berialdraw::Framebuf::Type type, pybind11::object scale,
                                 const berialdraw::String& root_dir, const std::string& title,
                                 berialdraw::WindowMode window_mode, berialdraw::WindowState window_state) {
             if (device.is_none()) {
                 device = pybind11::module_::import("pyberialdraw").attr("DeviceScreen")(title);
             }
-            berialdraw::UIManager::init(device.cast<berialdraw::Device*>(), width, height, type, scale, root_dir, window_mode, window_state);
+            if (pybind11::isinstance<pybind11::int_>(scale)) {
+                berialdraw::UIManager::init(device.cast<berialdraw::Device*>(), width, height, type,
+                    scale.cast<uint32_t>(), root_dir, window_mode, window_state);
+            } else if (pybind11::isinstance<pybind11::float_>(scale)) {
+                berialdraw::UIManager::init_f(device.cast<berialdraw::Device*>(), width, height, type,
+                    scale.cast<float>(), root_dir, window_mode, window_state);
+            } else {
+                throw std::invalid_argument("scale must be an int or float");
+            }
         }, pybind11::arg("device") = pybind11::none(),
            pybind11::arg("width") = 480,
            pybind11::arg("height") = 480,

@@ -52,6 +52,7 @@ namespace berialdraw
 		/** Get the baseline of the font with a precision of 64th of a pixel 
 		@return The baseline coordinate */
 		Coord baseline_q6() const;
+		float baseline_f() const { return q6_to_float(baseline_q6()); }
 
 		/** Indicates is this font is monospaced 
 		@return true if monospaced else return false */

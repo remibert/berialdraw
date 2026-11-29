@@ -102,16 +102,31 @@ namespace berialdraw
 			m_height_undefined = 0;
 		}
 
+		inline void set_f(float w, float h)
+		{
+			set_q6(float_to_q6<Dim>(w), float_to_q6<Dim>(h));
+		}
+
 		/** Get the height with a precision of 64th of a pixel */
 		inline Dim height_q6() const
 		{
 			return m_height;
 		}
 
+		inline float height_f() const
+		{
+			return q6_to_float(m_height);
+		}
+
 		/** Get the width with a precision of 64th of a pixel */
 		inline Dim width_q6() const
 		{
 			return m_width;
+		}
+
+		inline float width_f() const
+		{
+			return q6_to_float(m_width);
 		}
 
 		/** Set the height with a precision of 64th of a pixel */
@@ -121,11 +136,21 @@ namespace berialdraw
 			m_height_undefined = 0;
 		}
 
+		inline void height_f(float h)
+		{
+			height_q6(float_to_q6<Dim>(h));
+		}
+
 		/** Set the width and height with a precision of 64th of a pixel */
 		inline void width_q6(Dim w)
 		{
 			m_width = w;
 			m_width_undefined = 0;
+		}
+
+		inline void width_f(float w)
+		{
+			width_q6(float_to_q6<Dim>(w));
 		}
 
 		/** Get the middle of size */
@@ -167,9 +192,17 @@ namespace berialdraw
 
 		/** Decrease size with width and height with a precision of 64th of a pixel */
 		void decrease_q6(Dim w, Dim h);
+		inline void decrease_f(float w, float h)
+		{
+			decrease_q6(float_to_q6<Dim>(w), float_to_q6<Dim>(h));
+		}
 
 		/** Increase size with width and height with a precision of 64th of a pixel */
 		void increase_q6(Dim w, Dim h);
+		inline void increase_f(float w, float h)
+		{
+			increase_q6(float_to_q6<Dim>(w), float_to_q6<Dim>(h));
+		}
 
 		/** Serialize the content of size to json */
 		void serialize(const char * name, JsonIterator & it) const;

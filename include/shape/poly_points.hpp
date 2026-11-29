@@ -53,6 +53,7 @@ namespace berialdraw
 		@param x X-coordinate of the point shifted by 6 bits
 		@param y Y-coordinate of the point shifted by 6 bits */
 		void append_q6(Coord x, Coord y);
+		void append_f(float x, float y) { append_q6(float_to_q6<Coord>(x), float_to_q6<Coord>(y)); }
 
 		/** Append a Point object to the end of the polyline.
 		@param p Point object to append */
@@ -67,6 +68,7 @@ namespace berialdraw
 		@param x X-coordinate of the point shifted by 6 bits
 		@param y Y-coordinate of the point shifted by 6 bits */
 		void prepend_q6(Coord x, Coord y);
+		void prepend_f(float x, float y) { prepend_q6(float_to_q6<Coord>(x), float_to_q6<Coord>(y)); }
 
 		/** Prepend a Point object to the start of the polyline.
 		@param p Point object to prepend */

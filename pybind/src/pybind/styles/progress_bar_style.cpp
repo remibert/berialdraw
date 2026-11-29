@@ -14,16 +14,18 @@ void bind_progress_bar_style(py::module& m) {
         static_cast<void (berialdraw::ProgressBarStyle::*)(uint32_t, uint8_t)>(&berialdraw::ProgressBarStyle::fill_color),
         "Fill color");
     
-    bind_precision_property<berialdraw::ProgressBarStyle>(cls, berialdraw::StyleNames::PROGRESSBAR_FILL_SIZE,
-        &berialdraw::ProgressBarStyle::fill_size,
-        &berialdraw::ProgressBarStyle::fill_size,
-        &berialdraw::ProgressBarStyle::fill_size_q6,
+    bind_precision_property<berialdraw::ProgressBarStyle, berialdraw::Dim>(cls, berialdraw::StyleNames::PROGRESSBAR_FILL_SIZE,
+        static_cast<berialdraw::Dim (berialdraw::ProgressBarStyle::*)() const>(&berialdraw::ProgressBarStyle::fill_size),
+        static_cast<berialdraw::Dim (berialdraw::ProgressBarStyle::*)() const>(&berialdraw::ProgressBarStyle::fill_size_q6),
+        static_cast<void (berialdraw::ProgressBarStyle::*)(berialdraw::Dim)>(&berialdraw::ProgressBarStyle::fill_size),
+        static_cast<void (berialdraw::ProgressBarStyle::*)(float)>(&berialdraw::ProgressBarStyle::fill_size_f),
         "Fill size (int for normal, float for high precision)");
     
-    bind_precision_property<berialdraw::ProgressBarStyle>(cls, berialdraw::StyleNames::PROGRESSBAR_TRACK_SIZE,
-        &berialdraw::ProgressBarStyle::track_size,
-        &berialdraw::ProgressBarStyle::track_size,
-        &berialdraw::ProgressBarStyle::track_size_q6,
+    bind_precision_property<berialdraw::ProgressBarStyle, berialdraw::Dim>(cls, berialdraw::StyleNames::PROGRESSBAR_TRACK_SIZE,
+        static_cast<berialdraw::Dim (berialdraw::ProgressBarStyle::*)() const>(&berialdraw::ProgressBarStyle::track_size),
+        static_cast<berialdraw::Dim (berialdraw::ProgressBarStyle::*)() const>(&berialdraw::ProgressBarStyle::track_size_q6),
+        static_cast<void (berialdraw::ProgressBarStyle::*)(berialdraw::Dim)>(&berialdraw::ProgressBarStyle::track_size),
+        static_cast<void (berialdraw::ProgressBarStyle::*)(float)>(&berialdraw::ProgressBarStyle::track_size_f),
         "Track size (int for normal, float for high precision)");
     
     bind_scalar_property<berialdraw::ProgressBarStyle, int32_t>(cls, berialdraw::StyleNames::RANGE_VALUE,

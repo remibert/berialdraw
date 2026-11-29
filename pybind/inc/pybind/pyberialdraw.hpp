@@ -32,19 +32,17 @@ namespace py = pybind11;
 
 // Python values: int = pixels, float = precise value (stored in 64th of a pixel)
 
-// Convert a float to a value in 64th of a unit
-inline int32_t to_q6(double value) {
-    return static_cast<int32_t>(std::lround(value * 64.0));
-}
-
-// Convert a Python int/float to a value in 64th of a unit
-inline int32_t py_to_q6(const py::handle& value) {
-    return to_q6(value.cast<double>());
-}
-
 // True if the Python value is a float
 inline bool py_is_float(const py::handle& value) {
     return py::isinstance<py::float_>(value);
+}
+
+template<typename T>
+py::object q6_to_python(T value) {
+    if (value % 64 == 0) {
+        return py::int_(value / 64);
+    }
+    return py::float_(berialdraw::q6_to_float(value));
 }
 
 // Helper: bind a property that returns a 2-element tuple (x, y) from a Point-like getter
@@ -57,7 +55,7 @@ void bind_point_property(pybind11::class_<C, Extra...>& cls, const char* name,
     cls.def_property(name,
         [getter](C& self) -> py::tuple {
             const auto& p = (self.*getter)();
-            return py::make_tuple(p.x(), p.y());
+            return py::make_tuple(q6_to_python(p.x_q6()), q6_to_python(p.y_q6()));
         },
         [setter](C& self, py::object value) {
             if (py::isinstance<berialdraw::Point>(value)) {
@@ -90,7 +88,7 @@ void bind_size_property(pybind11::class_<C, Extra...>& cls, const char* name,
     cls.def_property(name,
         [getter](C& self) -> py::tuple {
             const auto& s = (self.*getter)();
-            return py::make_tuple(s.width(), s.height());
+            return py::make_tuple(q6_to_python(s.width_q6()), q6_to_python(s.height_q6()));
         },
         [setter](C& self, py::object value) {
             if (py::isinstance<py::int_>(value) || py::isinstance<py::float_>(value)) {
@@ -121,7 +119,8 @@ void bind_margin_property(pybind11::class_<C, Extra...>& cls, const char* name,
     cls.def_property(name,
         [getter](C& self) -> py::tuple {
             const auto& m = (self.*getter)();
-            return py::make_tuple(m.top(), m.right(), m.bottom(), m.left());
+            return py::make_tuple(q6_to_python(m.top_q6()), q6_to_python(m.right_q6()),
+                                  q6_to_python(m.bottom_q6()), q6_to_python(m.left_q6()));
         },
         [setter1, setter2, setter4](C& self, py::object value) {
             if (py::isinstance<py::int_>(value) || py::isinstance<py::float_>(value)) {
@@ -151,13 +150,14 @@ void bind_point_property(pybind11::class_<C, Extra...>& cls, const char* name,
                          const berialdraw::Point& (C::*getter)() const,
                          void (C::*setter)(berialdraw::Coord, berialdraw::Coord),
                          void (C::*setter_q6)(berialdraw::Coord, berialdraw::Coord),
+                         void (C::*setter_float)(float, float),
                          const char* doc) {
     cls.def_property(name,
         [getter](C& self) -> py::tuple {
             const auto& p = (self.*getter)();
-            return py::make_tuple(p.x(), p.y());
+            return py::make_tuple(q6_to_python(p.x_q6()), q6_to_python(p.y_q6()));
         },
-        [setter, setter_q6](C& self, py::object value) {
+        [setter, setter_q6, setter_float](C& self, py::object value) {
             if (py::isinstance<berialdraw::Point>(value)) {
                 const auto& p = value.cast<const berialdraw::Point&>();
                 (self.*setter_q6)(p.x_q6(), p.y_q6());
@@ -170,7 +170,7 @@ void bind_point_property(pybind11::class_<C, Extra...>& cls, const char* name,
                     throw std::invalid_argument("Point property must be tuple/list of 2 values (x, y)");
                 }
                 if (py_is_float(seq[0]) || py_is_float(seq[1])) {
-                    (self.*setter_q6)(py_to_q6(seq[0]), py_to_q6(seq[1]));
+                    (self.*setter_float)(seq[0].cast<float>(), seq[1].cast<float>());
                 } else {
                     (self.*setter)(seq[0].cast<berialdraw::Coord>(), seq[1].cast<berialdraw::Coord>());
                 }
@@ -187,19 +187,20 @@ void bind_size_property(pybind11::class_<C, Extra...>& cls, const char* name,
                         const berialdraw::Size& (C::*getter)() const,
                         void (C::*setter)(berialdraw::Dim, berialdraw::Dim),
                         void (C::*setter_q6)(berialdraw::Dim, berialdraw::Dim),
+                         void (C::*setter_float)(float, float),
                         const char* doc) {
     cls.def_property(name,
         [getter](C& self) -> py::tuple {
             const auto& s = (self.*getter)();
-            return py::make_tuple(s.width(), s.height());
+            return py::make_tuple(q6_to_python(s.width_q6()), q6_to_python(s.height_q6()));
         },
-        [setter, setter_q6](C& self, py::object value) {
+        [setter, setter_q6, setter_float](C& self, py::object value) {
             if (py::isinstance<berialdraw::Size>(value)) {
                 const auto& s = value.cast<const berialdraw::Size&>();
                 (self.*setter_q6)(s.width_q6(), s.height_q6());
             } else if (py::isinstance<py::float_>(value)) {
-                auto dim = static_cast<berialdraw::Dim>(py_to_q6(value));
-                (self.*setter_q6)(dim, dim);
+                auto dim = value.cast<float>();
+                (self.*setter_float)(dim, dim);
             } else if (py::isinstance<py::int_>(value)) {
                 auto dim = value.cast<berialdraw::Dim>();
                 (self.*setter)(dim, dim);
@@ -209,7 +210,7 @@ void bind_size_property(pybind11::class_<C, Extra...>& cls, const char* name,
                     throw std::invalid_argument("Size property tuple/list must have 2 values (width, height)");
                 }
                 if (py_is_float(seq[0]) || py_is_float(seq[1])) {
-                    (self.*setter_q6)(static_cast<berialdraw::Dim>(py_to_q6(seq[0])), static_cast<berialdraw::Dim>(py_to_q6(seq[1])));
+                    (self.*setter_float)(seq[0].cast<float>(), seq[1].cast<float>());
                 } else {
                     (self.*setter)(seq[0].cast<berialdraw::Dim>(), seq[1].cast<berialdraw::Dim>());
                 }
@@ -228,17 +229,22 @@ void bind_margin_property(pybind11::class_<C, Extra...>& cls, const char* name,
                           void (C::*setter2)(berialdraw::Dim, berialdraw::Dim),
                           void (C::*setter4)(berialdraw::Dim, berialdraw::Dim, berialdraw::Dim, berialdraw::Dim),
                           void (C::*setter4_q6)(berialdraw::Dim, berialdraw::Dim, berialdraw::Dim, berialdraw::Dim),
+                          void (C::*setter4_float)(float, float, float, float),
                           const char* doc) {
     cls.def_property(name,
         [getter](C& self) -> py::tuple {
             const auto& m = (self.*getter)();
-            return py::make_tuple(m.top(), m.right(), m.bottom(), m.left());
+            return py::make_tuple(q6_to_python(m.top_q6()), q6_to_python(m.right_q6()),
+                                  q6_to_python(m.bottom_q6()), q6_to_python(m.left_q6()));
         },
-        [setter1, setter2, setter4, setter4_q6](C& self, py::object value) {
+        [setter1, setter2, setter4, setter4_q6, setter4_float](C& self, py::object value) {
             using Dim = berialdraw::Dim;
-            if (py::isinstance<py::float_>(value)) {
-                auto v = static_cast<Dim>(py_to_q6(value));
-                (self.*setter4_q6)(v, v, v, v);
+            if (py::isinstance<berialdraw::Margin>(value)) {
+                const auto& margin = value.cast<const berialdraw::Margin&>();
+                (self.*setter4_q6)(margin.top_q6(), margin.left_q6(), margin.bottom_q6(), margin.right_q6());
+            } else if (py::isinstance<py::float_>(value)) {
+                auto v = value.cast<float>();
+                (self.*setter4_float)(v, v, v, v);
             } else if (py::isinstance<py::int_>(value)) {
                 (self.*setter1)(value.cast<Dim>());
             } else if (py::isinstance<py::tuple>(value) || py::isinstance<py::list>(value)) {
@@ -250,16 +256,16 @@ void bind_margin_property(pybind11::class_<C, Extra...>& cls, const char* name,
                 }
                 if (len == 2) {
                     if (precise) {
-                        auto h = static_cast<Dim>(py_to_q6(seq[0]));
-                        auto v = static_cast<Dim>(py_to_q6(seq[1]));
-                        (self.*setter4_q6)(v, h, v, h);
+                        auto h = seq[0].cast<float>();
+                        auto v = seq[1].cast<float>();
+                        (self.*setter4_float)(v, h, v, h);
                     } else {
                         (self.*setter2)(seq[0].cast<Dim>(), seq[1].cast<Dim>());
                     }
                 } else if (len == 4) {
                     if (precise) {
-                        (self.*setter4_q6)(static_cast<Dim>(py_to_q6(seq[0])), static_cast<Dim>(py_to_q6(seq[1])),
-                                           static_cast<Dim>(py_to_q6(seq[2])), static_cast<Dim>(py_to_q6(seq[3])));
+                        (self.*setter4_float)(seq[0].cast<float>(), seq[1].cast<float>(),
+                                              seq[2].cast<float>(), seq[3].cast<float>());
                     } else {
                         (self.*setter4)(seq[0].cast<Dim>(), seq[1].cast<Dim>(), seq[2].cast<Dim>(), seq[3].cast<Dim>());
                     }
@@ -282,16 +288,27 @@ void bind_size_from_values_property(pybind11::class_<C, Extra...>& cls, const ch
     cls.def_property(name,
         [getter](C& self) -> py::tuple {
             const auto& s = (self.*getter)();
-            return py::make_tuple(s.width(), s.height());
+            return py::make_tuple(q6_to_python(s.width_q6()), q6_to_python(s.height_q6()));
         },
         [setter](C& self, py::object value) {
             if (py::isinstance<py::int_>(value) || py::isinstance<py::float_>(value)) {
-                auto dim = value.cast<berialdraw::Dim>();
-                (self.*setter)(berialdraw::Size(dim, dim));
+                if (py::isinstance<py::float_>(value)) {
+                    auto dim = berialdraw::float_to_q6<berialdraw::Dim>(value.cast<float>());
+                    (self.*setter)(berialdraw::Size(dim, dim, false));
+                } else {
+                    auto dim = value.cast<berialdraw::Dim>();
+                    (self.*setter)(berialdraw::Size(dim, dim));
+                }
             } else if (py::isinstance<py::tuple>(value) || py::isinstance<py::list>(value)) {
                 auto seq = value.cast<py::sequence>();
                 if (py::len(seq) == 2) {
-                    (self.*setter)(berialdraw::Size(seq[0].cast<berialdraw::Dim>(), seq[1].cast<berialdraw::Dim>()));
+                    if (py_is_float(seq[0]) || py_is_float(seq[1])) {
+                        (self.*setter)(berialdraw::Size(
+                            berialdraw::float_to_q6<berialdraw::Dim>(seq[0].cast<float>()),
+                            berialdraw::float_to_q6<berialdraw::Dim>(seq[1].cast<float>()), false));
+                    } else {
+                        (self.*setter)(berialdraw::Size(seq[0].cast<berialdraw::Dim>(), seq[1].cast<berialdraw::Dim>()));
+                    }
                 } else {
                     throw std::invalid_argument("Size property tuple/list must have 2 values (width, height)");
                 }
@@ -311,13 +328,19 @@ void bind_point_from_values_property(pybind11::class_<C, Extra...>& cls, const c
     cls.def_property(name,
         [getter](C& self) -> py::tuple {
             const auto& p = (self.*getter)();
-            return py::make_tuple(p.x(), p.y());
+            return py::make_tuple(q6_to_python(p.x_q6()), q6_to_python(p.y_q6()));
         },
         [setter](C& self, py::object value) {
             if (py::isinstance<py::tuple>(value) || py::isinstance<py::list>(value)) {
                 auto seq = value.cast<py::sequence>();
                 if (py::len(seq) == 2) {
-                    (self.*setter)(berialdraw::Point(seq[0].cast<berialdraw::Coord>(), seq[1].cast<berialdraw::Coord>()));
+                    if (py_is_float(seq[0]) || py_is_float(seq[1])) {
+                        (self.*setter)(berialdraw::Point(
+                            berialdraw::float_to_q6<berialdraw::Coord>(seq[0].cast<float>()),
+                            berialdraw::float_to_q6<berialdraw::Coord>(seq[1].cast<float>()), false));
+                    } else {
+                        (self.*setter)(berialdraw::Point(seq[0].cast<berialdraw::Coord>(), seq[1].cast<berialdraw::Coord>()));
+                    }
                 } else {
                     throw std::invalid_argument("Point property must be tuple/list of 2 values (x, y)");
                 }
@@ -377,16 +400,18 @@ void bind_color_property(pybind11::class_<C, Extra...>& cls, const char* name,
 template<typename C, typename ValueType, typename... Extra>
 void bind_precision_property(pybind11::class_<C, Extra...>& cls, const char* name,
                              ValueType (C::*getter)() const,
+                             ValueType (C::*getter_q6)() const,
                              void (C::*setter_normal)(ValueType),
-                             void (C::*setter_precision)(ValueType),
+                             void (C::*setter_precision)(float),
                              const char* doc) {
+    static_cast<void>(getter);
     cls.def_property(name,
-        [getter](C& self) -> ValueType { return (self.*getter)(); },
+        [getter_q6](C& self) -> py::object { return q6_to_python((self.*getter_q6)()); },
         [setter_normal, setter_precision](C& self, pybind11::object value) {
             if (pybind11::isinstance<pybind11::int_>(value)) {
                 (self.*setter_normal)(value.cast<ValueType>());
             } else if (pybind11::isinstance<pybind11::float_>(value)) {
-                (self.*setter_precision)(static_cast<ValueType>(py_to_q6(value)));
+                (self.*setter_precision)(value.cast<float>());
             } else {
                 throw std::invalid_argument("Property must be int (normal) or float (high precision)");
             }

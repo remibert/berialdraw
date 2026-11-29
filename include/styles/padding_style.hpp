@@ -36,6 +36,11 @@ namespace berialdraw
 		
 		/** Set the padding with a precision of 64th of a pixel */
 		void padding_q6(Dim top, Dim left, Dim bottom, Dim right);
+		void padding_f(float top, float left, float bottom, float right)
+		{
+			padding_q6(float_to_q6<Dim>(top), float_to_q6<Dim>(left),
+				float_to_q6<Dim>(bottom), float_to_q6<Dim>(right));
+		}
 
 		/** Set the padding */
 		void padding(Dim horizontal, Dim vertical);

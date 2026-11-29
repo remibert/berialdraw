@@ -74,6 +74,10 @@ namespace berialdraw
 
 		/** Set the minsize with a precision of 64th of a pixel */
 		void min_size_q6(Dim w, Dim h=0);
+		void min_size_f(float w, float h=0.0f)
+		{
+			min_size_q6(float_to_q6<Dim>(w), float_to_q6<Dim>(h));
+		}
 
 
 		/** Get the max size */
@@ -90,6 +94,10 @@ namespace berialdraw
 
 		/** Set the max size with a precision of 64th of a pixel */
 		void max_size_q6(Dim w, Dim h=0);
+		void max_size_f(float w, float h=0.0f)
+		{
+			max_size_q6(float_to_q6<Dim>(w), float_to_q6<Dim>(h));
+		}
 
 
 		/** Get the id */

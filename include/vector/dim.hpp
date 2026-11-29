@@ -1,4 +1,5 @@
 #pragma once
+#include "vector/q6.hpp"
 namespace berialdraw
 {
 	typedef uint32_t Dim;

@@ -60,12 +60,30 @@ inline Dim adapt_size(Dim size, uint32_t scale)
 
 void UIManager::init(Device * device, Dim width, Dim height, enum Framebuf::Type type, uint32_t scale, const berialdraw::String & root_dir, WindowMode window_mode, WindowState window_state)
 {
+	init_scaled(device, width, height, type, adapt_scale(scale), root_dir, window_mode, window_state);
+}
+
+void UIManager::init_f(Device * device, Dim width, Dim height, enum Framebuf::Type type, float scale, const berialdraw::String & root_dir, WindowMode window_mode, WindowState window_state)
+{
+	Dim scale_q6 = 1 << 6;
+	if (scale > 0.0f)
+	{
+		scale_q6 = float_to_q6<Dim>(scale);
+		if (scale_q6 == 0)
+		{
+			scale_q6 = 1;
+		}
+	}
+	init_scaled(device, width, height, type, scale_q6, root_dir, window_mode, window_state);
+}
+
+void UIManager::init_scaled(Device * device, Dim width, Dim height, enum Framebuf::Type type, Dim scale, const berialdraw::String & root_dir, WindowMode window_mode, WindowState window_state)
+{
 	if(device && m_device == 0)
 	{
 		m_context_renderer = nullptr;
 		m_context_framebuf = nullptr;
 		m_settings     = std::make_unique<Settings>();
-		scale = adapt_scale(scale);
 		String dir = File::resolve(root_dir);
 		if (dir == "")
 		{

@@ -134,11 +134,22 @@ namespace berialdraw
 			right_q6(right);
 		}
 
+		inline void set_f(float top, float left, float bottom, float right)
+		{
+			set_q6(float_to_q6<Dim>(top), float_to_q6<Dim>(left),
+				float_to_q6<Dim>(bottom), float_to_q6<Dim>(right));
+		}
+
 		/** Set top margin with a precision of 64th of a pixel 
 		@param t Top margin. */
 		inline void top_q6(Dim t)
 		{
 			m_top = t;
+		}
+
+		inline void top_f(float t)
+		{
+			top_q6(float_to_q6<Dim>(t));
 		}
 
 		/** Set left margin with a precision of 64th of a pixel 
@@ -148,11 +159,21 @@ namespace berialdraw
 			m_left = l;
 		}
 
+		inline void left_f(float l)
+		{
+			left_q6(float_to_q6<Dim>(l));
+		}
+
 		/** Set bottom margin with a precision of 64th of a pixel 
 		@param b Bottom margin. */
 		inline void bottom_q6(Dim b)
 		{
 			m_bottom = b;
+		}
+
+		inline void bottom_f(float b)
+		{
+			bottom_q6(float_to_q6<Dim>(b));
 		}
 
 		/** Set right margin with a precision of 64th of a pixel 
@@ -162,11 +183,21 @@ namespace berialdraw
 			m_right = r;
 		}
 
+		inline void right_f(float r)
+		{
+			right_q6(float_to_q6<Dim>(r));
+		}
+
 		/** Get top margin with a precision of 64th of a pixel 
 		@return Top margin. */
 		inline Dim top_q6() const
 		{
 			return m_top;
+		}
+
+		inline float top_f() const
+		{
+			return q6_to_float(m_top);
 		}
 
 		/** Get left margin with a precision of 64th of a pixel 
@@ -176,6 +207,11 @@ namespace berialdraw
 			return m_left;
 		}
 
+		inline float left_f() const
+		{
+			return q6_to_float(m_left);
+		}
+
 		/** Get bottom margin with a precision of 64th of a pixel 
 		@return Bottom margin.*/
 		inline Dim bottom_q6() const
@@ -183,11 +219,21 @@ namespace berialdraw
 			return m_bottom;
 		}
 
+		inline float bottom_f() const
+		{
+			return q6_to_float(m_bottom);
+		}
+
 		/** Get right margin with a precision of 64th of a pixel 
 		@return Right margin. */
 		inline Dim right_q6() const
 		{
 			return m_right;
+		}
+
+		inline float right_f() const
+		{
+			return q6_to_float(m_right);
 		}
 
 		/** Serialize the margin to JSON.

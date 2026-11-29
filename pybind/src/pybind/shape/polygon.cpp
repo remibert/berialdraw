@@ -15,7 +15,7 @@ void bind_polygon(py::module& m) {
             self.add_point(x, y);  // Version entière normale
         }, py::arg("x"), py::arg("y"), "Add point with integer coordinates")
         .def("add_point", [](berialdraw::Polygon& self, double x, double y) {
-            self.add_point_q6(static_cast<berialdraw::Coord>(x * 64), static_cast<berialdraw::Coord>(y * 64));  // Version float avec précision
+            self.add_point_f(static_cast<float>(x), static_cast<float>(y));
         }, py::arg("x"), py::arg("y"), "Add point with float coordinates (high precision)")
         
         .def("add_cubic", py::overload_cast<const berialdraw::Point&>(&berialdraw::Polygon::add_cubic),
@@ -25,7 +25,7 @@ void bind_polygon(py::module& m) {
             self.add_cubic(x, y);  // Version entière normale
         }, py::arg("x"), py::arg("y"), "Add cubic curve with integer coordinates")
         .def("add_cubic", [](berialdraw::Polygon& self, double x, double y) {
-            self.add_cubic_q6(static_cast<berialdraw::Coord>(x * 64), static_cast<berialdraw::Coord>(y * 64));  // Version float avec précision
+            self.add_cubic_f(static_cast<float>(x), static_cast<float>(y));
         }, py::arg("x"), py::arg("y"), "Add cubic curve with float coordinates (high precision)")
         
         .def("add_conic", py::overload_cast<const berialdraw::Point&>(&berialdraw::Polygon::add_conic),
@@ -35,7 +35,7 @@ void bind_polygon(py::module& m) {
             self.add_conic(x, y);  // Version entière normale
         }, py::arg("x"), py::arg("y"), "Add conic curve with integer coordinates")
         .def("add_conic", [](berialdraw::Polygon& self, double x, double y) {
-            self.add_conic_q6(static_cast<berialdraw::Coord>(x * 64), static_cast<berialdraw::Coord>(y * 64));  // Version float avec précision
+            self.add_conic_f(static_cast<float>(x), static_cast<float>(y));
         }, py::arg("x"), py::arg("y"), "Add conic curve with float coordinates (high precision)")
         .def("next_contour", &berialdraw::Polygon::next_contour,
              "Select the next contour")
@@ -43,12 +43,12 @@ void bind_polygon(py::module& m) {
              "Clear the polygon, removing all points")
              
         .def_property("zoom", 
-            py::overload_cast<>(&berialdraw::Polygon::zoom),
+            [](berialdraw::Polygon& self) { return q6_to_python(self.zoom_q6()); },
             [](berialdraw::Polygon& self, py::object value) {
                 if (py::isinstance<py::int_>(value)) {
                     self.zoom(value.cast<int>());
                 } else if (py::isinstance<py::float_>(value)) {
-                    self.zoom_q6(static_cast<int>(value.cast<double>() * 64));
+                    self.zoom_f(static_cast<float>(value.cast<double>()));
                 }
             }, "Zoom ratio (int for normal precision, float for high precision)")
         .def("polygon", &berialdraw::Polygon::polygon,

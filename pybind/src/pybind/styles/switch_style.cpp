@@ -8,6 +8,7 @@ void bind_switch_style(py::module& m) {
         &berialdraw::SwitchStyle::switch_size,
         static_cast<void (berialdraw::SwitchStyle::*)(berialdraw::Dim, berialdraw::Dim)>(&berialdraw::SwitchStyle::switch_size),
         &berialdraw::SwitchStyle::switch_size_q6,
+        &berialdraw::SwitchStyle::switch_size_f,
         "Switch size: int/float (same w/h) or (width, height) with automatic precision");
 
     bind_color_property(cls, berialdraw::StyleNames::SWITCH_ON_TRACK_COLOR,

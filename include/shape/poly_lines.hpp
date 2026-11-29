@@ -22,6 +22,7 @@ namespace berialdraw
 		@param x X-coordinate
 		@param y Y-coordinate */
 		void prepend_q6(Coord x, Coord y);
+		void prepend_f(float x, float y) { prepend_q6(float_to_q6<Coord>(x), float_to_q6<Coord>(y)); }
 
 		/** Prepend a point to the polyline
 		@param p Point object to prepend */
@@ -36,6 +37,7 @@ namespace berialdraw
 		@param x X-coordinate 
 		@param y Y-coordinate */
 		void append_q6(Coord x, Coord y);
+		void append_f(float x, float y) { append_q6(float_to_q6<Coord>(x), float_to_q6<Coord>(y)); }
 
 		/** Append a point to the polyline
 		@param p Point object to append */

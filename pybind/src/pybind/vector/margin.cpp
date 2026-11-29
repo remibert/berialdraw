@@ -20,7 +20,8 @@ void bind_margin(py::module& m) {
              py::arg("top"), py::arg("left"), py::arg("bottom"), py::arg("right"),
              "Set margin values")
         .def("set", [](berialdraw::Margin& self, double top, double left, double bottom, double right) {
-                 self.set_q6(to_q6(top), to_q6(left), to_q6(bottom), to_q6(right));
+                 self.set_f(static_cast<float>(top), static_cast<float>(left),
+                            static_cast<float>(bottom), static_cast<float>(right));
              },
              py::arg("top"), py::arg("left"), py::arg("bottom"), py::arg("right"),
              "Set margin values with float values (high precision)");
@@ -28,22 +29,26 @@ void bind_margin(py::module& m) {
     // Propriétés avec précision automatique
     bind_precision_property(cls, "top",
         &berialdraw::Margin::top,
+      &berialdraw::Margin::top_q6,
         &berialdraw::Margin::top,
-        &berialdraw::Margin::top_q6,
+      &berialdraw::Margin::top_f,
         "Top margin (int for normal, float for high precision)");
     bind_precision_property(cls, "left",
         &berialdraw::Margin::left,
+      &berialdraw::Margin::left_q6,
         &berialdraw::Margin::left,
-        &berialdraw::Margin::left_q6,
+      &berialdraw::Margin::left_f,
         "Left margin (int for normal, float for high precision)");
     bind_precision_property(cls, "bottom",
         &berialdraw::Margin::bottom,
+      &berialdraw::Margin::bottom_q6,
         &berialdraw::Margin::bottom,
-        &berialdraw::Margin::bottom_q6,
+      &berialdraw::Margin::bottom_f,
         "Bottom margin (int for normal, float for high precision)");
     bind_precision_property(cls, "right",
         &berialdraw::Margin::right,
+      &berialdraw::Margin::right_q6,
         &berialdraw::Margin::right,
-        &berialdraw::Margin::right_q6,
+      &berialdraw::Margin::right_f,
         "Right margin (int for normal, float for high precision)");
 }

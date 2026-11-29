@@ -35,6 +35,7 @@ namespace berialdraw
 
 		/** Set the point1 with a precision of 64th of a pixel */
 	void point1_q6(Coord x, Coord y);
+	void point1_f(float x, float y) { point1_q6(float_to_q6<Coord>(x), float_to_q6<Coord>(y)); }
 
 
 
@@ -49,6 +50,7 @@ namespace berialdraw
 
 		/** Set the point2 with a precision of 64th of a pixel */
 	void point2_q6(Coord x, Coord y);
+	void point2_f(float x, float y) { point2_q6(float_to_q6<Coord>(x), float_to_q6<Coord>(y)); }
 
 		/** Get the property name for this style */
 		const char* property_name() const override { return "line"; }

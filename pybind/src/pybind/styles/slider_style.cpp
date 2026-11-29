@@ -16,13 +16,15 @@ void bind_slider_style(py::module& m) {
     
     bind_precision_property<berialdraw::SliderStyle, berialdraw::Dim>(cls, berialdraw::StyleNames::SLIDER_HANDLE_SIZE,
         &berialdraw::SliderStyle::handle_size,
-        &berialdraw::SliderStyle::handle_size,
         &berialdraw::SliderStyle::handle_size_q6,
+        &berialdraw::SliderStyle::handle_size,
+        &berialdraw::SliderStyle::handle_size_f,
         "Handle size (int for normal, float for high precision)");
     bind_precision_property<berialdraw::SliderStyle, berialdraw::Dim>(cls, berialdraw::StyleNames::SLIDER_TRACK_SIZE,
         &berialdraw::SliderStyle::track_size,
-        &berialdraw::SliderStyle::track_size,
         &berialdraw::SliderStyle::track_size_q6,
+        &berialdraw::SliderStyle::track_size,
+        &berialdraw::SliderStyle::track_size_f,
         "Track size (int for normal, float for high precision)");
 
     cls.def_property(berialdraw::StyleNames::RANGE_VALUE,

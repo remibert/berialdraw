@@ -45,6 +45,10 @@ namespace berialdraw
 
 		/** Set the radio box size with a precision of 64th of a pixel */
 		void radio_size_q6(Dim w, Dim h);
+		void radio_size_f(float w, float h)
+		{
+			radio_size_q6(float_to_q6<Dim>(w), float_to_q6<Dim>(h));
+		}
 
 		/** Get the radio padding in pixels */
 		Dim radio_padding() const { return m_radio_padding >> 6; }

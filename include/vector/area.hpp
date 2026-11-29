@@ -62,11 +62,21 @@ namespace berialdraw
 			m_size.width_q6(w);
 		}
 
+		inline void width_f(float w)
+		{
+			m_size.width_f(w);
+		}
+
 		/** Set the height of the area with a precision of 64th of a pixel 
 		@param h New height of the area */
 		inline void height_q6(Dim h)
 		{
 			m_size.height_q6(h);
+		}
+
+		inline void height_f(float h)
+		{
+			m_size.height_f(h);
 		}
 
 		/** Set the width of the area in pixels
@@ -90,11 +100,21 @@ namespace berialdraw
 			m_position.x_q6(x);
 		}
 
+		inline void x_f(float x)
+		{
+			m_position.x_f(x);
+		}
+
 		/** Set the y coordinate of the area with a precision of 64th of a pixel 
 		@param y New y coordinate of the area */
 		inline void y_q6(Coord y)
 		{
 			m_position.y_q6(y);
+		}
+
+		inline void y_f(float y)
+		{
+			m_position.y_f(y);
 		}
 
 		/** Set the x coordinate of the area in pixels
@@ -118,11 +138,21 @@ namespace berialdraw
 			return m_size.width_q6();
 		}
 
+		inline float width_f() const
+		{
+			return m_size.width_f();
+		}
+
 		/** Get the height of the area with a precision of 64th of a pixel 
 		@return Height of the area */
 		inline Dim height_q6() const
 		{
 			return m_size.height_q6();
+		}
+
+		inline float height_f() const
+		{
+			return m_size.height_f();
 		}
 
 		/** Get the x coordinate of the area with a precision of 64th of a pixel 
@@ -132,11 +162,21 @@ namespace berialdraw
 			return m_position.x_q6();
 		}
 
+		inline float x_f() const
+		{
+			return m_position.x_f();
+		}
+
 		/** Get the y coordinate of the area with a precision of 64th of a pixel 
 		@return Y coordinate of the area */
 		inline Coord y_q6() const
 		{
 			return m_position.y_q6();
+		}
+
+		inline float y_f() const
+		{
+			return m_position.y_f();
 		}
 
 		/** Get the width of the area in pixels

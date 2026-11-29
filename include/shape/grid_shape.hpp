@@ -38,12 +38,16 @@ namespace berialdraw
 		/** Get or set grid line thickness */
 		inline Dim horizontal_thickness() const { return m_grid_style.horizontal_thickness(); }
 		inline Dim horizontal_thickness_q6() const { return m_grid_style.horizontal_thickness_q6(); }
+		inline float horizontal_thickness_f() const { return m_grid_style.horizontal_thickness_f(); }
 		inline void horizontal_thickness(Dim thickness) { m_grid_style.horizontal_thickness(thickness); }
 		inline void horizontal_thickness_q6(Dim thickness) { m_grid_style.horizontal_thickness_q6(thickness); }
+		inline void horizontal_thickness_f(float thickness) { m_grid_style.horizontal_thickness_f(thickness); }
 		inline Dim vertical_thickness() const { return m_grid_style.vertical_thickness(); }
 		inline Dim vertical_thickness_q6() const { return m_grid_style.vertical_thickness_q6(); }
+		inline float vertical_thickness_f() const { return m_grid_style.vertical_thickness_f(); }
 		inline void vertical_thickness(Dim thickness) { m_grid_style.vertical_thickness(thickness); }
 		inline void vertical_thickness_q6(Dim thickness) { m_grid_style.vertical_thickness_q6(thickness); }
+		inline void vertical_thickness_f(float thickness) { m_grid_style.vertical_thickness_f(thickness); }
 
 		/** Paint the shape */
 		virtual void paint(const Point & shift) override;

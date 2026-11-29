@@ -5,14 +5,16 @@ void bind_border_style(pybind11::module_& m) {
     
     bind_precision_property<berialdraw::BorderStyle, berialdraw::Dim>(cls, berialdraw::StyleNames::BORDER_RADIUS,
         &berialdraw::BorderStyle::radius,
-        &berialdraw::BorderStyle::radius,
         &berialdraw::BorderStyle::radius_q6,
+        &berialdraw::BorderStyle::radius,
+        &berialdraw::BorderStyle::radius_f,
         "Border radius (int for normal, float for high precision)");
     
     bind_precision_property<berialdraw::BorderStyle, berialdraw::Dim>(cls, berialdraw::StyleNames::BORDER_THICKNESS,
         &berialdraw::BorderStyle::thickness,
-        &berialdraw::BorderStyle::thickness,
         &berialdraw::BorderStyle::thickness_q6,
+        &berialdraw::BorderStyle::thickness,
+        &berialdraw::BorderStyle::thickness_f,
         "Border thickness (int for normal, float for high precision)");
     
     bind_color_property(cls, berialdraw::StyleNames::BORDER_COLOR,

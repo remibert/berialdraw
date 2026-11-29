@@ -10,6 +10,7 @@ void bind_checkbox_style(py::module& m) {
         &berialdraw::CheckboxStyle::checkbox_size,
         static_cast<void (berialdraw::CheckboxStyle::*)(berialdraw::Dim, berialdraw::Dim)>(&berialdraw::CheckboxStyle::checkbox_size),
         &berialdraw::CheckboxStyle::checkbox_size_q6,
+        &berialdraw::CheckboxStyle::checkbox_size_f,
         "Checkbox box size: int/float (same w/h) or (width, height) with automatic precision");
 
     cls.def_property(berialdraw::StyleNames::CHECKBOX_PADDING,

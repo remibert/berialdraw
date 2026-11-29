@@ -43,11 +43,11 @@ void bind_sketch(py::module& m) {
                 if (py::isinstance<py::tuple>(value)) {
                     auto tuple = value.cast<py::tuple>();
                     if (tuple.size() == 2) {
-                        if (py::isinstance<py::int_>(tuple[0])) {
+                        if (!py_is_float(tuple[0]) && !py_is_float(tuple[1])) {
                             self.resolution(tuple[0].cast<int>(), tuple[1].cast<int>());
                         } else {
-                            self.resolution_q6(static_cast<int>(tuple[0].cast<double>() * 64), 
-                                           static_cast<int>(tuple[1].cast<double>() * 64));
+                            self.resolution_f(static_cast<float>(tuple[0].cast<double>()),
+                                              static_cast<float>(tuple[1].cast<double>()));
                         }
                     }
                 } else if (py::isinstance<berialdraw::Size>(value)) {
@@ -55,7 +55,7 @@ void bind_sketch(py::module& m) {
                 } else if (py::isinstance<py::int_>(value)) {
                     self.resolution(value.cast<int>());
                 } else {
-                    self.resolution_q6(static_cast<int>(value.cast<double>() * 64));
+                    self.resolution_f(static_cast<float>(value.cast<double>()));
                 }
             }, "Resolution (Size object, int, float for high precision, or tuple(w,h))")
 

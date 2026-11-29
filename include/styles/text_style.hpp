@@ -52,6 +52,10 @@ namespace berialdraw
 
 		/** Set the font size with a precision of 64th of a pixel */
 		void font_size_q6(Dim w, Dim h=0);
+		void font_size_f(float w, float h=0.0f)
+		{
+			font_size_q6(float_to_q6<Dim>(w), float_to_q6<Dim>(h));
+		}
 
 		/** Select font */
 		void select_font();

@@ -51,12 +51,14 @@ namespace berialdraw
 
 		/** Get the scrollbar width in 64ths of pixels */
 		Dim scrollbar_width_q6() const { return m_scrollbar_width; }
+		float scrollbar_width_f() const { return q6_to_float(m_scrollbar_width); }
 
 		/** Set the scrollbar width in pixels */
 		void scrollbar_width(Dim w);
 
 		/** Set the scrollbar width in 64ths of pixels */
 		void scrollbar_width_q6(Dim w);
+		void scrollbar_width_f(float w) { scrollbar_width_q6(float_to_q6<Dim>(w)); }
 
 
 		/** Get the scrollbar radius in pixels */
@@ -64,12 +66,14 @@ namespace berialdraw
 
 		/** Get the scrollbar radius in 64ths of pixels */
 		Dim scrollbar_radius_q6() const { return m_scrollbar_radius; }
+		float scrollbar_radius_f() const { return q6_to_float(m_scrollbar_radius); }
 
 		/** Set the scrollbar radius in pixels */
 		void scrollbar_radius(Dim r);
 
 		/** Set the scrollbar radius in 64ths of pixels */
 		void scrollbar_radius_q6(Dim r);
+		void scrollbar_radius_f(float r) { scrollbar_radius_q6(float_to_q6<Dim>(r)); }
 
 
 		/** Get the scrollbar margin in pixels */
@@ -77,12 +81,14 @@ namespace berialdraw
 
 		/** Get the scrollbar margin in 64ths of pixels */
 		Dim scrollbar_margin_q6() const { return m_scrollbar_margin; }
+		float scrollbar_margin_f() const { return q6_to_float(m_scrollbar_margin); }
 
 		/** Set the scrollbar margin in pixels */
 		void scrollbar_margin(Dim m);
 
 		/** Set the scrollbar margin in 64ths of pixels */
 		void scrollbar_margin_q6(Dim m);
+		void scrollbar_margin_f(float m) { scrollbar_margin_q6(float_to_q6<Dim>(m)); }
 
 
 	protected:

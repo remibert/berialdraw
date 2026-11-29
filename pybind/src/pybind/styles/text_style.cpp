@@ -13,6 +13,7 @@ void bind_text_style(pybind11::module_& m) {
         &berialdraw::TextStyle::font_size,
         static_cast<void (berialdraw::TextStyle::*)(berialdraw::Dim, berialdraw::Dim)>(&berialdraw::TextStyle::font_size),
         &berialdraw::TextStyle::font_size_q6,
+        &berialdraw::TextStyle::font_size_f,
         "Font size: int/float (same w/h) or (width, height); float for high precision");
 
     cls.def_property(berialdraw::StyleNames::TEXT_CONTENT,

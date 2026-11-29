@@ -63,6 +63,11 @@ namespace berialdraw
 
 		/** Set the padding with a precision of 64th of a pixel */
 		void icon_padding_q6(Dim top, Dim left, Dim bottom, Dim right);
+		void icon_padding_f(float top, float left, float bottom, float right)
+		{
+			icon_padding_q6(float_to_q6<Dim>(top), float_to_q6<Dim>(left),
+				float_to_q6<Dim>(bottom), float_to_q6<Dim>(right));
+		}
 
 		/** Get the property name for this style */
 		const char* property_name() const override { return "picture"; }

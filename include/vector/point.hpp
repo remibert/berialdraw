@@ -120,6 +120,11 @@ namespace berialdraw
 			m_y = y;
 		}
 
+		inline void set_f(float x, float y)
+		{
+			set_q6(float_to_q6<Coord>(x), float_to_q6<Coord>(y));
+		}
+
 		/** Move the point by specified coordinates with a precision of 64th of a pixel 
 		@param x_ X coordinate to move by.
 		@param y_ Y coordinate to move by. */
@@ -131,6 +136,11 @@ namespace berialdraw
 			m_y += y_;
 		}
 
+		inline void move_f(float x, float y)
+		{
+			move_q6(float_to_q6<Coord>(x), float_to_q6<Coord>(y));
+		}
+
 		/** Get the y coordinate with a precision of 64th of a pixel 
 		@return Y coordinate. */
 		inline Coord y_q6() const
@@ -138,11 +148,21 @@ namespace berialdraw
 			return m_y;
 		}
 
+		inline float y_f() const
+		{
+			return q6_to_float(m_y);
+		}
+
 		/** Get the x coordinate with a precision of 64th of a pixel 
 		@return X coordinate. */
 		inline Coord x_q6() const
 		{
 			return m_x;
+		}
+
+		inline float x_f() const
+		{
+			return q6_to_float(m_x);
 		}
 
 		/** Set the y coordinate with a precision of 64th of a pixel 
@@ -153,12 +173,22 @@ namespace berialdraw
 			m_y = y;
 		}
 
+		inline void y_f(float y)
+		{
+			y_q6(float_to_q6<Coord>(y));
+		}
+
 		/** Set the x coordinate with a precision of 64th of a pixel 
 		@param x X coordinate. */
 		inline void x_q6(Coord x)
 		{
 			m_x_undefined = 0;
 			m_x = x;
+		}
+
+		inline void x_f(float x)
+		{
+			x_q6(float_to_q6<Coord>(x));
 		}
 
 		/** Serialize the point to JSON.

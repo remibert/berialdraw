@@ -26,10 +26,10 @@ void bind_point(py::module& m) {
         .def("set", &berialdraw::Point::set,
              py::arg("x"), py::arg("y"),
              "Set the coordinates")
-        .def("set", [](berialdraw::Point& self, double x, double y) { self.set_q6(to_q6(x), to_q6(y)); },
+     .def("set", [](berialdraw::Point& self, double x, double y) { self.set_f(static_cast<float>(x), static_cast<float>(y)); },
              py::arg("x"), py::arg("y"),
              "Set the coordinates with float values (high precision)")
-        .def("move", [](berialdraw::Point& self, double x, double y) { self.move_q6(to_q6(x), to_q6(y)); },
+     .def("move", [](berialdraw::Point& self, double x, double y) { self.move_f(static_cast<float>(x), static_cast<float>(y)); },
              py::arg("x"), py::arg("y"),
              "Move the point with float values (high precision)")
         .def("nearest_pixel", &berialdraw::Point::nearest_pixel,
@@ -47,12 +47,14 @@ void bind_point(py::module& m) {
     // Propriétés avec précision automatique
     bind_precision_property(cls, "x",
         &berialdraw::Point::x,
+          &berialdraw::Point::x_q6,
         &berialdraw::Point::x,
-        &berialdraw::Point::x_q6,
+          &berialdraw::Point::x_f,
         "X coordinate (int for normal, float for high precision)");
     bind_precision_property(cls, "y",
         &berialdraw::Point::y,
+          &berialdraw::Point::y_q6,
         &berialdraw::Point::y,
-        &berialdraw::Point::y_q6,
+          &berialdraw::Point::y_f,
         "Y coordinate (int for normal, float for high precision)");
 }

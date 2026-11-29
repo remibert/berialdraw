@@ -182,6 +182,7 @@ set(SRCS_LIB
 	src/vector/scroll_direction.cpp
 	src/vector/size_policy.cpp
 	src/vector/extend.cpp
+	src/vector/coord.cpp
 	src/vector/dim.cpp
 	src/vector/border.cpp
 

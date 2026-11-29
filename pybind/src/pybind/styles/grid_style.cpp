@@ -16,12 +16,14 @@ void bind_grid_style(pybind11::module_& m) {
 
     bind_precision_property<berialdraw::GridStyle, berialdraw::Dim>(cls, berialdraw::StyleNames::GRIDSTYLE_HORIZONTAL_THICKNESS,
         &berialdraw::GridStyle::horizontal_thickness,
-        &berialdraw::GridStyle::horizontal_thickness,
         &berialdraw::GridStyle::horizontal_thickness_q6,
+        &berialdraw::GridStyle::horizontal_thickness,
+        &berialdraw::GridStyle::horizontal_thickness_f,
         "Horizontal grid thickness (int for normal, float for high precision)");
     bind_precision_property<berialdraw::GridStyle, berialdraw::Dim>(cls, berialdraw::StyleNames::GRIDSTYLE_VERTICAL_THICKNESS,
         &berialdraw::GridStyle::vertical_thickness,
-        &berialdraw::GridStyle::vertical_thickness,
         &berialdraw::GridStyle::vertical_thickness_q6,
+        &berialdraw::GridStyle::vertical_thickness,
+        &berialdraw::GridStyle::vertical_thickness_f,
         "Vertical grid thickness (int for normal, float for high precision)");
 }

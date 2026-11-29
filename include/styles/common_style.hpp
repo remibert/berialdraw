@@ -37,6 +37,11 @@ namespace berialdraw
 		
 		/** Set the margin with a precision of 64th of a pixel */
 		void margin_q6(Dim top, Dim left, Dim bottom, Dim right);
+		void margin_f(float top, float left, float bottom, float right)
+		{
+			margin_q6(float_to_q6<Dim>(top), float_to_q6<Dim>(left),
+				float_to_q6<Dim>(bottom), float_to_q6<Dim>(right));
+		}
 
 		/** Set the margin */
 		void margin(Dim value);
@@ -62,12 +67,14 @@ namespace berialdraw
 
 		/** Get the angle with a precision of 64th of a degres */
 		Coord angle_q6() const { return m_angle; }
+		float angle_f() const { return q6_to_float(m_angle); }
 	
 		/** Set the angle in pixels */
 		void angle(Coord v);
 
 		/** Set the angle with a precision of 64th of a degres */
 		void angle_q6(Coord v);
+		void angle_f(float v) { angle_q6(float_to_q6<Coord>(v)); }
 
 
 
@@ -82,6 +89,10 @@ namespace berialdraw
 
 		/** Set the center with a precision of 64th of a pixel */
 		void center_q6(Coord x, Coord y=0);
+		void center_f(float x, float y=0.0f)
+		{
+			center_q6(float_to_q6<Coord>(x), float_to_q6<Coord>(y));
+		}
 
 
 		/** Get the position */
@@ -95,6 +106,10 @@ namespace berialdraw
 
 		/** Set the position with a precision of 64th of a pixel */
 		void position_q6(Coord x, Coord y=0);
+		void position_f(float x, float y=0.0f)
+		{
+			position_q6(float_to_q6<Coord>(x), float_to_q6<Coord>(y));
+		}
 
 
 		/** Get the color */
@@ -132,6 +147,10 @@ namespace berialdraw
 
 		/** Set the size with a precision of 64th of a pixel */
 		void size_q6(Dim w, Dim h=0);
+		void size_f(float w, float h=0.0f)
+		{
+			size_q6(float_to_q6<Dim>(w), float_to_q6<Dim>(h));
+		}
 
 
 

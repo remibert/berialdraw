@@ -42,6 +42,10 @@ namespace berialdraw
 
 		/** Set the checkbox box size with a precision of 64th of a pixel */
 		void checkbox_size_q6(Dim w, Dim h);
+		void checkbox_size_f(float w, float h)
+		{
+			checkbox_size_q6(float_to_q6<Dim>(w), float_to_q6<Dim>(h));
+		}
 
 
 		/** Get the checkbox padding in pixels */

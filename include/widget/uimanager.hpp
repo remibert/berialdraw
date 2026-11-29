@@ -56,6 +56,11 @@ namespace berialdraw
 			uint32_t scale=1, const berialdraw::String & root_dir="",
 			WindowMode window_mode=WindowMode::FIXED, WindowState window_state=WindowState::NORMAL);
 
+		/** Initialize with a floating-point zoom ratio. */
+		static void init_f(Device * device, Dim width, Dim height, enum Framebuf::Type type,
+			float scale, const berialdraw::String & root_dir="",
+			WindowMode window_mode=WindowMode::FIXED, WindowState window_state=WindowState::NORMAL);
+
 		/** Resize the screen framebuffer and renderer
 		@param width The new width in pixels
 		@param height The new height in pixels */
@@ -144,6 +149,8 @@ namespace berialdraw
 		static bool is_shutting_down();
 	protected:
 /// @cond DOXYGEN_IGNORE
+		static void init_scaled(Device * device, Dim width, Dim height, enum Framebuf::Type type,
+			Dim scale, const berialdraw::String & root_dir, WindowMode window_mode, WindowState window_state);
 		/** Remove operator = */
 		UIManager& operator=(const UIManager& other) = delete;
 		static bool          m_initialized;

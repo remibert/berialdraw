@@ -77,6 +77,10 @@ namespace berialdraw
 		@param end End value for repetition
 		@param step Step value for repetition */
 		void repeat_q6(Repetition type, int start, int end, int step);
+		void repeat_f(Repetition type, float start, float end, float step)
+		{
+			repeat_q6(type, float_to_q6<int>(start), float_to_q6<int>(end), float_to_q6<int>(step));
+		}
 
 	protected:
 /// @cond DOXYGEN_IGNORE

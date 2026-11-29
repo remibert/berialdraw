@@ -47,22 +47,28 @@ namespace berialdraw
 
 		/** Get the fill size */
 		Dim fill_size() const { return m_fill_size>>6; }
+		Dim fill_size_q6() const { return m_fill_size; }
+		float fill_size_f() const { return q6_to_float(m_fill_size); }
 
 		/** Set the fill size in pixels */
 		void fill_size(Dim size_);
 
 		/** Set the fill size with a precision of 64th of a pixel */
 		void fill_size_q6(Dim size_);
+		void fill_size_f(float size_) { fill_size_q6(float_to_q6<Dim>(size_)); }
 
 
 		/** Get the track size */
 		Dim track_size() const { return m_track_size>>6; }
+		Dim track_size_q6() const { return m_track_size; }
+		float track_size_f() const { return q6_to_float(m_track_size); }
 
 		/** Set the track size in pixels */
 		void track_size(Dim size_);
 
 		/** Set the track size with a precision of 64th of a pixel */
 		void track_size_q6(Dim size_);
+		void track_size_f(float size_) { track_size_q6(float_to_q6<Dim>(size_)); }
 
 
 		/** Get the value of progress_bar */

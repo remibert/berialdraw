@@ -59,11 +59,14 @@ namespace berialdraw
 			return m_horizontal_thickness;
 		}
 
+		inline float horizontal_thickness_f() const { return q6_to_float(m_horizontal_thickness); }
+
 		/** Set the horizontal grid thickness in pixels */
 		void horizontal_thickness(Dim v);
 
 		/** Set the horizontal grid thickness with a precision of 64th of a pixel */
 		void horizontal_thickness_q6(Dim v);
+		void horizontal_thickness_f(float v) { horizontal_thickness_q6(float_to_q6<Dim>(v)); }
 
 
 		/** Get the vertical grid thickness in pixels */
@@ -78,11 +81,14 @@ namespace berialdraw
 			return m_vertical_thickness;
 		}
 
+		inline float vertical_thickness_f() const { return q6_to_float(m_vertical_thickness); }
+
 		/** Set the vertical grid thickness in pixels */
 		void vertical_thickness(Dim v);
 
 		/** Set the vertical grid thickness with a precision of 64th of a pixel */
 		void vertical_thickness_q6(Dim v);
+		void vertical_thickness_f(float v) { vertical_thickness_q6(float_to_q6<Dim>(v)); }
 
 		/** Get the property name for this style */
 		const char* property_name() const override { return "grid"; }

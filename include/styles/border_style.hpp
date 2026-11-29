@@ -36,12 +36,15 @@ namespace berialdraw
 		{
 			return m_radius;
 		}
+
+		inline float radius_f() const { return q6_to_float(m_radius); }
 	
 		/** Set the radius in pixels */
 		void radius(Dim v);
 
 		/** Set the radius with a precision of 64th of a pixel */
 		void radius_q6(Dim v);
+		void radius_f(float v) { radius_q6(float_to_q6<Dim>(v)); }
 
 
 		/** Get the thickness */
@@ -55,12 +58,15 @@ namespace berialdraw
 		{
 			return m_thickness;
 		}
+
+		inline float thickness_f() const { return q6_to_float(m_thickness); }
 	
 		/** Set the thickness in pixels */
 		void thickness(Dim v);
 
 		/** Set the thickness with a precision of 64th of a pixel */
 		void thickness_q6(Dim v);
+		void thickness_f(float v) { thickness_q6(float_to_q6<Dim>(v)); }
 
 
 		/** Get the border color */

@@ -32,26 +32,30 @@ void bind_area(py::module& m) {
     // Propriétés avec précision automatique (int ou float*64)
     bind_precision_property(cls, "width",
         &berialdraw::Area::width,
+      &berialdraw::Area::width_q6,
         &berialdraw::Area::width,
-        &berialdraw::Area::width_q6,
+      &berialdraw::Area::width_f,
         "Width (int for normal, float for high precision)");
     
     bind_precision_property(cls, "height",
         &berialdraw::Area::height,
+      &berialdraw::Area::height_q6,
         &berialdraw::Area::height,
-        &berialdraw::Area::height_q6,
+      &berialdraw::Area::height_f,
         "Height (int for normal, float for high precision)");
     
     bind_precision_property(cls, "x",
         &berialdraw::Area::x,
+      &berialdraw::Area::x_q6,
         &berialdraw::Area::x,
-        &berialdraw::Area::x_q6,
+      &berialdraw::Area::x_f,
         "X coordinate (int for normal, float for high precision)");
     
     bind_precision_property(cls, "y",
         &berialdraw::Area::y,
+      &berialdraw::Area::y_q6,
         &berialdraw::Area::y,
-        &berialdraw::Area::y_q6,
+      &berialdraw::Area::y_f,
         "Y coordinate (int for normal, float for high precision)");
 
     // Position and size properties

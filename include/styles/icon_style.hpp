@@ -39,6 +39,10 @@ namespace berialdraw
 
 		/** Set the icon frame size with a precision of 64th of a pixel */
 		void icon_frame_size_q6(Dim w, Dim h=0);
+		void icon_frame_size_f(float w, float h=0.0f)
+		{
+			icon_frame_size_q6(float_to_q6<Dim>(w), float_to_q6<Dim>(h));
+		}
 
 		// Filename properties
 
@@ -61,6 +65,11 @@ namespace berialdraw
 
 		/** Set the padding with a precision of 64th of a pixel */
 		void icon_padding_q6(Dim top, Dim left, Dim bottom, Dim right);
+		void icon_padding_f(float top, float left, float bottom, float right)
+		{
+			icon_padding_q6(float_to_q6<Dim>(top), float_to_q6<Dim>(left),
+				float_to_q6<Dim>(bottom), float_to_q6<Dim>(right));
+		}
 
 		// Icon color properties
 
