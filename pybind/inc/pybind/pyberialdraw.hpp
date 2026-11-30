@@ -443,6 +443,23 @@ inline berialdraw::String py_to_string(const pybind11::object& value) {
     }
 }
 
+// Helper: append an int, None (missing value) or an iterable of them to a chart series
+inline void chart_series_add(berialdraw::ChartSeries & series, const pybind11::handle & value) {
+    if (value.is_none()) {
+        series.add_missing();
+    } else if (pybind11::isinstance<pybind11::float_>(value)) {
+        series.add((int32_t)std::lround(value.cast<double>()));
+    } else if (pybind11::isinstance<pybind11::int_>(value)) {
+        series.add(value.cast<int32_t>());
+    } else if (pybind11::isinstance<pybind11::iterable>(value) && !pybind11::isinstance<pybind11::str>(value)) {
+        for (auto item : pybind11::reinterpret_borrow<pybind11::iterable>(value)) {
+            chart_series_add(series, item);
+        }
+    } else {
+        throw pybind11::type_error("Expected an int, None or an iterable of int/None");
+    }
+}
+
 // Font bindings 
 void bind_font(py::module& m);
 void bind_fonts(py::module& m);

@@ -21,16 +21,10 @@ class SampleLineChart(Dialog):
 		self.chart.y_axis().title = "Celsius"                # Title of the axis of values
 		self.chart.legend_position = ChartLegendPosition.BOTTOM  # Legend below the plot
 
-		months = ("Jan", "Feb", "Mar", "Apr", "May", "Jun")
-		paris = (4, 5, 9, 12, 16, 20)                        # Values of the first series
-		oslo = (-4, -3, 1, 6, 12, 16)                        # Values of the second series
-		self.paris = self.chart.add_series("Paris")          # The color comes from the default palette
-		self.oslo = self.chart.add_series("Oslo")            # Negative values are supported
+		self.chart.category(["Jan", "Feb", "Mar", "Apr", "May", "Jun"])  # Labels of the X axis, one per value
+		self.paris = self.chart.add_series("Paris", [4, 5, 9, 12, 16, 20])  # Values given as a list, color from the default palette
+		self.oslo = self.chart.add_series("Oslo", [-4, -3, 1, 6, 12, 16])   # Negative values are supported
 		self.oslo.marker_size = 6                            # Displays a marker on each point
-		for i in range(6):
-			self.chart.category(months[i])                   # Label of the X axis
-			self.paris.add(paris[i])                         # One value per category
-			self.oslo.add(oslo[i])
 
 		add = Button(content)                                # Button appending a new month
 		add.text = "Add a month"
@@ -39,7 +33,7 @@ class SampleLineChart(Dialog):
 	def _on_add(self, widget, event):
 		index = self.chart.category_count()                  # Index of the new category
 		self.chart.category(f"M{index + 1}")                 # Name of the new category
-		self.paris.add(10 + (index * 7) % 15)                # Values of the new category
+		self.paris.add(10 + (index * 7) % 15)                # A single value (a list works too)
 		self.oslo.add((index * 5) % 12 - 4)
 
 
@@ -62,19 +56,12 @@ class SampleBarChart(Dialog):
 		chart.legend_position = ChartLegendPosition.RIGHT    # Legend on the right of the plot
 		chart.group_spacing = 30                             # Space between two groups of bars (percent)
 
-		for label in ("Q1", "Q2", "Q3", "Q4"):
-			chart.category(label)                            # One label per group of bars
+		chart.category(["Q1", "Q2", "Q3", "Q4"])                # One label per group of bars
 
-		values = (
-			(120, 150, 90, 200),
-			(80, 110, 140, 60),
-			(50, 70, 30, -40),                               # A negative bar goes under the zero line
-		)                                                    # One line per series
-		for name, series_values in zip(("North", "South", "West"), values):
-			series = chart.add_series(name)                  # The color comes from the default palette
-			for value in series_values:
-				series.add(value)
-		chart.series(2).add_missing()                        # A missing value displays no bar
+		chart.add_series("North", [120, 150, 90, 200])       # Values given as a list
+		chart.add_series("South", [80, 110, 140, 60])
+		chart.add_series("West", [50, 70, 30, -40])          # A negative bar goes under the zero line
+		chart.series(2).add(None)                            # None adds a missing value: no bar
 
 		self.chart = chart                                   # Keeps the chart alive with the dialog
 
@@ -96,11 +83,13 @@ class SamplePieChart(Dialog):
 		chart.legend_position = ChartLegendPosition.RIGHT    # Legend on the right of the pie
 		chart.percent_labels = True                          # Displays the percentage in the slices
 
-		chart.add("Alpha", 40)                               # Name and value of each slice
-		chart.add("Beta", 25)
-		chart.add("Gamma", 20)
-		chart.add("Delta", 10)
-		chart.add("Epsilon", 5, int(Color.GRAY))             # A color can be forced
+		chart.add([                                          # Slices given as (name, value[, color]) tuples
+			("Alpha", 40),
+			("Beta", 25),
+			("Gamma", 20),
+			("Delta", 10),
+			("Epsilon", 5, int(Color.GRAY)),                 # A color can be forced
+		])                                                   # A dict {name: value} is accepted too
 
 		self.chart = chart                                   # Keeps the chart alive with the dialog
 

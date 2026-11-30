@@ -19,8 +19,10 @@ void bind_chart_series(py::module& m) {
             [](const berialdraw::ChartSeries& self) { return self.marker_size(); },
             [](berialdraw::ChartSeries& self, berialdraw::Dim value) { self.marker_size(value); },
             "Size in pixels of the markers drawn on the points of a line (0 for no marker)")
-        .def("add", &berialdraw::ChartSeries::add, py::arg("value"),
-            "Append a value")
+        .def("add", [](berialdraw::ChartSeries& self, const py::object& value) {
+            chart_series_add(self, value);
+        }, py::arg("value"),
+            "Append a value, None for a missing value, or a list of them")
         .def("add_missing", &berialdraw::ChartSeries::add_missing,
             "Append a missing value")
         .def("set", &berialdraw::ChartSeries::set, py::arg("index"), py::arg("value"),
