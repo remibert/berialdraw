@@ -160,8 +160,14 @@ extern "C" void bd_redirect_printf(void (*callback)(const char* format, va_list 
 #include "shape/star.hpp"
 
 // Chart
-#include "chart/data_set.hpp"
+#include "chart/chart_series.hpp"
+#include "chart/chart_axis.hpp"
+#include "chart/chart_style.hpp"
+#include "chart/chart.hpp"
+#include "chart/cartesian_chart.hpp"
 #include "chart/line_chart.hpp"
+#include "chart/bar_chart.hpp"
+#include "chart/pie_chart.hpp"
 
 // Tool
 #include "tool/exporter.hpp"
@@ -298,7 +304,9 @@ Features anti-aliased vector graphics and raster image rendering via FreeType's 
 	
 	<li><b>Charts:</b>
 	<ul>
-		<li>@ref berialdraw::LineChart - Line chart visualization</li>
+		<li>@ref berialdraw::LineChart - Line chart with title, legend and axes</li>
+		<li>@ref berialdraw::BarChart - Grouped bar chart with title, legend and axes</li>
+		<li>@ref berialdraw::PieChart - Pie chart with title and legend</li>
 	</ul>
 	</li>
 </ul>

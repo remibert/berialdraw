@@ -18,6 +18,9 @@
     <Filter Include="pybind\shape">
       <UniqueIdentifier>{5a6d570d-b319-4ffa-9c2b-f140d6631ca1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="pybind\chart">
+      <UniqueIdentifier>{c4a7e1d2-6b38-4f59-8d0e-3a9b5f2c7e41}</UniqueIdentifier>
+    </Filter>
     <Filter Include="pybind\styles">
       <UniqueIdentifier>{e229ad69-ee98-44af-80f6-8639a6c98879}</UniqueIdentifier>
     </Filter>
@@ -142,6 +145,30 @@
     </ClCompile>
     <ClCompile Include="..\..\pybind\src\pybind\shape\pie.cpp">
       <Filter>pybind\shape</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\chart\chart_style.cpp">
+      <Filter>pybind\chart</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\chart\chart_axis.cpp">
+      <Filter>pybind\chart</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\chart\chart_series.cpp">
+      <Filter>pybind\chart</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\chart\chart.cpp">
+      <Filter>pybind\chart</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\chart\cartesian_chart.cpp">
+      <Filter>pybind\chart</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\chart\line_chart.cpp">
+      <Filter>pybind\chart</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\chart\bar_chart.cpp">
+      <Filter>pybind\chart</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\chart\pie_chart.cpp">
+      <Filter>pybind\chart</Filter>
     </ClCompile>
     <ClCompile Include="..\..\pybind\src\pybind\shape\polygon.cpp">
       <Filter>pybind\shape</Filter>

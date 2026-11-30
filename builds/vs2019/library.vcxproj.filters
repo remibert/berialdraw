@@ -195,10 +195,28 @@
     <ClCompile Include="..\..\src\font\utf8.cpp">
       <Filter>berialdraw\font</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\chart\data_set.cpp">
+    <ClCompile Include="..\..\src\chart\chart_series.cpp">
+      <Filter>berialdraw\chart</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\chart\chart_axis.cpp">
+      <Filter>berialdraw\chart</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\chart\chart_style.cpp">
+      <Filter>berialdraw\chart</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\chart\chart.cpp">
+      <Filter>berialdraw\chart</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\chart\cartesian_chart.cpp">
       <Filter>berialdraw\chart</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\chart\line_chart.cpp">
+      <Filter>berialdraw\chart</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\chart\bar_chart.cpp">
+      <Filter>berialdraw\chart</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\chart\pie_chart.cpp">
       <Filter>berialdraw\chart</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\widget\button.cpp">
@@ -1572,10 +1590,28 @@
     <ClInclude Include="..\..\include\font\_font.hpp">
       <Filter>berialdraw\font</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\chart\data_set.hpp">
+    <ClInclude Include="..\..\include\chart\chart_series.hpp">
+      <Filter>berialdraw\chart</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\chart\chart_axis.hpp">
+      <Filter>berialdraw\chart</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\chart\chart_style.hpp">
+      <Filter>berialdraw\chart</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\chart\chart.hpp">
+      <Filter>berialdraw\chart</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\chart\cartesian_chart.hpp">
       <Filter>berialdraw\chart</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\chart\line_chart.hpp">
+      <Filter>berialdraw\chart</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\chart\bar_chart.hpp">
+      <Filter>berialdraw\chart</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\chart\pie_chart.hpp">
       <Filter>berialdraw\chart</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\widget\button.hpp">

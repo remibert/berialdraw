@@ -78,6 +78,15 @@ void sample_combo(berialdraw::Widget * widget, const berialdraw::ClickEvent & ev
 // Sample function to show Calendar widget
 void sample_calendar(berialdraw::Widget * widget, const berialdraw::ClickEvent & evt);
 
+// Sample function to show LineChart
+void sample_line_chart(berialdraw::Widget * widget, const berialdraw::ClickEvent & evt);
+
+// Sample function to show BarChart
+void sample_bar_chart(berialdraw::Widget * widget, const berialdraw::ClickEvent & evt);
+
+// Sample function to show PieChart
+void sample_pie_chart(berialdraw::Widget * widget, const berialdraw::ClickEvent & evt);
+
 // Sample function to show List widget
 void sample_list(berialdraw::Widget * widget, const berialdraw::ClickEvent & evt);
 

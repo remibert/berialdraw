@@ -10,6 +10,7 @@ struct MenuBinding {
 };
 
 static const MenuBinding menu_bindings[] = {
+	{"BarChart",    "$(ui.icons)/bar_chart.icn",          sample_bar_chart   },
 	{"Button",      "$(ui.icons)/view_agenda.icn",        sample_button      },
 	{"Canvas",      "$(ui.icons)/draw_abstract.icn",      sample_canvas      },
 	{"Calendar",    "$(ui.icons)/calendar_month.icn",     sample_calendar    },
@@ -21,8 +22,10 @@ static const MenuBinding menu_bindings[] = {
 	{"List",        "$(ui.icons)/sort.icn",               sample_list        },
 	{"Keyboard",    "$(ui.icons)/keyboard.icn",           sample_keyboard    },
 	{"Label",       "$(ui.icons)/format_size.icn",        sample_label       },
+	{"LineChart",   "$(ui.icons)/bar_chart.icn",          sample_line_chart  },
 	{"Pane",        "$(ui.icons)/featured_video.icn",     sample_pane        },
 	{"Picture",     "$(ui.icons)/image.icn",              sample_picture     },
+	{"PieChart",    "$(ui.icons)/filter_vintage.icn",     sample_pie_chart   },
 	{"Popup",       "$(ui.icons)/more_vert.icn",          sample_popup       },
 	{"ProgressBar", "$(ui.icons)/sliders.icn",            sample_progress_bar},
 	{"Row",         "$(ui.icons)/calendar_view_week.icn", sample_row         },

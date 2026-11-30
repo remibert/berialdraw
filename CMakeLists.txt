@@ -247,8 +247,14 @@ set(SRCS_LIB
 	src/event/timer_event.cpp
 	src/event/notifier.cpp
 
+	src/chart/chart_series.cpp
+	src/chart/chart_axis.cpp
+	src/chart/chart_style.cpp
+	src/chart/chart.cpp
+	src/chart/cartesian_chart.cpp
 	src/chart/line_chart.cpp
-	src/chart/data_set.cpp
+	src/chart/bar_chart.cpp
+	src/chart/pie_chart.cpp
 
 	external/freetype/src/base/ftbase.c
 	external/freetype/src/base/ftbitmap.c

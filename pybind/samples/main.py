@@ -3,8 +3,8 @@ from pyberialdraw import *
 from samples.samples import sample_icon_menu, sample_menu
 
 ZOOM = 2
-SCREEN_WIDTH = 480 * ZOOM
-SCREEN_HEIGHT = 480 * ZOOM
+SCREEN_WIDTH = int(480 * ZOOM)
+SCREEN_HEIGHT = int(480 * ZOOM)
 
 
 def main():
@@ -12,9 +12,13 @@ def main():
 	# setting the screen width, height, pixel format, and zoom size
 	# IMPORTANT: Keep device reference to prevent garbage collection
 	device = DeviceScreen("Samples BerialDraw")
-	UIManager.init(device, SCREEN_WIDTH, SCREEN_HEIGHT,
-				   Framebuf.ARGB8888, ZOOM, "../resources;./resources;zip://resources.zip/resources",
-				   window_mode=WindowMode.RESIZABLE)
+	UIManager.init(device, 
+			width=SCREEN_WIDTH, 
+			height=SCREEN_HEIGHT,
+			type=Framebuf.ARGB8888, 
+			scale=ZOOM, 
+			root_dir="../resources;./resources;zip://resources.zip/resources",
+			window_mode=WindowMode.RESIZABLE)
 
 	# Starts the user event logger, useful if you want to script user interface tests
 	# UIManager.notifier().log()

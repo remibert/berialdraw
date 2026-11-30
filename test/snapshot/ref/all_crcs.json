@@ -5792,5 +5792,137 @@
 		{
 			"scale_1" : 103238712,
 			"scale_2" : 4025748913
+		},
+		"$(ui.tests)/out/barchart3_1.svg" : 
+		{
+			"scale_2" : 389195651
+		},
+		"$(ui.tests)/out/barchart3_2.svg" : 
+		{
+			"scale_2" : 1382090150
+		},
+		"$(ui.tests)/out/barchart3_3.svg" : 
+		{
+			"scale_2" : 3963383580
+		},
+		"$(ui.tests)/out/barchart3_4.svg" : 
+		{
+			"scale_2" : 2176892657
+		},
+		"$(ui.tests)/out/barchart2_1.svg" : 
+		{
+			"scale_2" : 882084915
+		},
+		"$(ui.tests)/out/barchart2_2.svg" : 
+		{
+			"scale_2" : 304733476
+		},
+		"$(ui.tests)/out/barchart2_3.svg" : 
+		{
+			"scale_2" : 957596203
+		},
+		"$(ui.tests)/out/barchart2_4.svg" : 
+		{
+			"scale_2" : 667486753
+		},
+		"$(ui.tests)/out/barchart2_5.svg" : 
+		{
+			"scale_2" : 1824278281
+		},
+		"$(ui.tests)/out/barchart1.svg" : 
+		{
+			"scale_2" : 748649268
+		},
+		"$(ui.tests)/out/linechart3_1.svg" : 
+		{
+			"scale_2" : 780539838
+		},
+		"$(ui.tests)/out/linechart3_2.svg" : 
+		{
+			"scale_2" : 1213736244
+		},
+		"$(ui.tests)/out/linechart3_3.svg" : 
+		{
+			"scale_2" : 3510304770
+		},
+		"$(ui.tests)/out/linechart3_4.svg" : 
+		{
+			"scale_2" : 1081426458
+		},
+		"$(ui.tests)/out/linechart3_5.svg" : 
+		{
+			"scale_2" : 151593581
+		},
+		"$(ui.tests)/out/linechart2_1.svg" : 
+		{
+			"scale_2" : 3790472324
+		},
+		"$(ui.tests)/out/linechart2_2.svg" : 
+		{
+			"scale_2" : 2237796952
+		},
+		"$(ui.tests)/out/linechart2_3.svg" : 
+		{
+			"scale_2" : 3821976572
+		},
+		"$(ui.tests)/out/linechart2_4.svg" : 
+		{
+			"scale_2" : 2276057209
+		},
+		"$(ui.tests)/out/linechart2_5.svg" : 
+		{
+			"scale_2" : 526447431
+		},
+		"$(ui.tests)/out/linechart2_6.svg" : 
+		{
+			"scale_2" : 3562875045
+		},
+		"$(ui.tests)/out/linechart1.svg" : 
+		{
+			"scale_2" : 3298967600
+		},
+		"$(ui.tests)/out/piechart3_1.svg" : 
+		{
+			"scale_2" : 84494364
+		},
+		"$(ui.tests)/out/piechart3_2.svg" : 
+		{
+			"scale_2" : 3442517522
+		},
+		"$(ui.tests)/out/piechart3_3.svg" : 
+		{
+			"scale_2" : 2272631068
+		},
+		"$(ui.tests)/out/piechart3_4.svg" : 
+		{
+			"scale_2" : 1681315935
+		},
+		"$(ui.tests)/out/piechart3_5.svg" : 
+		{
+			"scale_2" : 1665249305
+		},
+		"$(ui.tests)/out/piechart2_1.svg" : 
+		{
+			"scale_2" : 676834614
+		},
+		"$(ui.tests)/out/piechart2_2.svg" : 
+		{
+			"scale_2" : 2566373192
+		},
+		"$(ui.tests)/out/piechart2_3.svg" : 
+		{
+			"scale_2" : 2725792733
+		},
+		"$(ui.tests)/out/piechart2_4.svg" : 
+		{
+			"scale_2" : 2578565673
+		},
+		"$(ui.tests)/out/piechart2_5.svg" : 
+		{
+			"scale_2" : 1870697592
+		},
+		"$(ui.tests)/out/piechart1.svg" : 
+		{
+			"scale_2" : 1740629541
 		}
 	}

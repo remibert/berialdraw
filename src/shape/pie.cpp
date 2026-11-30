@@ -139,7 +139,8 @@ void Pie::build_empty()
 
 void Pie::paint(const Point & shift)
 {
-	if (UIManager::invalidator()->is_dirty(m_canvas))
+	// A pie without canvas is not tracked by the invalidator: always rebuild it
+	if (m_canvas == 0 || UIManager::invalidator()->is_dirty(m_canvas))
 	{
 		Coord sweep_angle;
 		if (m_end_angle > (360<<6))

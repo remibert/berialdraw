@@ -36,6 +36,12 @@
     <ClCompile Include="..\..\test\chart\line_chart_test.cpp">
       <Filter>test\chart</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\test\chart\bar_chart_test.cpp">
+      <Filter>test\chart</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\test\chart\pie_chart_test.cpp">
+      <Filter>test\chart</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\test\font\font_test.cpp">
       <Filter>test\font</Filter>
     </ClCompile>

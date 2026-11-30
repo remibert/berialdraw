@@ -96,6 +96,16 @@ PYBIND11_MODULE(pyberialdraw, m) {
     bind_sketch(m);
     bind_image(m);
     
+    // Bind chart classes (styles and series before the charts)
+    bind_chart_style(m);
+    bind_chart_axis(m);
+    bind_chart_series(m);
+    bind_chart(m);
+    bind_cartesian_chart(m);
+    bind_line_chart(m);
+    bind_bar_chart(m);
+    bind_pie_chart(m);
+    
     // Event bindings
     bind_event(m);
     bind_click_event(m);

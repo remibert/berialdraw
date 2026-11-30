@@ -15,6 +15,10 @@ namespace berialdraw
 		UIManager::colors()->palette(Color::PALETTE_LIME);
 
 #if defined(_DEBUG) && defined(ALL_TESTS)
+BarChart::test();
+		LineChart::test();
+		PieChart::test();
+
 		// Widget
 		Button::test();
 		Calendar::test();
@@ -44,6 +48,7 @@ namespace berialdraw
 		Window::test();
 
 		// Shape
+		BarChart::test();
 		Colors::test();
 		Compass::test();
 		Font::test();
@@ -55,6 +60,7 @@ namespace berialdraw
 		Marker::test();
 		Outline::test();
 		Pie::test();
+		PieChart::test();
 		Polygon::test();
 		PolyLines::test();
 		Rect::test();

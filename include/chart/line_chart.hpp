@@ -1,64 +1,45 @@
 #pragma once
 namespace berialdraw
 {
-	/** Class representing a line chart.
-	Inherits from Shape, BorderStyle, and TextStyle. */
-	class LineChart : public Shape, public BorderStyle, public TextStyle, public PaddingStyle
+	class PolyLines;
+
+	/** Line chart: one line per series, one point per category.
+	A missing value interrupts the line. Markers can be displayed on the points with ChartSeries::marker_size(). */
+	class LineChart : public CartesianChart
 	{
 	public:
 		/** Constructor for LineChart.
-		@param canvas Pointer to the canvas object.  */
+		@param canvas Pointer to the canvas object. */
 		LineChart(Canvas * canvas);
 
 		/** Destructor for LineChart. */
 		virtual ~LineChart();
 
-		/** Paints the line chart.
-		@param shift Point object representing the shift. */
-		virtual void paint(const Point & shift);
-
-		/** Returns the polygon of the lines.
-		@return Reference to the Polygon object. */
-		virtual const Polygon & polygon() const
-		{
-			return m_lines.polygon();
-		}
-
-		/** Adds a data set to the line chart.
-		@param datas Reference to the DataSet object. */
-		void add(const DataSet & datas);
-
-		/** Adds a data set to the line chart.
-		The data set should be destroyed by the line chart destructor.
-		@param datas Pointer to the DataSet object. */
-		void add(DataSet * datas);
-
-		/** Clears all data sets stored in the line chart. */
-		void clear();
-
-		/** Resizes the data sets stored in the line chart.
-		@param max Maximum number of data sets. */
-		void resize(uint32_t max);
 #ifdef _DEBUG
-		/** Unitary test for the LineChart class. */
+		/** Unitary tests for the LineChart class. */
 		static void test();
+		static void test1();
+		static void test2();
+		static void test3();
+		static void test4();
 #endif
 
-	protected:
 /// @cond DOXYGEN_IGNORE
-		/** Computes the space of the chart in the reserved size.
-		@param width Reference to the width.
-		@param min Reference to the minimum value.
-		@param max Reference to the maximum value. */
-		void compute_space(uint32_t & width, int32_t & min, int32_t & max);
+	protected:
+		/** Paint one line per series */
+		virtual void paint_series(const Point & shift, const ChartRect & plot, const ChartScale & scale, uint32_t count) override;
 
-		/** Computes the lines of the chart. */
-		void compute_lines();
+		/** The first point is on the left of the plot, the last point is on the right */
+		virtual Coord category_x(const ChartRect & plot, uint32_t count, uint32_t index) const override;
 
-		PolyLines m_lines; ///< PolyLines object representing the lines of the chart.
-		DataSet ** m_data_sets = 0; ///< Pointer to an array of DataSet objects.
-		uint32_t m_count = 0; ///< Current count of data sets stored.
-		uint32_t m_max = 0; ///< Maximum number of data sets that can be stored before resizing.
+		/** Get the width available for the label of a category */
+		virtual Coord category_slot(const ChartRect & plot, uint32_t count) const override;
+
+		/** The legend displays a short line for each series */
+		virtual ChartLegendMark legend_mark() const override;
+
+		/** Paint the points collected since the last missing value */
+		void paint_run(const Point & shift, PolyLines & lines, uint32_t length, Coord last_x, Coord last_y, ChartSeries * current);
 /// @endcond
 	};
 }

@@ -73,6 +73,14 @@ set(SRCS_PYBIND11_LIB
 	src/pybind/shape/square.cpp
 	src/pybind/shape/text.cpp
 	src/pybind/shape/triangle.cpp
+	src/pybind/chart/chart_style.cpp
+	src/pybind/chart/chart_axis.cpp
+	src/pybind/chart/chart_series.cpp
+	src/pybind/chart/chart.cpp
+	src/pybind/chart/cartesian_chart.cpp
+	src/pybind/chart/line_chart.cpp
+	src/pybind/chart/bar_chart.cpp
+	src/pybind/chart/pie_chart.cpp
 	src/pybind/styles/padding_style.cpp
 	src/pybind/styles/border_style.cpp
 	src/pybind/styles/color.cpp

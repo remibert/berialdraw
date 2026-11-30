@@ -531,6 +531,16 @@ void bind_poly_points(py::module& m);
 void bind_sketch(py::module& m);
 void bind_image(py::module& m);
 
+// Chart bindings
+void bind_chart_style(py::module& m);
+void bind_chart_axis(py::module& m);
+void bind_chart_series(py::module& m);
+void bind_chart(py::module& m);
+void bind_cartesian_chart(py::module& m);
+void bind_line_chart(py::module& m);
+void bind_bar_chart(py::module& m);
+void bind_pie_chart(py::module& m);
+
 // Event bindings
 void bind_event(pybind11::module_& m);
 void bind_click_event(pybind11::module_& m);
