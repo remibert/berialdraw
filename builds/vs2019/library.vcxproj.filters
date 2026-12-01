@@ -1453,15 +1453,6 @@
     <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\rdcolmap-12.c">
       <Filter>external\libjpeg-turbo</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\rdpng-8.c">
-      <Filter>external\libjpeg-turbo</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\rdpng-12.c">
-      <Filter>external\libjpeg-turbo</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\rdpng-16.c">
-      <Filter>external\libjpeg-turbo</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\rdppm-8.c">
       <Filter>external\libjpeg-turbo</Filter>
     </ClCompile>
@@ -1475,15 +1466,6 @@
       <Filter>external\libjpeg-turbo</Filter>
     </ClCompile>
     <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\wrgif-12.c">
-      <Filter>external\libjpeg-turbo</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\wrpng-8.c">
-      <Filter>external\libjpeg-turbo</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\wrpng-12.c">
-      <Filter>external\libjpeg-turbo</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\wrpng-16.c">
       <Filter>external\libjpeg-turbo</Filter>
     </ClCompile>
     <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\wrppm-8.c">

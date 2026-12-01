@@ -92,7 +92,7 @@ void PieChart::paint_slice(const Point & shift, Coord cx, Coord cy, Coord radius
 }
 
 // Paint the percentage in the middle of a slice
-void PieChart::paint_percent(const Point & shift, Coord cx, Coord cy, Coord radius, Coord from, Coord to, int64_t value, int64_t total)
+void PieChart::paint_percent(const Point & shift, Coord cx, Coord cy, Coord radius, Coord from, Coord to, int64_t value, int64_t total, uint32_t slice_color)
 {
 	// Small slices have no label
 	if ((to - from) >= (15 << 6) && radius >= 24 * ONE_PIXEL)
@@ -101,7 +101,7 @@ void PieChart::paint_percent(const Point & shift, Coord cx, Coord cy, Coord radi
 		FT_Vector direction;
 		FT_Vector_Unit(&direction, ((90 << 6) - middle) << 10);
 
-		Coord distance = (radius * 3) / 5;
+		Coord distance = (radius * 4) / 5;
 		Coord x = cx + (Coord)(((int64_t)direction.x * distance) >> 16);
 		Coord y = cy - (Coord)(((int64_t)direction.y * distance) >> 16);
 
@@ -109,7 +109,19 @@ void PieChart::paint_percent(const Point & shift, Coord cx, Coord cy, Coord radi
 		label.print("%d%%", (int)((value * 100 + (total >> 1)) / total));
 		Size font(0, label_font_size());
 		Size size = measure_text(label, font);
-		paint_text(shift, label, x - ((Coord)size.width_q6() >> 1), y - ((Coord)size.height_q6() >> 1), font, m_text_color);
+		uint32_t text_color = m_text_color;
+		if (m_text_color == (uint32_t)Color::SHAPE_COLOR)
+		{
+			if (slice_color >= Color::FIRST_PALETTE_COLOR && slice_color <= Color::LAST_PALETTE_COLOR)
+			{
+				text_color = UIManager::colors()->color(slice_color, true);
+			}
+			else
+			{
+				text_color = UIManager::colors()->color(Color::LABEL_TEXT_COLOR);
+			}
+		}
+		paint_text(shift, label, x - ((Coord)size.width_q6() >> 1), y - ((Coord)size.height_q6() >> 1), font, text_color);
 	}
 }
 
@@ -161,10 +173,11 @@ void PieChart::paint_plot(const Point & shift, const ChartRect & area)
 					Coord next = (sum == total) ? FULL_TURN : (Coord)((sum * FULL_TURN) / total);
 					if (next > previous)
 					{
-						paint_slice(shift, cx, cy, radius, previous, next, category_color(i));
+						uint32_t slice_color = category_color(i);
+						paint_slice(shift, cx, cy, radius, previous, next, slice_color);
 						if (m_percent_labels)
 						{
-							paint_percent(shift, cx, cy, radius, previous, next, value, total);
+							paint_percent(shift, cx, cy, radius, previous, next, value, total, slice_color);
 						}
 					}
 					previous = next;

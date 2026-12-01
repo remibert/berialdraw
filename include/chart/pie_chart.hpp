@@ -49,8 +49,8 @@ namespace berialdraw
 		/** Paint a part of a slice, angles are measured counterclockwise from the right (64th of a degree) */
 		void paint_pie(const Point & shift, Coord cx, Coord cy, Coord radius, Coord start, Coord end, uint32_t color);
 
-		/** Paint the percentage in the middle of a slice */
-		void paint_percent(const Point & shift, Coord cx, Coord cy, Coord radius, Coord from, Coord to, int64_t value, int64_t total);
+		/** Paint the percentage in the middle of a slice using its palette foreground when available */
+		void paint_percent(const Point & shift, Coord cx, Coord cy, Coord radius, Coord from, Coord to, int64_t value, int64_t total, uint32_t slice_color);
 
 		bool m_percent_labels;
 /// @endcond

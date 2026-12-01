@@ -5,6 +5,11 @@ using namespace berialdraw;
 void LineChart::test1()
 {
 	MemoryLeakLog
+	uint32_t palette_size = (uint32_t)(Color::LAST_PALETTE_COLOR - Color::FIRST_PALETTE_COLOR + 1);
+	assert(Chart::palette_color(0) == Color::FIRST_PALETTE_COLOR);
+	assert(Chart::palette_color(palette_size - 1) == Color::LAST_PALETTE_COLOR);
+	assert(Chart::palette_color(palette_size) == Color::FIRST_PALETTE_COLOR);
+
 	Window window;
 		window.position(0,0);
 		window.size(480,480);

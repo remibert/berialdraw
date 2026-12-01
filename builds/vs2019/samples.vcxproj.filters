@@ -96,6 +96,9 @@
     <ClCompile Include="..\..\samples\sample_hello_world.cpp">
       <Filter>samples</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\samples\sample_calendar.cpp">
+      <Filter>samples</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\samples\icon_menu_dialog.hpp">

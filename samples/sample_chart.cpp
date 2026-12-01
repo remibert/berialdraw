@@ -6,16 +6,18 @@ class SampleLineChart : public Dialog                                  // Line c
 {
 public:
 	SampleLineChart() :
-		Dialog()                                                       // Initialize the base dialog.
+		Dialog(ContentMode::PLAIN)                                     // Use the available window area without scrolling.
 	{
 		Column * content = new Column(m_content);                      // Stack the chart and the button vertically.
+		content->size_policy(SizePolicy::ENLARGE_ALL);
+		content->extend(Extend::EXTEND_ALL);
 		content->margin(8);                                            // Add space around the sample content.
 
 		Canvas * canvas = new Canvas(content);                         // Charts are shapes drawn in a canvas.
-		canvas->size(450, 330);                                        // Reserve the room of the chart.
+		canvas->size_policy(SizePolicy::ENLARGE_ALL);
+		canvas->extend(Extend::EXTEND_ALL);
 
 		m_chart = new LineChart(canvas);                               // Create the chart in the canvas.
-		m_chart->size(450, 330);                                       // The chart fills the canvas.
 		m_chart->title("Average temperature");                         // Title displayed above the plot.
 		m_chart->x_axis().title("Month");                              // Title of the axis of categories.
 		m_chart->y_axis().title("Celsius");                            // Title of the axis of values.
@@ -61,16 +63,18 @@ class SampleBarChart : public Dialog                                   // Groupe
 {
 public:
 	SampleBarChart() :
-		Dialog()                                                       // Initialize the base dialog.
+		Dialog(ContentMode::PLAIN)                                     // Use the available window area without scrolling.
 	{
 		Column * content = new Column(m_content);                      // Stack the chart vertically.
+		content->size_policy(SizePolicy::ENLARGE_ALL);
+		content->extend(Extend::EXTEND_ALL);
 		content->margin(8);                                            // Add space around the sample content.
 
 		Canvas * canvas = new Canvas(content);                         // Charts are shapes drawn in a canvas.
-		canvas->size(450, 380);                                        // Reserve the room of the chart.
+		canvas->size_policy(SizePolicy::ENLARGE_ALL);
+		canvas->extend(Extend::EXTEND_ALL);
 
 		BarChart * chart = new BarChart(canvas);                       // Create the chart in the canvas.
-		chart->size(450, 380);                                         // The chart fills the canvas.
 		chart->title("Revenue by quarter");                            // Title displayed above the plot.
 		chart->x_axis().title("Quarter");                              // Title of the axis of categories.
 		chart->y_axis().title("Million");                              // Title of the axis of values.
@@ -105,16 +109,18 @@ class SamplePieChart : public Dialog                                   // Pie ch
 {
 public:
 	SamplePieChart() :
-		Dialog()                                                       // Initialize the base dialog.
+		Dialog(ContentMode::PLAIN)                                     // Use the available window area without scrolling.
 	{
 		Column * content = new Column(m_content);                      // Stack the chart vertically.
+		content->size_policy(SizePolicy::ENLARGE_ALL);
+		content->extend(Extend::EXTEND_ALL);
 		content->margin(8);                                            // Add space around the sample content.
 
 		Canvas * canvas = new Canvas(content);                         // Charts are shapes drawn in a canvas.
-		canvas->size(450, 380);                                        // Reserve the room of the chart.
+		canvas->size_policy(SizePolicy::ENLARGE_ALL);
+		canvas->extend(Extend::EXTEND_ALL);
 
 		PieChart * chart = new PieChart(canvas);                       // Create the chart in the canvas.
-		chart->size(450, 380);                                         // The chart fills the canvas.
 		chart->title("Market share");                                  // Title displayed above the plot.
 		chart->legend_position(CHART_LEGEND_RIGHT);                    // Legend on the right of the pie.
 		chart->percent_labels(true);                                   // Display the percentage in the slices.

@@ -10,7 +10,7 @@ void bind_pie_chart(py::module& m) {
         .def(py::init<berialdraw::Canvas*>(),
              py::arg("canvas"),
              "Constructor for PieChart")
-        .def("add", [](berialdraw::PieChart& self, const py::object& label, const py::object& value, uint32_t color) {
+        .def("add", [](berialdraw::PieChart& self, const py::object& label, const py::object& value, int64_t color) {
             bool accepted = true;
             if (py::isinstance<py::str>(label))
             {
@@ -18,7 +18,7 @@ void bind_pie_chart(py::module& m) {
                 {
                     throw py::type_error("A value is required with a label");
                 }
-                accepted = add_slice(self, label, value, color);
+                accepted = add_slice(self, label, value, static_cast<uint32_t>(color));
             }
             else if (py::isinstance<py::dict>(label))
             {
@@ -36,7 +36,7 @@ void bind_pie_chart(py::module& m) {
                     {
                         throw py::type_error("A slice is (label, value) or (label, value, color)");
                     }
-                    uint32_t slice_color = (py::len(slice) == 3) ? slice[2].cast<uint32_t>() : 0;
+                    uint32_t slice_color = (py::len(slice) == 3) ? static_cast<uint32_t>(slice[2].cast<int64_t>()) : 0; // Accepts signed or unsigned ARGB ints
                     accepted = add_slice(self, slice[0], slice[1], slice_color) && accepted;
                 }
             }

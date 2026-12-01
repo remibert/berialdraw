@@ -7,15 +7,17 @@ class SampleLineChart(Dialog):
 	"""Line chart that grows each time a month is added"""
 
 	def __init__(self):
-		super().__init__()
+		super().__init__(scrollable_content=False)
 		content = Column(self.content)                       # Stacks the chart and the button vertically
+		content.size_policy = SizePolicy.ENLARGE_ALL
+		content.extend = Extend.EXTEND_ALL
 		content.margin = 8                                   # Adds space around the sample content
 
 		canvas = Canvas(content)                             # Charts are shapes drawn in a canvas
-		canvas.size = (450, 330)                             # Reserves the room of the chart
+		canvas.size_policy = SizePolicy.ENLARGE_ALL
+		canvas.extend = Extend.EXTEND_ALL
 
 		self.chart = LineChart(canvas)                       # Creates the chart in the canvas
-		self.chart.size = (450, 330)                         # The chart fills the canvas
 		self.chart.title = "Average temperature"             # Title displayed above the plot
 		self.chart.x_axis().title = "Month"                  # Title of the axis of categories
 		self.chart.y_axis().title = "Celsius"                # Title of the axis of values
@@ -41,15 +43,17 @@ class SampleBarChart(Dialog):
 	"""Grouped bar chart"""
 
 	def __init__(self):
-		super().__init__()
+		super().__init__(scrollable_content=False)
 		content = Column(self.content)                       # Stacks the chart vertically
+		content.size_policy = SizePolicy.ENLARGE_ALL
+		content.extend = Extend.EXTEND_ALL
 		content.margin = 8                                   # Adds space around the sample content
 
 		canvas = Canvas(content)                             # Charts are shapes drawn in a canvas
-		canvas.size = (450, 380)                             # Reserves the room of the chart
+		canvas.size_policy = SizePolicy.ENLARGE_ALL
+		canvas.extend = Extend.EXTEND_ALL
 
 		chart = BarChart(canvas)                             # Creates the chart in the canvas
-		chart.size = (450, 380)                              # The chart fills the canvas
 		chart.title = "Revenue by quarter"                   # Title displayed above the plot
 		chart.x_axis().title = "Quarter"                     # Title of the axis of categories
 		chart.y_axis().title = "Million"                     # Title of the axis of values
@@ -70,15 +74,17 @@ class SamplePieChart(Dialog):
 	"""Pie chart with percentages"""
 
 	def __init__(self):
-		super().__init__()
+		super().__init__(scrollable_content=False)
 		content = Column(self.content)                       # Stacks the chart vertically
+		content.size_policy = SizePolicy.ENLARGE_ALL
+		content.extend = Extend.EXTEND_ALL
 		content.margin = 8                                   # Adds space around the sample content
 
 		canvas = Canvas(content)                             # Charts are shapes drawn in a canvas
-		canvas.size = (450, 380)                             # Reserves the room of the chart
+		canvas.size_policy = SizePolicy.ENLARGE_ALL
+		canvas.extend = Extend.EXTEND_ALL
 
 		chart = PieChart(canvas)                             # Creates the chart in the canvas
-		chart.size = (450, 380)                              # The chart fills the canvas
 		chart.title = "Market share"                         # Title displayed above the plot
 		chart.legend_position = ChartLegendPosition.RIGHT    # Legend on the right of the pie
 		chart.percent_labels = True                          # Displays the percentage in the slices

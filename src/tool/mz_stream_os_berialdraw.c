@@ -1,7 +1,9 @@
 #include "mz.h"
+#include "mz_os.h"
 #include "mz_strm.h"
 #include <stdlib.h>
 #include <string.h>
+#include <windows.h>
 
 // Forward declarations for bd_system functions
 // Declared as extern to avoid including C++ headers in C code
@@ -157,13 +159,33 @@ static int32_t mz_stream_os_seek_impl(mz_stream_handle handle, int64_t offset, i
 /***************************************************************************/
 
 // Stubs for OS-specific functions - not used with custom berialdraw filesystem
-int32_t mz_os_is_dir_separator(const char *path, int32_t pos)
+int32_t mz_os_is_dir_separator(char path)
 {
-	if (path == NULL)
-		return -1;
-	if ((path[pos] == '/') || (path[pos] == '\\'))
-		return 1;
-	return 0;
+	int32_t result = 0;
+
+	if ((path == '/') || (path == '\\'))
+	{
+		result = 1;
+	}
+
+	return result;
+}
+
+int32_t mz_os_rand(uint8_t *buf, int32_t size)
+{
+	unsigned __int64 pentium_tsc[1];
+	int32_t len = 0;
+
+	for (len = 0; len < (int)size; len += 1)
+	{
+		if (len % 8 == 0)
+		{
+			QueryPerformanceCounter((LARGE_INTEGER *)pentium_tsc);
+		}
+		buf[len] = ((unsigned char *)pentium_tsc)[len % 8];
+	}
+
+	return len;
 }
 
 int32_t mz_os_make_dir(const char *path)

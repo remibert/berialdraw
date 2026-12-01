@@ -27,18 +27,8 @@ Chart::~Chart()
 // Get a color of the default palette
 uint32_t Chart::palette_color(uint32_t index)
 {
-	static const uint32_t palette[] =
-	{
-		(uint32_t)Color::PALETTE_BLUE,
-		(uint32_t)Color::PALETTE_RED,
-		(uint32_t)Color::PALETTE_GREEN,
-		(uint32_t)Color::PALETTE_ORANGE,
-		(uint32_t)Color::PALETTE_PURPLE,
-		(uint32_t)Color::PALETTE_CYAN,
-		(uint32_t)Color::PALETTE_YELLOW,
-		(uint32_t)Color::PALETTE_GRAY,
-	};
-	return palette[index % (sizeof(palette) / sizeof(palette[0]))];
+	uint32_t palette_size = (uint32_t)(Color::LAST_PALETTE_COLOR - Color::FIRST_PALETTE_COLOR + 1);
+	return (uint32_t)Color::FIRST_PALETTE_COLOR + (index % palette_size);
 }
 
 // Redraw the chart
@@ -297,13 +287,29 @@ void Chart::paint(const Point & shift)
 	ChartRect frame;
 	frame.x = m_position.x_q6() + m_margin.left_q6();
 	frame.y = m_position.y_q6() + m_margin.top_q6();
+	Area canvas_area;
+	if (m_canvas)
+	{
+		// Resolve the available canvas area inside its border and padding.
+		canvas_area = m_canvas->foreclip();
+		canvas_area.decrease_thickness(m_canvas->thickness_q6());
+		canvas_area.decrease(m_canvas->padding());
+	}
 	if (m_size.is_width_undefined() == false)
 	{
 		frame.w = (Coord)m_size.width_q6();
 	}
+	else if (m_canvas)
+	{
+		frame.w = (Coord)canvas_area.width_q6();
+	}
 	if (m_size.is_height_undefined() == false)
 	{
 		frame.h = (Coord)m_size.height_q6();
+	}
+	else if (m_canvas)
+	{
+		frame.h = (Coord)canvas_area.height_q6();
 	}
 
 	if (frame.w > 0 && frame.h > 0)

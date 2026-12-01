@@ -143,17 +143,11 @@
     <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\jutils-8.c" />
     <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\rdcolmap-12.c" />
     <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\rdcolmap-8.c" />
-    <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\rdpng-12.c" />
-    <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\rdpng-16.c" />
-    <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\rdpng-8.c" />
     <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\rdppm-12.c" />
     <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\rdppm-16.c" />
     <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\rdppm-8.c" />
     <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\wrgif-12.c" />
     <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\wrgif-8.c" />
-    <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\wrpng-12.c" />
-    <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\wrpng-16.c" />
-    <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\wrpng-8.c" />
     <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\wrppm-12.c" />
     <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\wrppm-16.c" />
     <ClCompile Include="..\..\external\libjpeg-turbo\src\wrapper\wrppm-8.c" />

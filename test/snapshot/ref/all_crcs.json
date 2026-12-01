@@ -4066,7 +4066,7 @@
 		},
 		"$(ui.tests)/out/sample_icon_list_1.svg" : 
 		{
-			"scale_2" : 2156345858,
+			"scale_2" : 2493850572,
 			"scale_1" : 1971304011
 		},
 		"$(ui.tests)/out/sample_buton_1.svg" : 
@@ -5795,35 +5795,35 @@
 		},
 		"$(ui.tests)/out/barchart3_1.svg" : 
 		{
-			"scale_2" : 389195651
+			"scale_2" : 1938461330
 		},
 		"$(ui.tests)/out/barchart3_2.svg" : 
 		{
-			"scale_2" : 1382090150
+			"scale_2" : 1689375626
 		},
 		"$(ui.tests)/out/barchart3_3.svg" : 
 		{
-			"scale_2" : 3963383580
+			"scale_2" : 2989504156
 		},
 		"$(ui.tests)/out/barchart3_4.svg" : 
 		{
-			"scale_2" : 2176892657
+			"scale_2" : 3576861628
 		},
 		"$(ui.tests)/out/barchart2_1.svg" : 
 		{
-			"scale_2" : 882084915
+			"scale_2" : 1309133639
 		},
 		"$(ui.tests)/out/barchart2_2.svg" : 
 		{
-			"scale_2" : 304733476
+			"scale_2" : 12278822
 		},
 		"$(ui.tests)/out/barchart2_3.svg" : 
 		{
-			"scale_2" : 957596203
+			"scale_2" : 4087511470
 		},
 		"$(ui.tests)/out/barchart2_4.svg" : 
 		{
-			"scale_2" : 667486753
+			"scale_2" : 575993852
 		},
 		"$(ui.tests)/out/barchart2_5.svg" : 
 		{
@@ -5831,43 +5831,43 @@
 		},
 		"$(ui.tests)/out/barchart1.svg" : 
 		{
-			"scale_2" : 748649268
+			"scale_2" : 2498123076
 		},
 		"$(ui.tests)/out/linechart3_1.svg" : 
 		{
-			"scale_2" : 780539838
+			"scale_2" : 2988311586
 		},
 		"$(ui.tests)/out/linechart3_2.svg" : 
 		{
-			"scale_2" : 1213736244
+			"scale_2" : 3782444148
 		},
 		"$(ui.tests)/out/linechart3_3.svg" : 
 		{
-			"scale_2" : 3510304770
+			"scale_2" : 396274799
 		},
 		"$(ui.tests)/out/linechart3_4.svg" : 
 		{
-			"scale_2" : 1081426458
+			"scale_2" : 3561899407
 		},
 		"$(ui.tests)/out/linechart3_5.svg" : 
 		{
-			"scale_2" : 151593581
+			"scale_2" : 2549930752
 		},
 		"$(ui.tests)/out/linechart2_1.svg" : 
 		{
-			"scale_2" : 3790472324
+			"scale_2" : 2092787669
 		},
 		"$(ui.tests)/out/linechart2_2.svg" : 
 		{
-			"scale_2" : 2237796952
+			"scale_2" : 468483420
 		},
 		"$(ui.tests)/out/linechart2_3.svg" : 
 		{
-			"scale_2" : 3821976572
+			"scale_2" : 1526260065
 		},
 		"$(ui.tests)/out/linechart2_4.svg" : 
 		{
-			"scale_2" : 2276057209
+			"scale_2" : 3113529502
 		},
 		"$(ui.tests)/out/linechart2_5.svg" : 
 		{
@@ -5875,7 +5875,7 @@
 		},
 		"$(ui.tests)/out/linechart2_6.svg" : 
 		{
-			"scale_2" : 3562875045
+			"scale_2" : 3193944326
 		},
 		"$(ui.tests)/out/linechart1.svg" : 
 		{
@@ -5883,35 +5883,35 @@
 		},
 		"$(ui.tests)/out/piechart3_1.svg" : 
 		{
-			"scale_2" : 84494364
+			"scale_2" : 3118671348
 		},
 		"$(ui.tests)/out/piechart3_2.svg" : 
 		{
-			"scale_2" : 3442517522
+			"scale_2" : 129456480
 		},
 		"$(ui.tests)/out/piechart3_3.svg" : 
 		{
-			"scale_2" : 2272631068
+			"scale_2" : 1361698215
 		},
 		"$(ui.tests)/out/piechart3_4.svg" : 
 		{
-			"scale_2" : 1681315935
+			"scale_2" : 436450381
 		},
 		"$(ui.tests)/out/piechart3_5.svg" : 
 		{
-			"scale_2" : 1665249305
+			"scale_2" : 961345991
 		},
 		"$(ui.tests)/out/piechart2_1.svg" : 
 		{
-			"scale_2" : 676834614
+			"scale_2" : 3557788089
 		},
 		"$(ui.tests)/out/piechart2_2.svg" : 
 		{
-			"scale_2" : 2566373192
+			"scale_2" : 1443415776
 		},
 		"$(ui.tests)/out/piechart2_3.svg" : 
 		{
-			"scale_2" : 2725792733
+			"scale_2" : 1626455713
 		},
 		"$(ui.tests)/out/piechart2_4.svg" : 
 		{
@@ -5919,10 +5919,70 @@
 		},
 		"$(ui.tests)/out/piechart2_5.svg" : 
 		{
-			"scale_2" : 1870697592
+			"scale_2" : 941857440
 		},
 		"$(ui.tests)/out/piechart1.svg" : 
 		{
-			"scale_2" : 1740629541
+			"scale_2" : 3874493211
+		},
+		"$(ui.tests)/out/barchart3_5.svg" : 
+		{
+			"scale_2" : 3642950877
+		},
+		"$(ui.tests)/out/barchart3_6.svg" : 
+		{
+			"scale_2" : 4197406939
+		},
+		"$(ui.tests)/out/barchart3_7.svg" : 
+		{
+			"scale_2" : 2425651198
+		},
+		"$(ui.tests)/out/linechart4_1.svg" : 
+		{
+			"scale_2" : 3223687930
+		},
+		"$(ui.tests)/out/linechart4_2.svg" : 
+		{
+			"scale_2" : 1363892803
+		},
+		"$(ui.tests)/out/linechart4_3.svg" : 
+		{
+			"scale_2" : 3180143124
+		},
+		"$(ui.tests)/out/linechart4_4.svg" : 
+		{
+			"scale_2" : 2274366813
+		},
+		"$(ui.tests)/out/linechart4_5.svg" : 
+		{
+			"scale_2" : 1225366706
+		},
+		"$(ui.tests)/out/linechart4_6.svg" : 
+		{
+			"scale_2" : 3522854353
+		},
+		"$(ui.tests)/out/linechart4_7.svg" : 
+		{
+			"scale_2" : 2705677594
+		},
+		"$(ui.tests)/out/linechart4_8.svg" : 
+		{
+			"scale_2" : 423691521
+		},
+		"$(ui.tests)/out/linechart4_9.svg" : 
+		{
+			"scale_2" : 1543749902
+		},
+		"$(ui.tests)/out/linechart4_10.svg" : 
+		{
+			"scale_2" : 3577066033
+		},
+		"$(ui.tests)/out/linechart4_11.svg" : 
+		{
+			"scale_2" : 607899939
+		},
+		"$(ui.tests)/out/linechart4_12.svg" : 
+		{
+			"scale_2" : 2698915345
 		}
 	}

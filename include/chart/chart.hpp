@@ -43,7 +43,8 @@ namespace berialdraw
 
 	/** Base class of all charts. A chart is a shape drawn in a Canvas.
 	It manages the title (text of the chart), the legend, the categories and the series.
-	The chart is drawn inside the position and size of the shape.
+	The chart is drawn inside the position and size of the shape. If no size is set,
+	it uses the content area of its canvas.
 
 	The chart owns its series: they are created with add_series() and destroyed with the chart.
 
@@ -118,7 +119,7 @@ namespace berialdraw
 			return m_polygon;
 		}
 
-		/** Get a color of the default palette */
+		/** Get a color from the full theme palette, cycling back to the first color */
 		static uint32_t palette_color(uint32_t index);
 
 /// @cond DOXYGEN_IGNORE
