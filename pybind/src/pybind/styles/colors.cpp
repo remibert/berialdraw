@@ -2,9 +2,13 @@
 
 void bind_colors(py::module& m) {
     py::class_<berialdraw::Colors>(m, "Colors")
-        .def("appearance", &berialdraw::Colors::appearance,
-             py::arg("name") = nullptr,
-             "Choose the name of the appearance mode (can be 'light', 'dark')")
+          .def_property("appearance",
+                [](const berialdraw::Colors& colors) {
+                     return std::string(colors.appearance().c_str());
+                },
+                [](berialdraw::Colors& colors, const std::string& name) {
+                     colors.appearance(name.c_str());
+                }, "Appearance mode (light/dark)")
         .def("palette", &berialdraw::Colors::palette,
              py::arg("color"),
              "Choose the color palette")

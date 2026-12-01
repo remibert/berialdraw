@@ -53,7 +53,7 @@ class SampleTheme(Dialog):
 		dark_light = Switch(head)                             # Creates a new switch within the row
 		dark_light.size_policy = SizePolicy.SHRINK_WIDTH      # Sets the size policy to shrink width
 		dark_light.focusable = False                          # Sets the switch to be non-focusable
-		dark_light.checked = True                             # Sets the switch to be checked
+		dark_light.checked = UIManager.appearance == "light"  # Reflects the current appearance
 		dark_light.on_check = self._on_dark_light_event       # Binds the switch to an event handler
 		dark_light.padding = 0
 

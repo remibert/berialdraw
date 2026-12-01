@@ -8,14 +8,17 @@ void Colors::test1()
 	assert(UIManager::colors()->color(100) == 100);
 
 	assert(UIManager::colors()->appearance("dark") == true);
+	assert(UIManager::colors()->appearance() == "dark");
 	assert(UIManager::colors()->color(LABEL_TEXT_COLOR) == 0xffffffff);
 	assert(UIManager::colors()->color(100) == 100);
 
 	assert(UIManager::colors()->appearance("prout") == false);
+	assert(UIManager::colors()->appearance() == "dark");
 	assert(UIManager::colors()->color(LABEL_TEXT_COLOR) == 0xffffffff);
 	assert(UIManager::colors()->color(100) == 100);
 
 	assert(UIManager::colors()->appearance("light") == true);
+	assert(UIManager::colors()->appearance() == "light");
 	assert(UIManager::colors()->color(LABEL_TEXT_COLOR) == 0xFF000000);
 	assert(UIManager::colors()->color(100) == 100);
 }

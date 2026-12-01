@@ -31,7 +31,7 @@ public:
 				Switch * dark_light = new Switch(head);           // Creates a new switch within the row
 					dark_light->size_policy(SizePolicy::SHRINK_WIDTH); // Sets the size policy to shrink width
 					dark_light->focusable(false);                 // Sets the switch to be non-focusable
-					dark_light->checked(true);                    // Sets the switch to be checked
+					dark_light->checked(UIManager::colors()->appearance() == "light"); // Reflects the current appearance
 					dark_light->bind(this, &SampleTheme::on_dark_light_event); // Binds the switch to an event handler
 					dark_light->padding(0);
 

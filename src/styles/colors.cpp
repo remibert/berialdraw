@@ -85,6 +85,7 @@ bool Colors::appearance(const char * name)
 				
 				m_loaded = true;
 				palette(m_palette);
+				m_appearance = palette_name;
 				result = true;
 			}
 			catch(...)
@@ -95,6 +96,12 @@ bool Colors::appearance(const char * name)
 		}
 	}
 	return result;
+}
+
+// Get the name of the current appearance mode
+const String & Colors::appearance() const
+{
+	return m_appearance;
 }
 
 /** Redefine predefined color */

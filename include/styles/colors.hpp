@@ -15,7 +15,10 @@ namespace berialdraw
 		/** Choose the name of the appearance mode
 		@param name name of appearance (can be "light", "dark")
 		@return true if load with success */
-		bool appearance(const char * name=0);
+		bool appearance(const char * name);
+
+		/** Get the name of the current appearance mode */
+		const String & appearance() const;
 
 		/** Choose the color palette
 		@param color palette */
@@ -47,6 +50,7 @@ namespace berialdraw
 		Vector<uint32_t> m_colors_secondary;
 		uint32_t m_palette_values[(Color::LAST_PALETTE_VALUE-Color::FIRST_PALETTE_VALUE) + 1];
 		uint32_t m_palette;
+		String m_appearance = "light";
 		bool m_loaded = false;
 /// @endcond
 	};

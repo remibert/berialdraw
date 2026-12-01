@@ -77,6 +77,12 @@ calendar_parent.destroy()
 
 UIManager.style = "pearl"
 UIManager.appearance = "light"
+assert UIManager.appearance == "light"
+colors = UIManager.colors()
+assert colors.appearance == "light"
+colors.appearance = "dark"
+assert UIManager.appearance == "dark"
+UIManager.appearance = "light"
 UIManager.palette = PALETTE_LIME
 
 # Helper function to safely convert key to string

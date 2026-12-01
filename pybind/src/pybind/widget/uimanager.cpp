@@ -62,9 +62,9 @@ void bind_uimanager(pybind11::module_& m) {
             }, "UI style name")
             
         .def_property_static("appearance",
-            // Getter - pas de méthode getter dans Colors, on retourne une chaîne vide
+            // Getter
             [](pybind11::object) -> std::string {
-                return ""; // TODO: ajouter getter si disponible
+                return std::string(berialdraw::UIManager::colors()->appearance().c_str());
             },
             // Setter
             [](pybind11::object, const std::string& name) {
