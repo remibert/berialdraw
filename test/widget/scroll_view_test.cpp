@@ -431,6 +431,28 @@ void ScrollView::test6()
 
 void ScrollView::test7()
 {
+	Window window;
+	window.size(180,120);
+	ScrollView * scroll_view = new ScrollView(&window);
+	scroll_view->position(0,0);
+	scroll_view->size(180,120);
+	scroll_view->scroll_size(180,300);
+	scroll_view->scroll_direction(SCROLL_VERTICAL);
+	UIManager::desktop()->dispatch();
+
+	Point wheel_position(scroll_view->foreclip().position());
+	wheel_position.move_q6(scroll_view->foreclip().size().width_q6() / 2,
+		scroll_view->foreclip().size().height_q6() / 2);
+
+	UIManager::notifier()->wheel(1, wheel_position);
+	UIManager::notifier()->dispatch();
+	UIManager::desktop()->dispatch();
+	assert(scroll_view->scroll_position().y_q6() > 0);
+
+	UIManager::notifier()->wheel(-1, wheel_position);
+	UIManager::notifier()->dispatch();
+	UIManager::desktop()->dispatch();
+	assert(scroll_view->scroll_position().y_q6() == 0);
 }
 
 void ScrollView::test8()

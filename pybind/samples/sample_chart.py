@@ -24,7 +24,7 @@ class SampleLineChart(Dialog):
 		self.chart.legend_position = ChartLegendPosition.BOTTOM  # Legend below the plot
 
 		self.chart.category(["Jan", "Feb", "Mar", "Apr", "May", "Jun"])  # Labels of the X axis, one per value
-		self.paris = self.chart.add_series("Paris", [4, 5, 9, 12, 16, 20])  # Values given as a list, color from the default palette
+		self.paris = self.chart.add_series("Paris", [4.5, 5.25, 9.5, 12.25, 16.75, 20.5])  # Fractional values, color from the default palette
 		self.oslo = self.chart.add_series("Oslo", [-4, -3, 1, 6, 12, 16])   # Negative values are supported
 		self.oslo.marker_size = 6                            # Displays a marker on each point
 

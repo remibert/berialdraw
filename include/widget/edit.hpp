@@ -45,10 +45,16 @@ namespace berialdraw
 		static void test10();
 		static void test11();
 		static void test12();
+		static void test13();
 #endif
 	protected:
+		friend class Notifier;
+
 		/** Remove operator = */
 		Edit& operator=(const Edit& other) = delete;
+
+		/** Compute the vertical text shift for a wheel step if the focused edit can scroll */
+		bool wheel_scroll_target(Coord lines, Coord & target_shift);
 		
 		/** Call back on key */
 		void on_key(Widget * widget, const KeyEvent & evt);
@@ -58,6 +64,9 @@ namespace berialdraw
 
 		/** Call back on click */
 		void on_click(Widget * widget, const ClickEvent & evt);
+
+		/** Call back on mouse wheel */
+		void on_wheel(Widget * widget, const ScrollEvent & evt);
 
 		/** Notify listeners when the text value changes */
 		void on_text_changed(const String & previous_text) override;
@@ -78,6 +87,7 @@ namespace berialdraw
 		Point m_cursor_shift;
 		TextBox m_text_box;
 		uint32_t m_select_from = UINT32_MAX;
+		bool m_manual_scroll = false;
 /// @endcond 
 	};
 }

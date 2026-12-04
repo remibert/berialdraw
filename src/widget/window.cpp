@@ -309,7 +309,20 @@ void Window::on_click_widget(Widget * widget, const ClickEvent & evt)
 {
 	if (m_popup && m_popup->contains(widget) == false)
 	{
-		m_popup->close();
+		bool anchor_clicked = false;
+		if (m_popup->m_anchor)
+		{
+			Widget * current = widget;
+			while (current && current != m_popup->m_anchor)
+			{
+				current = current->parent();
+			}
+			anchor_clicked = current == m_popup->m_anchor;
+		}
+		if (anchor_clicked == false)
+		{
+			m_popup->close();
+		}
 	}
 	Widget::focus_to(m_with_focus, widget);
 }

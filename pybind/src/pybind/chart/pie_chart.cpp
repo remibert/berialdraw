@@ -2,7 +2,7 @@
 
 // Add one slice from Python objects
 static bool add_slice(berialdraw::PieChart & chart, const py::handle & label, const py::handle & value, uint32_t color) {
-    return chart.add(berialdraw::String(label.cast<std::string>().c_str()), value.cast<int32_t>(), color);
+    return chart.add(berialdraw::String(label.cast<std::string>().c_str()), value.cast<double>(), color);
 }
 
 void bind_pie_chart(py::module& m) {

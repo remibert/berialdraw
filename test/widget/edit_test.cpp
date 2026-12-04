@@ -1678,6 +1678,79 @@ void Edit::test12()
 		window.backclip().y_q6() + window.backclip().height_q6());
 }
 
+void Edit::test13()
+{
+	Window window;
+	window.size(240,80);
+	Edit * edit = new Edit(&window);
+	edit->max_columns(20);
+	edit->max_lines(2);
+	edit->text("first line\nsecond line\nthird line\nfourth line");
+	Button * focus_button = new Button(&window);
+	focus_button->position(180, 50);
+	focus_button->size(50, 20);
+	UIManager::desktop()->dispatch();
+	window.focus_to(focus_button);
+	assert(focus_button->focused());
+
+	Point wheel_position(edit->m_foreclip.position());
+	wheel_position.move_q6(edit->m_foreclip.size().width_q6() / 2, edit->m_foreclip.size().height_q6() / 2);
+
+	UIManager::notifier()->wheel(1, wheel_position);
+	UIManager::notifier()->dispatch();
+	UIManager::desktop()->dispatch();
+	assert(edit->m_cursor_shift.y_q6() < 0);
+
+	window.focus_to(edit);
+	edit->max_lines(5);
+	edit->text("first line\nsecond line");
+	UIManager::desktop()->dispatch();
+	assert(edit->m_text_box.content_size().height_q6() <= edit->m_text_foreclip.size().height_q6());
+
+	wheel_position = edit->m_foreclip.position();
+	wheel_position.move_q6(edit->m_foreclip.size().width_q6() / 2, edit->m_foreclip.size().height_q6() / 2);
+	UIManager::notifier()->wheel(1, wheel_position);
+	UIManager::notifier()->dispatch();
+	UIManager::desktop()->dispatch();
+	assert(edit->m_cursor_shift.y_q6() == 0);
+
+	edit->max_lines(2);
+	edit->text("first line\nsecond line\nthird line\nfourth line");
+	UIManager::desktop()->dispatch();
+	edit->select_text(2, 8);
+	UIManager::desktop()->dispatch();
+	wheel_position = edit->m_foreclip.position();
+	wheel_position.move_q6(edit->m_foreclip.size().width_q6() / 2, edit->m_foreclip.size().height_q6() / 2);
+	uint32_t cursor_position = edit->cursor_position();
+	uint32_t selection_start = edit->selection_start();
+	uint32_t selection_end = edit->selection_end();
+
+	UIManager::notifier()->wheel(1, wheel_position);
+	UIManager::notifier()->dispatch();
+	UIManager::desktop()->dispatch();
+	assert(edit->m_cursor_shift.y_q6() < 0);
+	assert(edit->cursor_position() == cursor_position);
+	assert(edit->selection_start() == selection_start);
+	assert(edit->selection_end() == selection_end);
+
+	int64_t content_height = (int64_t)edit->m_text_box.content_size().height_q6();
+	int64_t viewport_height = (int64_t)edit->m_text_foreclip.size().height_q6();
+	Coord max_scroll = (Coord)(content_height - viewport_height);
+	for (int i = 0; i < 10; i++)
+	{
+		UIManager::notifier()->wheel(1, wheel_position);
+		UIManager::notifier()->dispatch();
+	}
+	assert(edit->m_cursor_shift.y_q6() == -max_scroll);
+
+	for (int i = 0; i < 10; i++)
+	{
+		UIManager::notifier()->wheel(-1, wheel_position);
+		UIManager::notifier()->dispatch();
+	}
+	assert(edit->m_cursor_shift.y_q6() == 0);
+}
+
 void Edit::test()
 {
 	static bool done = false;
@@ -1685,6 +1758,7 @@ void Edit::test()
 	{
 		MemoryLeakLog
 		done = true;
+		test13();
 		test12();
 		test11();
 		test10();

@@ -15,6 +15,7 @@ Combo::Combo(Widget * parent):
 	UIManager::styles()->apply(this, (PaddingStyle*)this);
 	UIManager::styles()->apply(this, (ComboStyle*)this);
 	bind(this, &Combo::on_key);
+	bind(this, &Combo::on_wheel);
 	bind(this, &Combo::on_combo_click);
 
 	m_editable_typing_mode = typing_mode();
@@ -359,6 +360,25 @@ int Combo::selected_index() const
 	return result;
 }
 
+// Return the selected index, including the displayed default option
+int Combo::wheel_selection_index() const
+{
+	int result = selected_index();
+	if (result < 0)
+	{
+		for (int index = 0; index < (int)count(); index++)
+		{
+			ListItem * item = at(index);
+			if (item && item->text() == input())
+			{
+				result = index;
+				break;
+			}
+		}
+	}
+	return result;
+}
+
 Vector<ListItem*> Combo::selected_items() const
 {
 	return m_list ? m_list->selected_items() : Vector<ListItem*>();
@@ -523,6 +543,30 @@ void Combo::on_key(Widget * widget, const KeyEvent & evt)
 	}
 }
 
+// Handle mouse-wheel selection when the combo is closed
+void Combo::on_wheel(Widget * widget, const ScrollEvent & evt)
+{
+	(void)widget;
+	if (is_open() == false && evt.shift().y() != 0 && count() > 0)
+	{
+		int selected = wheel_selection_index();
+		int next = selected;
+		if (evt.shift().y() > 0)
+		{
+			next = selected < 0 ? 0 : selected + 1;
+		}
+		else
+		{
+			next = selected < 0 ? (int)count() - 1 : selected - 1;
+		}
+
+		if (next >= 0 && next < (int)count())
+		{
+			select(next);
+		}
+	}
+}
+
 void Combo::on_button_click(Widget * widget, const ClickEvent & evt)
 {
 	(void)widget;
@@ -542,7 +586,11 @@ void Combo::on_combo_click(Widget * widget, const ClickEvent & evt)
 {
 	(void)widget;
 	(void)evt;
-	if (editable() == false)
+	if (is_open())
+	{
+		close();
+	}
+	else if (editable() == false)
 	{
 		open();
 	}

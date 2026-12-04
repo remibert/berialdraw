@@ -25,29 +25,60 @@ void bind_chart_series(py::module& m) {
             "Append a value, None for a missing value, or a list of them")
         .def("add_missing", &berialdraw::ChartSeries::add_missing,
             "Append a missing value")
-        .def("set", &berialdraw::ChartSeries::set, py::arg("index"), py::arg("value"),
+        .def("set", [](berialdraw::ChartSeries& self, uint32_t index, const py::object& value) {
+            bool accepted = true;
+            if (py::isinstance<py::float_>(value))
+            {
+                accepted = self.set(index, value.cast<double>());
+            }
+            else if (py::isinstance<py::int_>(value))
+            {
+                self.set(index, value.cast<int32_t>());
+            }
+            else
+            {
+                throw py::type_error("Expected a number");
+            }
+            if (!accepted)
+            {
+                throw py::value_error("Chart values must be finite and within the supported range");
+            }
+        }, py::arg("index"), py::arg("value"),
             "Set the value at the index, the series is extended with missing values if needed")
         .def("clear", &berialdraw::ChartSeries::clear,
             "Remove all values")
         .def("count", &berialdraw::ChartSeries::count,
             "Quantity of values, including the missing ones")
-        .def("value", [](const berialdraw::ChartSeries& self, uint32_t index) -> std::optional<int32_t> {
-            int32_t result = 0;
-            std::optional<int32_t> value;
-            if (self.value(index, result))
+        .def("value", [](const berialdraw::ChartSeries& self, uint32_t index) -> py::object {
+            int64_t result = 0;
+            py::object value = py::none();
+            if (self.value_scaled(index, result))
             {
-                value = result;
+                if (result % berialdraw::ChartValue::SCALE == 0)
+                {
+                    value = py::int_(result / berialdraw::ChartValue::SCALE);
+                }
+                else
+                {
+                    value = py::float_(berialdraw::ChartValue::to_double(result));
+                }
             }
             return value;
         }, py::arg("index"),
             "Get the value at the index, None if the index is out of range or the value is missing")
-        .def("range", [](const berialdraw::ChartSeries& self) -> std::optional<std::pair<int32_t, int32_t>> {
-            int32_t minimum = 0;
-            int32_t maximum = 0;
-            std::optional<std::pair<int32_t, int32_t>> value;
-            if (self.range(minimum, maximum))
+        .def("range", [](const berialdraw::ChartSeries& self) -> py::object {
+            int64_t minimum = 0;
+            int64_t maximum = 0;
+            py::object value = py::none();
+            if (self.range_scaled(minimum, maximum))
             {
-                value = std::make_pair(minimum, maximum);
+                py::object min_value = (minimum % berialdraw::ChartValue::SCALE == 0)
+                    ? py::object(py::int_(minimum / berialdraw::ChartValue::SCALE))
+                    : py::object(py::float_(berialdraw::ChartValue::to_double(minimum)));
+                py::object max_value = (maximum % berialdraw::ChartValue::SCALE == 0)
+                    ? py::object(py::int_(maximum / berialdraw::ChartValue::SCALE))
+                    : py::object(py::float_(berialdraw::ChartValue::to_double(maximum)));
+                value = py::make_tuple(min_value, max_value);
             }
             return value;
         }, "Get (minimum, maximum) of the values present, None if there is no value");

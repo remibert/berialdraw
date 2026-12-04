@@ -90,8 +90,8 @@ void BarChart::paint_series(const Point & shift, const ChartRect & plot, const C
 			for (uint32_t s = 0; s < (uint32_t)groups; s++)
 			{
 				ChartSeries * current = series(s);
-				int32_t value = 0;
-				if (current->value(i, value) && value != 0)
+				int64_t value = 0;
+				if (current->value_scaled(i, value) && value != 0)
 				{
 					// The bar goes from the zero line to the value
 					Coord y = value_y(plot, scale, value);

@@ -509,6 +509,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM w_param, LPARAM 
 	DeviceWin32* device = (DeviceWin32*)GetWindowLongPtr(hwnd, GWL_USERDATA);
 	static bool mouse_down = false;
 	static bool in_size_move = false;
+	static int32_t wheel_remainder = 0;
 	LRESULT result = 0;
 
 	if(device)
@@ -581,6 +582,28 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM w_param, LPARAM 
 						mouse_down = false;
 					}
 				}
+			}
+			break;
+
+		case WM_MOUSEWHEEL:
+			{
+				POINT screen_position = { GET_X_LPARAM(l_param), GET_Y_LPARAM(l_param) };
+				ScreenToClient(hwnd, &screen_position);
+				Point position((Coord)screen_position.x, (Coord)screen_position.y);
+				position.adapt_scale();
+
+				wheel_remainder += GET_WHEEL_DELTA_WPARAM(w_param);
+				while (wheel_remainder >= WHEEL_DELTA)
+				{
+					UIManager::notifier()->wheel(-1, position);
+					wheel_remainder -= WHEEL_DELTA;
+				}
+				while (wheel_remainder <= -WHEEL_DELTA)
+				{
+					UIManager::notifier()->wheel(1, position);
+					wheel_remainder += WHEEL_DELTA;
+				}
+				treat_event = false;
 			}
 			break;
 

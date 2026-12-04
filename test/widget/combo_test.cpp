@@ -8,6 +8,7 @@ void Combo::test()
 	{
 		MemoryLeakLog
 		done = true;
+		test5();
 		test4();
 		test3();
 		test2();
@@ -417,10 +418,16 @@ void Combo::test3()
 	combo->close();
 	UIManager::desktop()->dispatch();
 
-	ClickEvent button_click(Point(), combo->m_button);
-	combo->on_button_click(combo->m_button, button_click);
+	Point button_click_position(
+		combo->m_button->foreclip().x() + (Coord)(combo->m_button->foreclip().width() / 2),
+		combo->m_button->foreclip().y() + (Coord)(combo->m_button->foreclip().height() / 2));
+	UIManager::notifier()->click(button_click_position.x(), button_click_position.y());
+	UIManager::notifier()->dispatch();
+	UIManager::desktop()->dispatch();
 	assert(combo->is_open());
-	combo->on_button_click(combo->m_button, button_click);
+	UIManager::notifier()->click(button_click_position.x(), button_click_position.y());
+	UIManager::notifier()->dispatch();
+	UIManager::desktop()->dispatch();
 	assert(combo->is_open() == false);
 
 	combo->size(300, 200);
@@ -507,4 +514,57 @@ void Combo::test4()
 	assert(second->m_button->color() == second_button_color);
 
 	UIManager::desktop()->dispatch("$(ui.tests)/out/combo_4.svg");
+}
+
+void Combo::test5()
+{
+	Window window;
+	window.size(240,160);
+	ScrollView * scroll_view = new ScrollView(&window);
+	scroll_view->position(0,0);
+	scroll_view->size(220,100);
+	scroll_view->scroll_size(220,320);
+	scroll_view->scroll_direction(SCROLL_VERTICAL);
+
+	Combo * combo = new Combo(scroll_view);
+	combo->position(10,10);
+	combo->size(180,40);
+	combo->append("First");
+	combo->append("Second");
+	combo->editable(false);
+	UIManager::desktop()->dispatch();
+
+	Button * focus_button = new Button(&window);
+	focus_button->position(10,120);
+	focus_button->size(100,30);
+	UIManager::desktop()->dispatch();
+	window.focus_to(focus_button);
+	UIManager::desktop()->dispatch();
+	assert(focus_button->focused());
+	assert(combo->focused() == false);
+	assert(combo->selected_index() == -1);
+	assert(combo->input() == String("First"));
+	Point wheel_position(combo->foreclip().position());
+	wheel_position.move_q6(combo->foreclip().size().width_q6() / 2,
+		combo->foreclip().size().height_q6() / 2);
+
+	UIManager::notifier()->wheel(1, wheel_position);
+	UIManager::notifier()->dispatch();
+	UIManager::desktop()->dispatch();
+	assert(combo->is_open() == false);
+	assert(combo->selected_index() == 1);
+	assert(scroll_view->scroll_position().y_q6() == 0);
+
+	UIManager::notifier()->wheel(-1, wheel_position);
+	UIManager::notifier()->dispatch();
+	UIManager::desktop()->dispatch();
+	assert(combo->selected_index() == 0);
+	assert(scroll_view->scroll_position().y_q6() == 0);
+
+	combo->select(1);
+	UIManager::notifier()->wheel(1, wheel_position);
+	UIManager::notifier()->dispatch();
+	UIManager::desktop()->dispatch();
+	assert(combo->selected_index() == 1);
+	assert(scroll_view->scroll_position().y_q6() > 0);
 }

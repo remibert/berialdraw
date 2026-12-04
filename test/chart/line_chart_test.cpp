@@ -45,6 +45,35 @@ void LineChart::test1()
 	assert(data2->value(100, value) == false);
 
 	UIManager::desktop()->dispatch("$(ui.tests)/out/linechart1.svg");
+
+	String formatted;
+	ChartValue::format(formatted, 1234);
+	assert(formatted == "1.234");
+	ChartValue::format(formatted, -1200);
+	assert(formatted == "-1.2");
+	ChartValue::format(formatted, 2000);
+	assert(formatted == "2");
+
+	ChartSeries * fractional = chart->add_series("Fractional");
+	assert(fractional->add(1.234f));
+	assert(fractional->add(-0.125f));
+	float fractional_value = 0;
+	assert(fractional->value(0, fractional_value));
+	assert(fractional_value > 1.233f && fractional_value < 1.235f);
+	float minimum = 0;
+	float maximum = 0;
+	assert(fractional->range(minimum, maximum));
+	assert(minimum == -0.125f && maximum > 1.233f && maximum < 1.235f);
+	assert(fractional->set(2, 0.333));
+	assert(fractional->value(2, fractional_value) && fractional_value > 0.332f && fractional_value < 0.334f);
+	assert(fractional->add(2147483648.0) == false);
+
+	assert(chart->y_axis().range(-1.25, 2.75));
+	assert(chart->y_axis().range_min() == -1);
+	assert(chart->y_axis().range_min_f() == -1.25f);
+	assert(chart->y_axis().tick_step_f(0.125));
+	assert(chart->y_axis().tick_step_f() == 0.125f);
+	assert(chart->y_axis().range(2.0, 1.0) == false);
 }
 
 /** Test 2: negative values, constant values, missing values, single point and empty chart */

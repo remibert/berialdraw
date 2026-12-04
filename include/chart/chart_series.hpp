@@ -1,4 +1,5 @@
 #pragma once
+#include "chart/chart_value.hpp"
 namespace berialdraw
 {
 	class Chart;
@@ -54,6 +55,10 @@ namespace berialdraw
 		/** Append a value */
 		void add(int32_t value);
 
+		/** Append a floating-point value rounded to the nearest thousandth, within the int32 value range
+		@return false if the value is not finite or is outside the chart value range */
+		bool add(double value);
+
 		/** Append a missing value */
 		void add_missing();
 
@@ -62,23 +67,53 @@ namespace berialdraw
 		@param value New value */
 		void set(uint32_t index, int32_t value);
 
+		/** Set a floating-point value rounded to the nearest thousandth, within the int32 value range
+		@return false if the value is not finite or is outside the chart value range */
+		bool set(uint32_t index, double value);
+
 		/** Remove all values */
 		void clear();
 
 		/** Get the quantity of values, including the missing ones */
 		uint32_t count() const { return m_values.size(); }
 
-		/** Get the value at the index
+		/** Get the integer part of the value at the index (fractional part discarded)
 		@param index Category index
 		@param result Value found
 		@return false if the index is out of range or if the value is missing */
 		bool value(uint32_t index, int32_t & result) const;
 
-		/** Get the minimum and the maximum of the values present
+		/** Get the value at the index as a float */
+		bool value(uint32_t index, float & result) const;
+
+		/** Get the value at the index as a double */
+		bool value(uint32_t index, double & result) const;
+
+		/** Get the integer parts of the minimum and maximum (fractional parts discarded)
 		@return false if the series has no value */
 		bool range(int32_t & minimum, int32_t & maximum) const;
 
+		/** Get the minimum and maximum of the values present as floats */
+		bool range(float & minimum, float & maximum) const;
+
+		/** Get the minimum and maximum of the values present as doubles */
+		bool range(double & minimum, double & maximum) const;
+
 /// @cond DOXYGEN_IGNORE
+		friend class PieChart;
+
+		/** Append a value already converted to the internal fixed-point representation */
+		void add_scaled(int64_t value);
+
+		/** Set a value already converted to the internal fixed-point representation */
+		void set_scaled(uint32_t index, int64_t value);
+
+		/** Get the stored fixed-point value */
+		bool value_scaled(uint32_t index, int64_t & result) const;
+
+		/** Get the range of the stored fixed-point values */
+		bool range_scaled(int64_t & minimum, int64_t & maximum) const;
+
 	protected:
 		/** Redraw the chart */
 		void changed();
@@ -88,7 +123,7 @@ namespace berialdraw
 		uint32_t         m_color;
 		Dim              m_thickness;
 		Dim              m_marker_size;
-		Vector<int32_t>  m_values;
+		Vector<int64_t>  m_values;
 		Vector<uint8_t>  m_present;
 /// @endcond
 	};

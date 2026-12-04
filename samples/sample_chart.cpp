@@ -24,7 +24,7 @@ public:
 		m_chart->legend_position(CHART_LEGEND_BOTTOM);                 // Legend below the plot.
 
 		static const char * months[] = { "Jan", "Feb", "Mar", "Apr", "May", "Jun" };
-		static const int paris[] = { 4, 5, 9, 12, 16, 20 };            // Values of the first series.
+		static const float paris[] = { 4.5f, 5.25f, 9.5f, 12.25f, 16.75f, 20.5f }; // Fractional values of the first series.
 		static const int oslo[]  = { -4, -3, 1, 6, 12, 16 };           // Values of the second series.
 		m_paris = m_chart->add_series("Paris");                        // The color comes from the default palette.
 		m_oslo = m_chart->add_series("Oslo");                          // Negative values are supported.

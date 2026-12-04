@@ -40,6 +40,8 @@ public:
     // Call all callbacks
     void trigger(berialdraw::Widget* widget, const EventType& event) {
         if (!Py_IsInitialized()) return;
+
+        pybind11::gil_scoped_acquire acquire;
         
         for (auto& callback : callbacks) {
             if (callback) {

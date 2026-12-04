@@ -18,6 +18,7 @@ Edit::Edit(Widget * parent):
 	bind(this, &Edit::on_key);
 	bind(this, &Edit::on_select);
 	bind(this, &Edit::on_click);
+	bind(this, &Edit::on_wheel);
 	m_edited = 1;
 	m_edit_modified = 1;
 }
@@ -169,6 +170,7 @@ void Edit::place(const Area & area, bool in_layout)
 		previous_text_foreclip.height_q6() != m_text_foreclip.height_q6())
 	{
 		m_cursor_shift.set(0, 0);
+		m_manual_scroll = false;
 	}
 }
 
@@ -222,6 +224,7 @@ void Edit::paint(const Region & parent_region)
 			if (m_text_modified)
 			{
 				m_cursor_shift.set(0, 0);
+				m_manual_scroll = false;
 			}
 			m_text_box.parse(m_text_foreclip, *m_font, display, m_cursor_position, m_selection_start, m_selection_end, m_text_align, m_edit_modified | m_text_modified | m_font_modified);
 
@@ -249,7 +252,10 @@ void Edit::paint(const Region & parent_region)
 		// Keep the text position synchronized with the cursor, even when it is hidden.
 		bool insertion_cursor = (TypingMode)m_typing_mode == TypingMode::INSERTION;
 		bool cursor_visible = (TypingMode)m_typing_mode != TypingMode::READ_ONLY;
-		m_text_box.text_shift(m_cursor_shift, m_text_foreclip, insertion_cursor, cursor_visible);
+		if (m_manual_scroll == false)
+		{
+			m_text_box.text_shift(m_cursor_shift, m_text_foreclip, insertion_cursor, cursor_visible);
+		}
 
 		// Move to text to display cursor location
 		Point text_shift(m_text_foreclip.position());
@@ -286,6 +292,7 @@ void Edit::on_key(Widget * widget, const KeyEvent & evt)
 		{
 			if (!(evt.key() == (wchar_t)ReservedKey::KEY_ENTER && m_max_lines <= 1))
 			{
+				m_manual_scroll = false;
 				String previous_text = input();
 				m_edit_modified = on_key_down(evt.key(), evt.modifier()) ? 1 : 0;
 				on_text_changed(previous_text);
@@ -330,6 +337,7 @@ void Edit::on_select(Widget * widget, const SelectEvent & evt)
 		if (evt.status() == SelectEvent::SELECT_END)
 		{
 			m_select_from = UINT32_MAX;
+			m_manual_scroll = false;
 		}
 		//UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
 	}
@@ -348,7 +356,58 @@ void Edit::on_click(Widget * widget, const ClickEvent & evt)
 		if (position != UINT32_MAX)
 		{
 			select_text(position,position);
+			m_manual_scroll = false;
 		}
 		//UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
 	}
+}
+
+/** Call back on mouse wheel */
+void Edit::on_wheel(Widget * widget, const ScrollEvent & evt)
+{
+	(void)widget;
+	Coord target_shift = m_cursor_shift.y_q6();
+	if (dynamic_cast<Combo *>(this) == 0 && wheel_scroll_target(evt.shift().y(), target_shift))
+	{
+		m_cursor_shift.y_q6(target_shift);
+		m_manual_scroll = true;
+		UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
+	}
+}
+
+/** Compute the vertical text shift for a wheel step if the edit can scroll */
+bool Edit::wheel_scroll_target(Coord lines, Coord & target_shift)
+{
+	bool result = false;
+	if (lines != 0 && m_max_lines > 1 && m_font.get())
+	{
+		int64_t content_height = (int64_t)m_text_box.content_size().height_q6();
+		int64_t viewport_height = (int64_t)m_text_foreclip.size().height_q6();
+		int64_t line_height = (int64_t)m_font->real_size().height_q6();
+		int64_t max_scroll = content_height - viewport_height;
+		if (max_scroll < 0)
+		{
+			max_scroll = 0;
+		}
+
+		if (line_height > 0 && max_scroll > 0)
+		{
+			int64_t new_shift = (int64_t)m_cursor_shift.y_q6() - ((int64_t)lines * line_height);
+			if (new_shift < -max_scroll)
+			{
+				new_shift = -max_scroll;
+			}
+			else if (new_shift > 0)
+			{
+				new_shift = 0;
+			}
+
+			if (new_shift != m_cursor_shift.y_q6())
+			{
+				target_shift = (Coord)new_shift;
+				result = true;
+			}
+		}
+	}
+	return result;
 }

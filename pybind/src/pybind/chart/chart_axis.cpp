@@ -36,8 +36,13 @@ void bind_chart_axis(py::module& m) {
             [](berialdraw::ChartAxis& self, uint32_t value) { self.max_ticks(value); },
             "Maximum quantity of ticks of the Y axis")
         .def_property("tick_step",
-            [](const berialdraw::ChartAxis& self) { return self.tick_step(); },
-            [](berialdraw::ChartAxis& self, uint32_t value) { self.tick_step(value); },
+            [](const berialdraw::ChartAxis& self) { return self.tick_step_f(); },
+            [](berialdraw::ChartAxis& self, double value) {
+                if (!self.tick_step_f(value))
+                {
+                    throw py::value_error("Tick step must be finite and non-negative");
+                }
+            },
             "Distance between two ticks of the Y axis (0 for automatic)")
         .def_property("include_zero",
             [](const berialdraw::ChartAxis& self) { return self.include_zero(); },
@@ -49,7 +54,16 @@ void bind_chart_axis(py::module& m) {
             "Minimum of the manual range")
         .def_property_readonly("range_max", &berialdraw::ChartAxis::range_max,
             "Maximum of the manual range")
-        .def("range", &berialdraw::ChartAxis::range, py::arg("minimum"), py::arg("maximum"),
+        .def_property_readonly("range_min_f", &berialdraw::ChartAxis::range_min_f,
+            "Floating-point minimum of the manual range")
+        .def_property_readonly("range_max_f", &berialdraw::ChartAxis::range_max_f,
+            "Floating-point maximum of the manual range")
+        .def("range", [](berialdraw::ChartAxis& self, double minimum, double maximum) {
+            if (!self.range(minimum, maximum))
+            {
+                throw py::value_error("Axis range must be finite, in range, and have maximum greater than minimum");
+            }
+        }, py::arg("minimum"), py::arg("maximum"),
             "Set a manual range for the Y axis")
         .def("auto_range", &berialdraw::ChartAxis::auto_range,
             "Compute the range of the Y axis from the data");

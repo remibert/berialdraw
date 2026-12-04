@@ -5,7 +5,7 @@ void bind_desktop(pybind11::module_& m) {
         .def("dispatch", &berialdraw::Desktop::dispatch, pybind11::arg("output_svg_filename") = nullptr)  // NO GIL release - needs Python callbacks
         .def("quit", &berialdraw::Desktop::quit, PYBIND11_RELEASE_GIL)
         .def("is_loop", &berialdraw::Desktop::is_loop, PYBIND11_RELEASE_GIL)
-        .def("mainloop", &berialdraw::Desktop::mainloop)  // NO GIL release - needs Python callbacks
+        .def("mainloop", &berialdraw::Desktop::mainloop, PYBIND11_RELEASE_GIL)
         .def("add", &berialdraw::Desktop::add, PYBIND11_RELEASE_GIL)
         .def("remove", &berialdraw::Desktop::remove, PYBIND11_RELEASE_GIL)
         .def("back", &berialdraw::Desktop::back, PYBIND11_RELEASE_GIL)

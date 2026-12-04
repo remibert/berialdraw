@@ -441,7 +441,13 @@ bool DeviceXcb::dispatch(bool blocking)
 		case XCB_BUTTON_PRESS:
 			{
 				xcb_button_press_event_t* bp = (xcb_button_press_event_t*)event;
-				if (bp->detail == 1) // Left button
+				if (bp->detail == 4 || bp->detail == 5)
+				{
+					Point position(bp->event_x, bp->event_y);
+					position.adapt_scale();
+					UIManager::notifier()->wheel(bp->detail == 4 ? -1 : 1, position);
+				}
+				else if (bp->detail == 1) // Left button
 				{
 					Point position(bp->event_x, bp->event_y);
 					position.adapt_scale();

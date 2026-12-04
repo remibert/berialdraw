@@ -91,9 +91,9 @@ void CartesianChart::compute_scale(ChartScale & scale, Coord plot_height, Coord 
 	bool found = false;
 	for (uint32_t s = 0; s < series_count(); s++)
 	{
-		int32_t minimum = 0;
-		int32_t maximum = 0;
-		if (series(s)->range(minimum, maximum))
+		int64_t minimum = 0;
+		int64_t maximum = 0;
+		if (series(s)->range_scaled(minimum, maximum))
 		{
 			if (found == false)
 			{
@@ -117,16 +117,16 @@ void CartesianChart::compute_scale(ChartScale & scale, Coord plot_height, Coord 
 	scale.has_data = found;
 
 	// Manual range, or automatic range widened to avoid a null height
-	bool manual = m_y_axis.range_set() && (m_y_axis.range_max() > m_y_axis.range_min());
+	bool manual = m_y_axis.range_set() && (m_y_axis.m_range_max > m_y_axis.m_range_min);
 	if (manual)
 	{
-		low = m_y_axis.range_min();
-		high = m_y_axis.range_max();
+		low = m_y_axis.m_range_min;
+		high = m_y_axis.m_range_max;
 	}
 	else if (found == false)
 	{
 		low = 0;
-		high = 10;
+		high = 10 * ChartValue::SCALE;
 	}
 	else
 	{
@@ -172,9 +172,9 @@ void CartesianChart::compute_scale(ChartScale & scale, Coord plot_height, Coord 
 	int64_t range = high - low;
 	int64_t raw = (range + max_ticks - 2) / (max_ticks - 1);
 	int64_t step = nice_step(raw);
-	if (m_y_axis.tick_step() > 0 && (range / (int64_t)m_y_axis.tick_step()) <= 200)
+	if (m_y_axis.m_tick_step > 0 && (range / m_y_axis.m_tick_step) <= 200)
 	{
-		step = m_y_axis.tick_step();
+		step = m_y_axis.m_tick_step;
 	}
 
 	// The automatic range is rounded on the ticks
@@ -211,7 +211,7 @@ Coord CartesianChart::value_y(const ChartRect & plot, const ChartScale & scale, 
 	int64_t offset = 0;
 	if (range > 0)
 	{
-		offset = ((limited - scale.minimum) * (int64_t)plot.h) / range;
+		offset = ChartValue::multiply_divide(limited - scale.minimum, plot.h, range);
 	}
 	return plot.y + plot.h - (Coord)offset;
 }
@@ -252,7 +252,7 @@ void CartesianChart::paint_plot(const Point & shift, const ChartRect & area)
 	for (uint32_t i = 0; i < scale.ticks.size(); i++)
 	{
 		String label;
-		label.print("%lld", (long long)scale.ticks[i]);
+		ChartValue::format(label, scale.ticks[i]);
 		Coord width = (Coord)measure_text(label, layout.font).width_q6();
 		layout.y_labels.push_back(label);
 		layout.y_label_widths.push_back(width);

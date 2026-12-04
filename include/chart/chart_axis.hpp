@@ -1,4 +1,5 @@
 #pragma once
+#include "chart/chart_value.hpp"
 namespace berialdraw
 {
 	/** Configuration of one axis of a cartesian chart (line chart and bar chart).
@@ -71,22 +72,36 @@ namespace berialdraw
 		bool range_set() const { return m_range_set; }
 
 		/** Get the minimum of the manual range */
-		int32_t range_min() const { return m_range_min; }
+		int32_t range_min() const { return ChartValue::to_integer(m_range_min); }
+
+		/** Get the minimum of the manual range, including its fractional part */
+		float range_min_f() const { return ChartValue::to_float(m_range_min); }
 
 		/** Get the maximum of the manual range */
-		int32_t range_max() const { return m_range_max; }
+		int32_t range_max() const { return ChartValue::to_integer(m_range_max); }
 
-		/** Set a manual range for the Y axis (ignored if maximum is not greater than minimum) */
+		/** Get the maximum of the manual range, including its fractional part */
+		float range_max_f() const { return ChartValue::to_float(m_range_max); }
+
+		/** Set a manual integer range for the Y axis (ignored if maximum is not greater than minimum) */
 		void range(int32_t minimum, int32_t maximum);
+
+		/** Set a floating-point range rounded to the nearest thousandth
+		@return false if either value is invalid or maximum is not greater than minimum */
+		bool range(double minimum, double maximum);
 
 		/** Compute the range of the Y axis from the data */
 		void auto_range();
 
 		/** Get the distance between two ticks of the Y axis (0 for automatic) */
-		uint32_t tick_step() const { return m_tick_step; }
+		uint32_t tick_step() const { return (uint32_t)(m_tick_step / ChartValue::SCALE); }
 
 		/** Set the distance between two ticks of the Y axis (0 for automatic) */
 		void tick_step(uint32_t value);
+
+		/** Get or set the distance between two ticks as a floating-point value */
+		float tick_step_f() const { return ChartValue::to_float(m_tick_step); }
+		bool tick_step_f(double value);
 
 		/** Indicates if the automatic range of the Y axis always includes zero */
 		bool include_zero() const { return m_include_zero; }
@@ -96,6 +111,8 @@ namespace berialdraw
 
 /// @cond DOXYGEN_IGNORE
 	protected:
+		friend class CartesianChart;
+
 		/** Redraw the chart owning this axis */
 		void changed();
 
@@ -109,9 +126,9 @@ namespace berialdraw
 		Dim      m_thickness;
 		Dim      m_tick_length;
 		uint32_t m_max_ticks;
-		uint32_t m_tick_step;
-		int32_t  m_range_min;
-		int32_t  m_range_max;
+		int64_t  m_tick_step;
+		int64_t  m_range_min;
+		int64_t  m_range_max;
 /// @endcond
 	};
 }

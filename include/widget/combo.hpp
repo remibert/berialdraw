@@ -153,6 +153,7 @@ namespace berialdraw
 		static void test2();
 		static void test3();
 		static void test4();
+		static void test5();
 #endif
 
 	protected:
@@ -160,6 +161,7 @@ namespace berialdraw
 		Size content_size() override;
 		Widget * hovered(const Region & parent_region, const Point & position) override;
 		void on_key(Widget * widget, const KeyEvent & evt);
+		void on_wheel(Widget * widget, const ScrollEvent & evt);
 		void on_combo_click(Widget * widget, const ClickEvent & evt);
 		void on_button_click(Widget * widget, const ClickEvent & evt);
 		void on_item_click(Widget * widget, const ClickEvent & evt);
@@ -168,8 +170,11 @@ namespace berialdraw
 		void on_text_changed(const String & previous_text) override;
 		/** Notify listeners when the selected option changes. */
 		void notify_selection_changed();
+			/** Return the selected index, including the displayed default option */
+			int wheel_selection_index() const;
 		void update_editable_state();
 
+			friend class Notifier;
 		static constexpr Dim BUTTON_ID = 1;
 		static constexpr Dim LIST_ID = 2;
 		Button * m_button = 0;

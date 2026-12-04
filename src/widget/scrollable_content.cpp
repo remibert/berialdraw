@@ -439,6 +439,24 @@ const Point & ScrollableContent::scroll_position() const
 	return m_scroll_position;
 }
 
+/** Check whether a vertical wheel step can move the content in the specified direction */
+bool ScrollableContent::can_scroll_vertically(Coord direction) const
+{
+	bool result = false;
+	if (direction != 0 &&
+		(scroll_direction() & ScrollDirection::SCROLL_VERTICAL) == ScrollDirection::SCROLL_VERTICAL)
+	{
+		int64_t max_scroll = (int64_t)m_content_size.height_q6() - (int64_t)m_contentclip.size().height_q6();
+		int64_t scroll_position = (int64_t)m_scroll_position.y_q6();
+		if (max_scroll > 0 && ((direction > 0 && scroll_position < max_scroll) ||
+			(direction < 0 && scroll_position > 0)))
+		{
+			result = true;
+		}
+	}
+	return result;
+}
+
 /** Return the size of content without marges */
 Size ScrollableContent::content_size()
 {

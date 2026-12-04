@@ -106,6 +106,7 @@ public:
 @property (nonatomic, assign) CGFloat scaleFactor;
 @property (nonatomic, assign) BOOL mouseDown;
 @property (nonatomic, assign) BOOL appStarted;
+@property (nonatomic, assign) CGFloat scrollWheelRemainder;
 @property (nonatomic, strong) id globalEventMonitor;
 - (void)updateBuffer:(uint8_t*)buffer width:(Dim)width height:(Dim)height;
 - (BOOL)performKeyEquivalent:(NSEvent *)event;
@@ -135,6 +136,7 @@ public:
 		self.bufferHeight = 0;
 		self.mouseDown = NO;
 		self.appStarted = NO;
+		self.scrollWheelRemainder = 0;
 
 		// Enable mouse tracking for all mouse events in this view
 		NSTrackingAreaOptions options = NSTrackingMouseEnteredAndExited |
@@ -321,6 +323,40 @@ public:
 	{
 		berialdraw::Point position = [self getMousePositionFromEvent:event];
 		[self sendMouseEventWithType:TouchEvent::TOUCH_MOVE position:position];
+	}
+}
+
+// Handle mouse wheel events
+- (void)scrollWheel:(NSEvent *)event
+{
+	if (self.device && UIManager::is_initialized() && !UIManager::is_shutting_down())
+	{
+		Notifier* notifier = UIManager::notifier();
+		if (notifier)
+		{
+			berialdraw::Point position = [self getMousePositionFromEvent:event];
+			self.scrollWheelRemainder += event.deltaY;
+			bool scrolled = false;
+
+			while (self.scrollWheelRemainder >= 1.0)
+			{
+				notifier->wheel(-1, position);
+				self.scrollWheelRemainder -= 1.0;
+				scrolled = true;
+			}
+			while (self.scrollWheelRemainder <= -1.0)
+			{
+				notifier->wheel(1, position);
+				self.scrollWheelRemainder += 1.0;
+				scrolled = true;
+			}
+
+			if (scrolled)
+			{
+				self.device->refresh();
+				self.device->blit();
+			}
+		}
 	}
 }
 

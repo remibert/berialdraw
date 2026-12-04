@@ -1575,6 +1575,9 @@
     <ClInclude Include="..\..\include\chart\chart_series.hpp">
       <Filter>berialdraw\chart</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\chart\chart_value.hpp">
+      <Filter>berialdraw\chart</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\chart\chart_axis.hpp">
       <Filter>berialdraw\chart</Filter>
     </ClInclude>

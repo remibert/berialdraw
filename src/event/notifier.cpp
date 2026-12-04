@@ -413,6 +413,64 @@ void Notifier::scroll(Coord x, Coord y, Widget * widget)
 	}
 }
 
+/** Send a mouse-wheel event to the widget at the specified position */
+void Notifier::wheel(Coord lines, const Point & position)
+{
+	if (lines != 0)
+	{
+		Widget * hovered = UIManager::desktop()->hovered(position);
+
+		Combo * combo = nullptr;
+		Widget * ancestor = hovered;
+		while (ancestor && combo == nullptr)
+		{
+			combo = dynamic_cast<Combo *>(ancestor);
+			ancestor = ancestor->parent();
+		}
+
+		bool handled = false;
+		if (combo && combo->is_open() == false && combo->count() > 0)
+		{
+			int selected_index = combo->wheel_selection_index();
+			bool can_select = lines > 0 ?
+				(selected_index < (int)combo->count() - 1) :
+				(selected_index != 0);
+			if (can_select)
+			{
+				Point shift(0, lines);
+				push_event(new ScrollEvent(shift, combo));
+				handled = true;
+			}
+		}
+
+		Edit * edit = dynamic_cast<Edit *>(hovered);
+		if (handled == false && edit && dynamic_cast<Combo *>(edit) == 0)
+		{
+			Coord target_shift = 0;
+			if (edit->wheel_scroll_target(lines, target_shift))
+			{
+				Point shift(0, lines);
+				push_event(new ScrollEvent(shift, edit));
+				handled = true;
+			}
+		}
+
+		ancestor = hovered;
+		while (ancestor && handled == false)
+		{
+			ScrollableContent * scrollable = dynamic_cast<ScrollableContent *>(ancestor);
+			if (scrollable && scrollable->can_scroll_vertically(lines))
+			{
+				Point shift(0, lines * 48);
+				shift.adapt_scale();
+				push_event(new ScrollEvent(shift, scrollable));
+				handled = true;
+			}
+			ancestor = ancestor->parent();
+		}
+	}
+}
+
 /** Click on check */
 void Notifier::check(bool state, Widget * widget)
 {

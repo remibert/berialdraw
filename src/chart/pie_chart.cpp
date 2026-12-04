@@ -35,7 +35,24 @@ bool PieChart::add(const String & label, int32_t value, uint32_t color)
 			add_series("");
 		}
 		category(label, color);
-		series(0)->add(value);
+		series(0)->add_scaled(ChartValue::from_integer(value));
+	}
+	return accepted;
+}
+
+// Add a floating-point slice
+bool PieChart::add(const String & label, double value, uint32_t color)
+{
+	int64_t scaled = 0;
+	bool accepted = (value >= 0) && ChartValue::from_float(value, scaled);
+	if (accepted)
+	{
+		if (series_count() == 0)
+		{
+			add_series("");
+		}
+		category(label, color);
+		series(0)->add_scaled(scaled);
 	}
 	return accepted;
 }
@@ -135,8 +152,8 @@ void PieChart::paint_plot(const Point & shift, const ChartRect & area)
 	int64_t total = 0;
 	for (uint32_t i = 0; values && i < count; i++)
 	{
-		int32_t value = 0;
-		if (values->value(i, value) && value > 0)
+		int64_t value = 0;
+		if (values->value_scaled(i, value) && value > 0)
 		{
 			total += value;
 		}
@@ -166,8 +183,8 @@ void PieChart::paint_plot(const Point & shift, const ChartRect & area)
 			Coord previous = 0;
 			for (uint32_t i = 0; i < count; i++)
 			{
-				int32_t value = 0;
-				if (values->value(i, value) && value > 0)
+				int64_t value = 0;
+				if (values->value_scaled(i, value) && value > 0)
 				{
 					sum += value;
 					Coord next = (sum == total) ? FULL_TURN : (Coord)((sum * FULL_TURN) / total);

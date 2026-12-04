@@ -28,6 +28,9 @@ namespace berialdraw
 		/** Scroll widget if scroll possible */
 		void scroll(Coord x, Coord y, Widget * widget);
 
+		/** Send a mouse-wheel event to the widget at the specified position */
+		void wheel(Coord lines, const Point & position);
+
 		/** Click on widget */
 		void click(Coord x, Coord y, Widget * widget=0);
 

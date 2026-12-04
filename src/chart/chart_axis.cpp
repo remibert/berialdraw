@@ -92,9 +92,27 @@ void ChartAxis::max_ticks(uint32_t value)
 void ChartAxis::range(int32_t minimum, int32_t maximum)
 {
 	m_range_set = (maximum > minimum);
-	m_range_min = minimum;
-	m_range_max = maximum;
+	m_range_min = ChartValue::from_integer(minimum);
+	m_range_max = ChartValue::from_integer(maximum);
 	changed();
+}
+
+// Set a manual range with floating-point values
+bool ChartAxis::range(double minimum, double maximum)
+{
+	int64_t scaled_minimum = 0;
+	int64_t scaled_maximum = 0;
+	bool accepted = ChartValue::from_float(minimum, scaled_minimum) &&
+		ChartValue::from_float(maximum, scaled_maximum) &&
+		(scaled_maximum > scaled_minimum);
+	if (accepted)
+	{
+		m_range_set = true;
+		m_range_min = scaled_minimum;
+		m_range_max = scaled_maximum;
+		changed();
+	}
+	return accepted;
 }
 
 // Compute the range of the Y axis from the data
@@ -107,8 +125,21 @@ void ChartAxis::auto_range()
 // Set the distance between two ticks
 void ChartAxis::tick_step(uint32_t value)
 {
-	m_tick_step = value;
+	m_tick_step = (int64_t)value * ChartValue::SCALE;
 	changed();
+}
+
+// Set the distance between two ticks with a floating-point value
+bool ChartAxis::tick_step_f(double value)
+{
+	int64_t scaled = 0;
+	bool accepted = (value >= 0) && ChartValue::from_float(value, scaled);
+	if (accepted)
+	{
+		m_tick_step = scaled;
+		changed();
+	}
+	return accepted;
 }
 
 // Force the automatic range to include zero

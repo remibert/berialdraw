@@ -21,6 +21,10 @@ namespace berialdraw
 		@return false if the value is negative, the slice is then not added */
 		bool add(const String & label, int32_t value, uint32_t color = 0);
 
+		/** Add a non-negative floating-point slice rounded to the nearest thousandth
+		@return false if the value is negative, invalid, or outside the chart value range */
+		bool add(const String & label, double value, uint32_t color = 0);
+
 		/** Indicates if the percentage is displayed in the slices */
 		bool percent_labels() const { return m_percent_labels; }
 

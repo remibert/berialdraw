@@ -18,6 +18,9 @@ namespace berialdraw
 		/** Get scroll position */
 		const Point & scroll_position() const;
 
+		/** Check whether a vertical wheel step can move the content in the specified direction */
+		bool can_scroll_vertically(Coord direction) const;
+
 		/** Set scroll position.
 		@param position : A negative move on the X axis moves the content to the right.
 			A positive move on the X axis moves the content to the left.

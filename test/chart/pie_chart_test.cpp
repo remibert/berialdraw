@@ -36,6 +36,11 @@ void PieChart::test1()
 	assert(chart->category_color(0) == Chart::palette_color(0));
 
 	UIManager::desktop()->dispatch("$(ui.tests)/out/piechart1.svg");
+	assert(chart->add("Fraction", 0.125f));
+	double fractional_value = 0;
+	assert(chart->series(0)->value(5, fractional_value));
+	assert(fractional_value == 0.125);
+	assert(chart->add("Out of range", 2147483648.0) == false);
 }
 
 /** Test 2: zero, negative, empty, single and very unequal values */

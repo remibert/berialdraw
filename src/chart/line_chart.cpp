@@ -80,8 +80,8 @@ void LineChart::paint_series(const Point & shift, const ChartRect & plot, const 
 		Coord last_y = 0;
 		for (uint32_t i = 0; i < count; i++)
 		{
-			int32_t value = 0;
-			if (current->value(i, value))
+			int64_t value = 0;
+			if (current->value_scaled(i, value))
 			{
 				last_x = category_x(plot, count, i);
 				last_y = value_y(plot, scale, value);
@@ -102,8 +102,8 @@ void LineChart::paint_series(const Point & shift, const ChartRect & plot, const 
 		{
 			for (uint32_t i = 0; i < count; i++)
 			{
-				int32_t value = 0;
-				if (current->value(i, value))
+				int64_t value = 0;
+				if (current->value_scaled(i, value))
 				{
 					Coord x = category_x(plot, count, i);
 					Coord y = value_y(plot, scale, value);
