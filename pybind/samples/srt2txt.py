@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path as FilePath
+import os.path
 
 from pyberialdraw import *
 
@@ -16,10 +17,10 @@ class YouTubeTranscriptApp:
 
 	def __init__(self):
 		project_root = FilePath(__file__).resolve().parents[1]
-		device = DeviceScreen("Transcription YouTube")
+		device = DeviceScreen("Transcription YouTube") 
 		UIManager.init(
 			device,
-			width=900,
+			width=920,
 			height=1200,
 			type=Framebuf.ARGB8888,
 			scale=2,
@@ -36,15 +37,9 @@ class YouTubeTranscriptApp:
 	def get_video_info(url):
 		"""Return the video identifier and title for a YouTube URL."""
 		from yt_dlp import YoutubeDL
-
-		options = {
-			"quiet": True,
-			"skip_download": True,
-		}
-
+		options = { "quiet": True, "skip_download": True }
 		with YoutubeDL(options) as youtube:
 			info = youtube.extract_info(url, download=False)
-
 		return info["id"], info["title"]
 
 	@staticmethod
@@ -79,19 +74,19 @@ class YouTubeTranscriptApp:
 		self.url_field.place_holder = "https://www.youtube.com/watch?v=..."
 		self.url_field.max_columns = 1000
 
-		self.status = Label(column)
-		self.status.text = "Le fichier .txt sera enregistré dans le dossier Téléchargements."
-		self.status.text_align = Align.ALIGN_LEFT
-
 		self.button = Button(column)
 		self.button.text = "Extraire"
 		self.button.on_click = self.start_extraction
 
+		self.status = Label(column)
+		self.status.text = ""
+		self.status.text_align = Align.ALIGN_LEFT
+
 		self.output_field = Edit(column)
 		self.output_field.typing_mode = TypingMode.READ_ONLY
 		self.output_field.extend = Extend.EXTEND_ALL
-		self.output_field.max_columns = 1000
-		self.output_field.max_lines = 1000
+		self.output_field.max_columns = 200
+		self.output_field.max_lines = 200
 		self.output_field.text = ""
 
 		self.timer = Timer(self.window)
@@ -106,9 +101,9 @@ class YouTubeTranscriptApp:
 			if url:
 				self._is_extracting = True
 				self.button.pressable = False
-				self.button.text = "Extraction en cours..."
+				self.button.enabled = False
 				self.status.text = "Récupération de la transcription..."
-				self.output_field.text = "Récupération de la transcription..."
+				self.output_field.text = ""
 
 				# A separate process does not depend on the GIL held by the native main loop
 				handle, self._result_path = tempfile.mkstemp(suffix=".json")
@@ -171,13 +166,14 @@ class YouTubeTranscriptApp:
 			self._process = None
 			self.timer.stop()
 			self._is_extracting = False
+			self.button.enabled = True
 			self.button.pressable = True
 			self.button.text = "Extraire"
 
 			if result[0]:
 				text = result[1]
 				output = result[2]
-				self.status.text = f"Fichier enregistré : {output} ({len(text):,} caractères)"
+				self.status.text = os.path.split(output)[1]
 				self.output_field.text = text
 			else:
 				message = result[1]

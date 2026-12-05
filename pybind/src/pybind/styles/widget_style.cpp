@@ -55,4 +55,7 @@ void bind_widget_style(pybind11::module_& m) {
     cls.def_property(berialdraw::StyleNames::WIDGET_SELECTED, 
         static_cast<bool (berialdraw::WidgetStyle::*)() const>(&berialdraw::WidgetStyle::selected),
         static_cast<void (berialdraw::WidgetStyle::*)(bool)>(&berialdraw::WidgetStyle::selected), "Selected state");
+    cls.def_property(berialdraw::StyleNames::WIDGET_ENABLED,
+        static_cast<bool (berialdraw::WidgetStyle::*)() const>(&berialdraw::WidgetStyle::enabled),
+        static_cast<void (berialdraw::WidgetStyle::*)(bool)>(&berialdraw::WidgetStyle::enabled), "Enabled state");
 }

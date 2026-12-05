@@ -71,6 +71,20 @@ static Widget * find_focusable_widget_by_text(Widget * parent, const String & te
 	return result;
 }
 
+static bool is_enabled_in_widget_tree(Widget * widget)
+{
+	bool result = true;
+	while (widget && result)
+	{
+		if (widget->enabled() == false)
+		{
+			result = false;
+		}
+		widget = widget->parent();
+	}
+	return result;
+}
+
 /** Constructor */
 Notifier::Notifier()
 {
@@ -102,7 +116,7 @@ Notifier::~Notifier()
 void Notifier::notify(Event & evt)
 {
 	Widget * widget = evt.widget();
-	if (widget)
+	if (widget && (evt.type() != ClickEvent::type_id() || is_enabled_in_widget_tree(widget)))
 	{
 		Widget * window = widget->root();
 
@@ -145,7 +159,7 @@ void Notifier::notify(KeyEvent & evt)
 				Widget * parent = widget;
 				while (parent && visible)
 				{
-					if (parent->hidden())
+					if (parent->hidden() || parent->enabled() == false)
 					{
 						visible = false;
 					}
@@ -343,6 +357,10 @@ Widget * Notifier::notify(TouchEvent & evt)
 	Widget * clicked = 0;
 
 	m_hovered = UIManager::desktop()->hovered(evt.position());
+	if (is_enabled_in_widget_tree(m_hovered) == false)
+	{
+		m_hovered = nullptr;
+	}
 
 	// If touch down detected
 	if(evt.state() == TouchEvent::TOUCH_DOWN)

@@ -1104,10 +1104,6 @@ void Button::test14()
 		button->size(400, 400);
 		button->size_policy(SizePolicy::NORMAL_SIZE);
 		button->extend(Extend::EXTEND_NONE);
-		
-		//while(1)
-		 //UIManager::desktop()->dispatch();
-	//UIManager::desktop()->dispatch("$(ui.tests)/out/button14.svg");
 }
 
 void Button::test15()
@@ -1277,6 +1273,117 @@ void Button::test20()
 	//assert(button->m_text_foreclip.x_q6() == button->m_contentclip.x_q6() - overflow);
 }
 
+class ButtonEventProbe
+{
+public:
+	void on_click(Widget *, const ClickEvent &)
+	{
+		click_count++;
+	}
+
+	void on_key(Widget *, const KeyEvent &)
+	{
+		key_count++;
+	}
+
+	uint32_t click_count = 0;
+	uint32_t key_count = 0;
+};
+
+void Button::test21()
+{
+	const uint32_t colors[] =
+	{
+		Hsl::to_rgb(0, 85, 58),
+		Hsl::to_rgb(115, 75, 52),
+		Hsl::to_rgb(220, 85, 58),
+		Hsl::to_rgb(35, 90, 58)
+	};
+	int id = 1;
+	String name;
+
+	for (int theme = 0; theme < 2; theme++)
+	{
+		bool dark = theme == 1;
+		bool appearance_loaded = UIManager::colors()->appearance(dark ? "dark" : "light");
+		if (appearance_loaded == false)
+		{
+			bd_printf("Unable to load %s appearance for button21 test\n", dark ? "dark" : "light");
+		}
+		assert(appearance_loaded);
+
+		ButtonEventProbe event_probe;
+		Window window;
+		window.size(600, 280);
+		Column * column = new Column(&window);
+		Row * active_row = new Row(column);
+		Row * disabled_row = new Row(column);
+		Row * normal_row = new Row(column);
+		Button * normal_button = nullptr;
+		Button * normal_disabled = nullptr;
+
+		for (int index = 0; index < 4; index++)
+		{
+			Button * active = new Button(active_row);
+			active->text("Actif");
+			active->color(colors[index]);
+			active->focusable(false);
+			assert(active->stated_color(colors[index], 0) == colors[index]);
+
+			Button * disabled = new Button(disabled_row);
+			disabled->text("Désactivé");
+			disabled->color(colors[index]);
+			disabled->enabled(false);
+			disabled->focusable(false);
+
+			uint32_t gray = Hsl::to_gray(colors[index]);
+			uint32_t tint = dark ? Color::BLACK : Color::WHITE;
+			uint32_t expected = (Hsl::add_color(gray, tint, 40) & 0x00FFFFFF) | (colors[index] & 0xFF000000);
+			assert(disabled->stated_color(colors[index], 0) == expected);
+
+			uint32_t text_color = UIManager::colors()->color(Color::BUTTON_TEXT_COLOR);
+			uint32_t expected_text = Hsl::add_color(Hsl::to_gray(text_color), tint, 40);
+			assert(disabled->stated_color(text_color, 0) == expected_text);
+		}
+
+		normal_button = new Button(normal_row);
+		normal_button->text("Normal");
+		normal_button->focusable(true);
+
+		normal_disabled = new Button(normal_row);
+		normal_disabled->text("Désactivé");
+		normal_disabled->focusable(true);
+		normal_disabled->enabled(false);
+		normal_disabled->bind(&event_probe, &ButtonEventProbe::on_click);
+		normal_disabled->bind(&event_probe, &ButtonEventProbe::on_key);
+
+		name.print("$(ui.tests)/out/button21_%d.svg",id++);
+		UIManager::desktop()->dispatch(name);
+
+		normal_button->focus_to(normal_button);
+		assert(normal_button->focused());
+		normal_disabled->focus_to(normal_disabled);
+		assert(normal_disabled->focused() == false);
+		normal_button->enabled(false);
+		assert(normal_button->focused() == false);
+
+		UIManager::notifier()->click(0, 0, normal_disabled);
+		UIManager::notifier()->key('x', KeyEvent::KEY_DOWN);
+		UIManager::notifier()->dispatch();
+		assert(event_probe.click_count == 0);
+		assert(event_probe.key_count == 0);
+
+		normal_button->enabled(true);
+		assert(normal_button->focused());
+		normal_disabled->enabled(true);
+		assert(normal_button->focused());
+		normal_button->enabled(false);
+		assert(normal_disabled->focused());
+	}
+
+	UIManager::colors()->appearance("light");
+}
+
 
 void Button::test()
 {
@@ -1285,14 +1392,14 @@ void Button::test()
 	{
 		MemoryLeakLog
 		done = true;
-test14();
+		test21();
 		test20();
 		test19();
 		test18();
 		test17();
 		test16();
 		test15();
-		// test14(); // onglet
+		test14();
 		test13();
 		test12();
 		test11();

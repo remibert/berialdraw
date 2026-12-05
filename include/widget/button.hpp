@@ -58,6 +58,7 @@ namespace berialdraw
 		static void test18();
 		static void test19();
 		static void test20();
+		static void test21();
 #endif
 	protected:
 		/** Create a button-derived widget and register its full object size. */

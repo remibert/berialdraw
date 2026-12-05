@@ -3,6 +3,28 @@ using namespace berialdraw;
 
 static String empty_string;
 
+static bool has_other_focusable_widget(Widget * current, Widget * excluded)
+{
+	bool result = false;
+	if (current && current->enabled() && current->hidden() == false)
+	{
+		if (current->focusable())
+		{
+			result = current != excluded;
+		}
+		else
+		{
+			Widget * child = current->children();
+			while (child && result == false)
+			{
+				result = has_other_focusable_widget(child, excluded);
+				child = child->next();
+			}
+		}
+	}
+	return result;
+}
+
 WidgetStyle::WidgetStyle()
 {
 	m_extend      = 0;
@@ -309,8 +331,30 @@ void WidgetStyle::selected(bool v)
 /** Set the enabled state */
 void WidgetStyle::enabled(bool v)
 {
-	UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
-	m_enabled = v;
+	if (m_enabled != v)
+	{
+		UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
+		m_enabled = v;
+		if (v == false)
+		{
+			Widget * widget = dynamic_cast<Widget*>(this);
+			Window * window = widget ? dynamic_cast<Window*>(widget->root()) : nullptr;
+			if (window && widget->focused())
+			{
+				window->remove_focus(widget);
+			}
+		}
+		else
+		{
+			Widget * widget = dynamic_cast<Widget*>(this);
+			Window * window = widget ? dynamic_cast<Window*>(widget->root()) : nullptr;
+			if (window && widget->focusable() && widget->focused() == false &&
+				has_other_focusable_widget(window, widget) == false)
+			{
+				widget->focus_to(widget);
+			}
+		}
+	}
 }
 
 /** Set the inherited focus color from focusable parent */

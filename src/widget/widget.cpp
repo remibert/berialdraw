@@ -1041,9 +1041,19 @@ uint32_t Widget::stated_color(uint32_t color, int state)
 		state = m_focused;
 	}
 	result = UIManager::colors()->color(color, state == 1);
-	if (m_pressed)
+	if (enabled())
 	{
-		result = pressed_color(result, m_pressed);
+		if (m_pressed)
+		{
+			result = pressed_color(result, true);
+		}
+	}
+	else
+	{
+		uint32_t alpha = result & 0xFF000000;
+		uint32_t gray = Hsl::to_gray(result);
+		uint32_t tint = UIManager::colors()->appearance() == "dark" ? Color::BLACK : Color::WHITE;
+		result = (Hsl::add_color(gray, tint, 40) & 0x00FFFFFF) | alpha;
 	}
 	return result;
 }
@@ -1145,6 +1155,10 @@ bool Widget::unserialize_children(JsonIterator & it)
 
 void Widget::focusables(Vector<Widget *> & lst)
 {
+	if (enabled() == false)
+	{
+		return;
+	}
 	if (m_focusable == 0)
 	{
 		Widget * child = m_children;
@@ -1179,12 +1193,18 @@ void Widget::focus_to(Widget * & current_focus, Widget * new_focus)
 {
 	if (new_focus)
 	{
+		Widget * ancestor = new_focus;
+		while (ancestor && ancestor->enabled())
+		{
+			ancestor = ancestor->parent();
+		}
+
 		// If list item or other with parent focusable clicked
-		if (new_focus->m_parent_focusable)
+		if (ancestor == nullptr && new_focus->m_parent_focusable)
 		{
 			// Search the parent focusable
 			Widget * parent = new_focus->m_parent;
-			while (parent && parent->m_focusable == 0)
+			while (parent && (parent->m_focusable == 0 || parent->enabled() == false))
 			{
 				parent = parent->m_parent;
 			}
@@ -1196,7 +1216,7 @@ void Widget::focus_to(Widget * & current_focus, Widget * new_focus)
 				new_focus = parent;
 			}
 		}
-		if (new_focus->m_focusable)
+		if (ancestor == nullptr && new_focus->m_focusable && new_focus->enabled())
 		{
 			if (current_focus)
 			{

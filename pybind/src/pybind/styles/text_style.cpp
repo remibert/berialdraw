@@ -18,7 +18,7 @@ void bind_text_style(pybind11::module_& m) {
 
     cls.def_property(berialdraw::StyleNames::TEXT_CONTENT,
         [](berialdraw::TextStyle& self) -> std::string { return std::string(self.text().c_str()); },
-        [](berialdraw::TextStyle& self, const std::string& value) { self.text(value.c_str()); }, "Text content");
+        [](berialdraw::TextStyle& self, const std::string& value) { self.text(berialdraw::String(value.c_str())); }, "Text content");
     bind_color_property(cls, berialdraw::StyleNames::TEXT_COLOR,
         &berialdraw::TextStyle::text_color,
         static_cast<void (berialdraw::TextStyle::*)(uint32_t)>(&berialdraw::TextStyle::text_color),

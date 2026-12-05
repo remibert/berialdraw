@@ -5230,12 +5230,12 @@
 		"$(ui.tests)/out/tableview7_2.svg" : 
 		{
 			"scale_1" : 2494094949,
-			"scale_2" : 924709951
+			"scale_2" : 4275677051
 		},
 		"$(ui.tests)/out/tableview7_3.svg" : 
 		{
 			"scale_1" : 3534123449,
-			"scale_2" : 1945701069
+			"scale_2" : 3354501510
 		},
 		"$(ui.tests)/out/rect9_1.svg" : 
 		{
@@ -5859,7 +5859,7 @@
 		},
 		"$(ui.tests)/out/linechart2_2.svg" : 
 		{
-			"scale_2" : 468483420
+			"scale_2" : 225948836
 		},
 		"$(ui.tests)/out/linechart2_3.svg" : 
 		{
@@ -5867,7 +5867,7 @@
 		},
 		"$(ui.tests)/out/linechart2_4.svg" : 
 		{
-			"scale_2" : 3113529502
+			"scale_2" : 2778130436
 		},
 		"$(ui.tests)/out/linechart2_5.svg" : 
 		{
@@ -5967,7 +5967,7 @@
 		},
 		"$(ui.tests)/out/linechart4_8.svg" : 
 		{
-			"scale_2" : 423691521
+			"scale_2" : 862309013
 		},
 		"$(ui.tests)/out/linechart4_9.svg" : 
 		{
@@ -5984,5 +5984,13 @@
 		"$(ui.tests)/out/linechart4_12.svg" : 
 		{
 			"scale_2" : 2698915345
+		},
+		"$(ui.tests)/out/button21_light.svg" : 
+		{
+			"scale_2" : 1879800526
+		},
+		"$(ui.tests)/out/button21_dark.svg" : 
+		{
+			"scale_2" : 775414550
 		}
 	}
