@@ -285,6 +285,29 @@ void TableView::test9()
 }
 
 /** Main test runner - execute all tests */
+void TableView::test10()
+{
+	MemoryLeakLog
+	Window window;
+	TableView* table = new TableView(&window);
+	uint64_t id_column = table->add_column("ID", 70, 50, 100);
+	uint64_t name_column = table->add_column("Name", 180, 100, 300);
+	assert(table->header_visible());
+	assert(table->column_width(id_column) == 70);
+	assert(table->column_width(name_column) == 180);
+	table->column_width(name_column, 500);
+	assert(table->column_width(name_column) == 300);
+	for (Dim row = 0; row < 3; row++)
+	{
+		Label* id = new Label(table);
+		id->text("%d", row + 1);
+		id->cell(row, 0);
+		Label* name = new Label(table);
+		name->text("Row %d", row + 1);
+		name->cell(row, 1);
+	}
+}
+
 void TableView::test()
 {
 	static bool done = false;
@@ -292,6 +315,7 @@ void TableView::test()
 	{
 		MemoryLeakLog
 		done = true;
+		test10();
 		test9();
 		test8();
 		test7();

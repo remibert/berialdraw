@@ -68,6 +68,19 @@ void Cells::reallocate(Dim rows_count, Dim columns_count)
 			m_widths[column].m_size_policy = SizePolicy::NORMAL_SIZE;
 		}
 	}
+	if (columns_count > m_column_width_overrides.size())
+	{
+		m_column_width_overrides.resize(columns_count);
+	}
+}
+
+void Cells::column_width_override(Dim column, Dim width_q6)
+{
+	if (column >= m_column_width_overrides.size())
+	{
+		m_column_width_overrides.resize(column + 1);
+	}
+	m_column_width_overrides[(int32_t)column] = width_q6;
 }
 
 /** Select the first widget according to its row and column
@@ -248,6 +261,17 @@ Size Cells::calc_sizes(Widget * widget)
 			}
 			current = current->m_next;
 		}
+
+			for (column = 0; column < m_columns_count; column++)
+			{
+				Dim width_override = m_column_width_overrides[(int32_t)column];
+				if (width_override > 0)
+				{
+					m_widths[column].m_mini = width_override;
+					m_widths[column].m_maxi = width_override;
+					m_widths[column].m_marged = width_override;
+				}
+			}
 
 		// Compute all row sizes
 		m_min_size.height_q6(0);
@@ -626,11 +650,13 @@ Size Cells::resize(const Area & area)
 	// Reserve space for grid lines BEFORE distributing to cells
 	if (m_vertical_line_thickness > 0 && m_columns_count > 0)
 	{
-		available_width -= (m_columns_count + 1) * m_vertical_line_thickness;
+		Dim reserved = (m_columns_count + 1) * m_vertical_line_thickness;
+		available_width = available_width > reserved ? available_width - reserved : 0;
 	}
 	if (m_horizontal_line_thickness > 0 && m_rows_count > 0)
 	{
-		available_height -= (m_rows_count + 1) * m_horizontal_line_thickness;
+		Dim reserved = (m_rows_count + 1) * m_horizontal_line_thickness;
+		available_height = available_height > reserved ? available_height - reserved : 0;
 	}
 	
 	// Distribute only the remaining space to cells

@@ -413,6 +413,8 @@ template bool Styles::apply<ScrollViewStyle>(Widget* widget, ScrollViewStyle* pr
 template bool Styles::apply<ScrollbarStyle>(Widget* widget, ScrollbarStyle* properties);
 template bool Styles::apply<GridStyle>(Widget* widget, GridStyle* properties);
 template bool Styles::apply<TableViewStyle>(Widget* widget, TableViewStyle* properties);
+template bool Styles::apply<TreeGridStyle>(Widget* widget, TreeGridStyle* properties);
+template bool Styles::apply<TreeItemStyle>(Widget* widget, TreeItemStyle* properties);
 template bool Styles::apply<TabViewStyle>(Widget* widget, TabViewStyle* properties);
 template bool Styles::apply<Mappings>(Widget* widget, Mappings* properties);
 template bool Styles::apply<Keys>(Widget* widget, Keys* properties);

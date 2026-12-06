@@ -13,6 +13,8 @@ void TableViewStyle::serialize(JsonIterator & it)
 {
 	it[StyleNames::TABLEVIEW_ALTERNATING_ROW_COLOR_1] = m_alternating_row_color1;
 	it[StyleNames::TABLEVIEW_ALTERNATING_ROW_COLOR_2] = m_alternating_row_color2;
+	it["header_height"] = (int64_t)m_header_height;
+	it["header_color"] = (int64_t)m_header_color;
 }
 
 /** Unserialize the content of widget from json */
@@ -20,6 +22,8 @@ void TableViewStyle::unserialize(JsonIterator & it)
 {
 	m_alternating_row_color1 = (int)(it[StyleNames::TABLEVIEW_ALTERNATING_ROW_COLOR_1] | (int)m_alternating_row_color1);
 	m_alternating_row_color2 = (int)(it[StyleNames::TABLEVIEW_ALTERNATING_ROW_COLOR_2] | (int)m_alternating_row_color2);
+	m_header_height = (Dim)(it["header_height"] | (int64_t)m_header_height);
+	m_header_color = (uint32_t)(it["header_color"] | (int64_t)m_header_color);
 }
 
 /** Set properties with another */
@@ -29,6 +33,8 @@ void TableViewStyle::set(const TableViewStyle & other)
 	{
 		m_alternating_row_color1 = other.m_alternating_row_color1;
 		m_alternating_row_color2 = other.m_alternating_row_color2;
+		m_header_height = other.m_header_height;
+		m_header_color = other.m_header_color;
 		UIManager::invalidator()->dirty(this, Invalidator::ALL);
 	}
 }
@@ -71,4 +77,16 @@ void TableViewStyle::alternating_row_color2(uint32_t col, uint8_t alpha)
 {
 	UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
 	m_alternating_row_color2 = (col & 0xFFFFFF) | (((uint32_t)(alpha)) << 24);
+}
+
+void TableViewStyle::header_height(Dim pixels)
+{
+	UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
+	m_header_height = pixels << 6;
+}
+
+void TableViewStyle::header_color(uint32_t color)
+{
+	UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
+	m_header_color = color;
 }

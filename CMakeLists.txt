@@ -95,6 +95,8 @@ set(SRCS_LIB
 	src/widget/calendar.cpp
 	src/widget/list.cpp
 	src/widget/list_item.cpp
+	src/widget/tree_grid.cpp
+	src/widget/tree_item.cpp
 	src/widget/timer.cpp
 
 	src/styles/invalidator.cpp
@@ -123,6 +125,8 @@ set(SRCS_LIB
 	src/styles/list_item_style.cpp
 	src/styles/list_style.cpp
 	src/styles/list_selection_mode.cpp
+	src/styles/tree_grid_style.cpp
+	src/styles/tree_item_style.cpp
 	src/styles/table_view_style.cpp
 	src/styles/calendar_style.cpp
 	src/styles/tab_view_style.cpp
@@ -241,6 +245,7 @@ set(SRCS_LIB
 	src/event/select_event.cpp
 	src/event/text_event.cpp
 	src/event/selection_event.cpp
+	src/event/tree_grid_event.cpp
 	src/event/scroll_event.cpp
 	src/event/slide_event.cpp
 	src/event/focus_event.cpp

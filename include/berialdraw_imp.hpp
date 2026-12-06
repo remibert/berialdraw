@@ -62,6 +62,8 @@
 
 #include "berialdraw.hpp"
 
+#include "widget/table_layout.hpp"
+
 #include "font/glyph.hpp"
 #include "font/glyphs.hpp"
 #include "font/_font.hpp"

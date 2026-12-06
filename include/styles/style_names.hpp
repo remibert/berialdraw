@@ -268,6 +268,8 @@ namespace berialdraw
 		static constexpr char TYPE_TAB[] = "tab";
 		static constexpr char TYPE_TAB_VIEW[] = "tab_view";
 		static constexpr char TYPE_TABLE_VIEW[] = "table_view";
+		static constexpr char TYPE_TREE_GRID[] = "tree_grid";
+		static constexpr char TYPE_TREE_ITEM[] = "tree_item";
 		static constexpr char TYPE_TIMER[] = "timer";
 		static constexpr char TYPE_WINDOW[] = "window";
 

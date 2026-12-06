@@ -218,6 +218,9 @@ void Notifier::treat_touch_down(TouchEvent & evt)
 /** Notify desktop with a touch down event */
 void Notifier::treat_touch_move(TouchEvent & evt)
 {
+	Edit * edit = dynamic_cast<Edit *>(m_clicked);
+	bool multiline_selectable_edit = edit && edit->max_lines() > 1 && m_clicked->selectable();
+
 	// A press on the slider handle captures the drag regardless of direction.
 	if (m_slider_handle_pressed && m_clicked)
 	{
@@ -228,9 +231,26 @@ void Notifier::treat_touch_move(TouchEvent & evt)
 		m_slider_handle_pressed = 0;
 	}
 	// Move on same widget
-	else if (m_clicked && (m_hovered == m_clicked))
+	else if (m_clicked && (m_hovered == m_clicked || multiline_selectable_edit))
 	{
-		if (m_move_count <= 2)
+		if (multiline_selectable_edit)
+		{
+			Coord move_x = abs(m_down_position.x_q6() - evt.position().x_q6());
+			Coord move_y = abs(m_down_position.y_q6() - evt.position().y_q6());
+			Coord drag_threshold = 3 << 6;
+
+			// Use a pixel-distance threshold instead of classifying vertical drags as scrolling.
+			if (move_x > drag_threshold || move_y > drag_threshold)
+			{
+				Widget * selected = m_clicked;
+				m_selected = selected;
+				selected->pressed(false);
+				m_clicked = 0;
+				push_event(new SelectEvent(SelectEvent::SELECT_START, m_down_position, selected));
+				push_event(new SelectEvent(SelectEvent::SELECT_PROGRESS, evt.position(), selected));
+			}
+		}
+		else if (m_move_count <= 2)
 		{
 			m_move_count ++;
 		}
@@ -331,20 +351,21 @@ Widget * Notifier::treat_touch_up(TouchEvent & evt)
 /** Call callback touch event */
 void Notifier::notify_touch_callback(TouchEvent & evt)
 {
+	Widget* target = m_touch_capture ? m_touch_capture : m_hovered;
 	// Search callback registered for this event
-	for(uint32_t i = 0; i < m_callbacks.size() && m_hovered; i++)
+	for(uint32_t i = 0; i < m_callbacks.size() && target; i++)
 	{
 		Callable * callback = m_callbacks[i];
 		if (callback)
 		{
 			// If the widget hovered have a callback registered
-			if (m_hovered == callback->widget())
+			if (target == callback->widget())
 			{
 				// If event is touch or click
 				if (callback->type() == evt.type())
 				{
 					// Call callback
-					callback->call(m_hovered, &evt);
+					callback->call(target, &evt);
 				}
 			}
 		}
@@ -371,14 +392,38 @@ Widget * Notifier::notify(TouchEvent & evt)
 	else if(evt.state() == TouchEvent::TOUCH_UP)
 	{
 		clicked = treat_touch_up(evt);
+		if (m_touch_capture)
+		{
+			clicked = nullptr;
+		}
 	}
 	// If touch move detected
 	else if (evt.state() == TouchEvent::TOUCH_MOVE)
 	{
-		treat_touch_move(evt);
+		if (!m_touch_capture)
+		{
+			treat_touch_move(evt);
+		}
 	}
 	notify_touch_callback(evt);
+	if (evt.state() == TouchEvent::TOUCH_UP)
+	{
+		m_touch_capture = nullptr;
+	}
 	return clicked;
+}
+
+void Notifier::capture_touch(Widget* widget)
+{
+	m_touch_capture = widget;
+}
+
+void Notifier::release_touch(Widget* widget)
+{
+	if (m_touch_capture == widget)
+	{
+		m_touch_capture = nullptr;
+	}
 }
 
 /** Find scrollable content in widget (ScrollView or TableView) */
@@ -403,6 +448,14 @@ Widget * Notifier::find_scrollable(Widget * widget)
 			if (!scrollable)
 			{
 				scrollable = dynamic_cast<TableView*>(widget->scrollable_content());
+			}
+		}
+		if (!scrollable)
+		{
+			scrollable = dynamic_cast<TreeGrid*>(widget);
+			if (!scrollable)
+			{
+				scrollable = dynamic_cast<TreeGrid*>(widget->scrollable_content());
 			}
 		}
 
@@ -609,6 +662,10 @@ void Notifier::remove(Widget * widget)
 	if (m_selected == widget)
 	{
 		m_selected = 0;
+	}
+	if (m_touch_capture == widget)
+	{
+		m_touch_capture = 0;
 	}
 }
 

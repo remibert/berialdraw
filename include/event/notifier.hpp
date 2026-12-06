@@ -34,6 +34,10 @@ namespace berialdraw
 		/** Click on widget */
 		void click(Coord x, Coord y, Widget * widget=0);
 
+		/** Capture touch move/up callbacks for a widget until explicitly released. */
+		void capture_touch(Widget* widget);
+		void release_touch(Widget* widget);
+
 		/** Click on check */
 		void check(bool state, Widget * widget);
 		
@@ -144,6 +148,7 @@ namespace berialdraw
 		Widget * m_selected = 0;
 		Widget * m_hovered = 0;
 		Widget * m_scrolled = 0;
+		Widget * m_touch_capture = 0;
 		
 		Point   m_down_position;
 		Point   m_move_position;

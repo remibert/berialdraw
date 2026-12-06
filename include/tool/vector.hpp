@@ -56,7 +56,7 @@ namespace berialdraw
 		}
 
 		/** Provides read access to element at the given index in the vector. */
-		inline const T operator[](int32_t index) const
+		inline const T& operator[](int32_t index) const
 		{
 			if (index < 0)
 			{

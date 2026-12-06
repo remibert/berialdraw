@@ -29,6 +29,7 @@ static Widget * create_child_widget(const String & type, Widget * parent)
 	else if (type == StyleNames::TYPE_SWITCH)       result = new Switch(parent);
 	else if (type == StyleNames::TYPE_TAB)          result = new Tab(parent);
 	else if (type == StyleNames::TYPE_TABLE_VIEW)   result = new TableView(parent);
+	else if (type == StyleNames::TYPE_TREE_GRID)    result = new TreeGrid(parent);
 	else if (type == StyleNames::TYPE_TIMER)        result = new Timer(parent);
 	return result;
 }
@@ -435,6 +436,11 @@ Widget * Widget::scrollable_content()
 			break;
 		}
 		result = dynamic_cast<TableView*>(current);
+		if(result)
+		{
+			break;
+		}
+		result = dynamic_cast<TreeGrid*>(current);
 		if(result)
 		{
 			break;

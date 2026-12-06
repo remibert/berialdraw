@@ -1,4 +1,5 @@
 """Standalone BerialDraw application that saves a YouTube transcript to Downloads."""
+# pyright: reportUndefinedVariable=false
 
 import json
 import os
@@ -25,10 +26,8 @@ class YouTubeTranscriptApp:
 			type=Framebuf.ARGB8888,
 			scale=2,
 			root_dir=str(project_root / "resources"),
-			window_mode=WindowMode.RESIZABLE,
-		)
+			window_mode=WindowMode.RESIZABLE)
 
-		self._is_extracting = False
 		self._process = None
 		self._result_path = None
 		self.build_ui()
@@ -46,13 +45,11 @@ class YouTubeTranscriptApp:
 	def get_transcript(video_id):
 		"""Fetch a French transcript, falling back to any available language."""
 		from youtube_transcript_api import YouTubeTranscriptApi
-
 		api = YouTubeTranscriptApi()
 		try:
 			transcript = api.fetch(video_id, languages=["fr"])
 		except Exception:
 			transcript = api.fetch(video_id)
-
 		return "\n".join(part.text for part in transcript)
 
 	@staticmethod
@@ -96,13 +93,12 @@ class YouTubeTranscriptApp:
 
 	def start_extraction(self, widget, event):
 		"""Start extraction in a worker and poll for its result on the UI thread."""
-		if not self._is_extracting:
+		if self.button.enabled:
 			url = self.url_field.text.strip()
 			if url:
-				self._is_extracting = True
 				self.button.pressable = False
 				self.button.enabled = False
-				self.status.text = "Récupération de la transcription..."
+				self.status.text = "Extraction en cours..."
 				self.output_field.text = ""
 
 				# A separate process does not depend on the GIL held by the native main loop
@@ -117,7 +113,6 @@ class YouTubeTranscriptApp:
 			else:
 				message = "Veuillez saisir une URL YouTube."
 				self.status.text = message
-				self.output_field.text = message
 
 	@classmethod
 	def download_transcript(cls, url, result_path):
@@ -165,7 +160,6 @@ class YouTubeTranscriptApp:
 		if result is not None:
 			self._process = None
 			self.timer.stop()
-			self._is_extracting = False
 			self.button.enabled = True
 			self.button.pressable = True
 			self.button.text = "Extraire"
@@ -190,7 +184,6 @@ class YouTubeTranscriptApp:
 			if self._process is not None:
 				self._process.kill()
 			UIManager.deinit()
-
 
 if __name__ == "__main__":
 	if len(sys.argv) == 4 and sys.argv[1] == "--worker":

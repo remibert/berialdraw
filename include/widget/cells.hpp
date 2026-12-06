@@ -84,6 +84,9 @@ namespace berialdraw
 		/** Get the placed width of a specific column */
 		Dim column_width(Dim col) const { return (col < m_columns_count && m_widths) ? (m_widths[col].m_placed/* & 0xFFFFFFFC0*/) : 0; }
 
+		/** Set a persistent Q6 width constraint for a column; zero clears it. */
+		void column_width_override(Dim column, Dim width_q6);
+
 /// @cond DOXYGEN_IGNORE
 #ifdef _DEBUG
 		static void test();
@@ -111,6 +114,7 @@ namespace berialdraw
 		Dim m_columns_count = 0;
 		Dim m_horizontal_line_thickness = 0;
 		Dim m_vertical_line_thickness = 0;
+		Vector<Dim> m_column_width_overrides;
 /// @endcond
 	};
 }

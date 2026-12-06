@@ -50,6 +50,11 @@ namespace berialdraw
 		/** Set the alternating row color 2 with alpha */
 		void alternating_row_color2(uint32_t col, uint8_t alpha);
 
+		Dim header_height() const { return m_header_height >> 6; }
+		void header_height(Dim pixels);
+		uint32_t header_color() const { return m_header_color; }
+		void header_color(uint32_t color);
+
 
 		/** Get the property name for this style */
 		const char* property_name() const override { return "tableview"; }
@@ -58,6 +63,8 @@ protected:
 /// @cond DOXYGEN_IGNORE
 	uint32_t m_alternating_row_color1 = 0xFFFFFFFF;
 	uint32_t m_alternating_row_color2 = 0xFFF0F0F0;
+	Dim m_header_height = 28 << 6;
+	uint32_t m_header_color = 0xFFE0E0E0;
 /// @endcond
 	};
 }

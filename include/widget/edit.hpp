@@ -46,6 +46,7 @@ namespace berialdraw
 		static void test11();
 		static void test12();
 		static void test13();
+		static void test14();
 #endif
 	protected:
 		friend class Notifier;

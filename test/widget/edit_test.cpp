@@ -1751,6 +1751,30 @@ void Edit::test13()
 	assert(edit->m_cursor_shift.y_q6() == 0);
 }
 
+// Verify a single vertical drag starts and updates multiline text selection.
+void Edit::test14()
+{
+	Window window;
+	window.size(240,120);
+	Edit * edit = new Edit(&window);
+	edit->max_lines(2);
+	edit->text("first line\nsecond line\nthird line");
+	UIManager::desktop()->dispatch();
+
+	Point start(edit->m_text_foreclip.position());
+	start.move(3, 3);
+	int32_t end_y = start.y() + (int32_t)edit->m_font->real_size().height() + 2;
+
+	UIManager::notifier()->touch(start.x(), start.y(), TouchEvent::TOUCH_DOWN);
+	UIManager::notifier()->dispatch();
+	UIManager::notifier()->touch(start.x(), end_y, TouchEvent::TOUCH_MOVE);
+	UIManager::notifier()->dispatch();
+	UIManager::notifier()->touch(start.x(), end_y, TouchEvent::TOUCH_UP);
+	UIManager::notifier()->dispatch();
+
+	assert(edit->selection_start() != edit->selection_end());
+}
+
 void Edit::test()
 {
 	static bool done = false;
@@ -1758,6 +1782,7 @@ void Edit::test()
 	{
 		MemoryLeakLog
 		done = true;
+		test14();
 		test13();
 		test12();
 		test11();

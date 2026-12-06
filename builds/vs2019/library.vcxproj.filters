@@ -366,6 +366,9 @@
     <ClCompile Include="..\..\src\event\selection_event.cpp">
       <Filter>berialdraw\event</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\event\tree_grid_event.cpp">
+      <Filter>berialdraw\event</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\event\slide_event.cpp">
       <Filter>berialdraw\event</Filter>
     </ClCompile>
@@ -1090,6 +1093,12 @@
     <ClCompile Include="..\..\src\widget\table_view.cpp">
       <Filter>berialdraw\widget</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\widget\tree_grid.cpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\widget\tree_item.cpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\widget\calendar.cpp">
       <Filter>berialdraw\widget</Filter>
     </ClCompile>
@@ -1486,6 +1495,12 @@
     <ClCompile Include="..\..\src\styles\table_view_style.cpp">
       <Filter>berialdraw\styles</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\styles\tree_grid_style.cpp">
+      <Filter>berialdraw\styles</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\styles\tree_item_style.cpp">
+      <Filter>berialdraw\styles</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\styles\calendar_style.cpp">
       <Filter>berialdraw\styles</Filter>
     </ClCompile>
@@ -1771,6 +1786,9 @@
       <Filter>berialdraw\event</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\event\selection_event.hpp">
+      <Filter>berialdraw\event</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\event\tree_grid_event.hpp">
       <Filter>berialdraw\event</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\event\slide_event.hpp">
@@ -2277,6 +2295,15 @@
     <ClInclude Include="..\..\include\widget\table_view.hpp">
       <Filter>berialdraw\widget</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\widget\tree_grid.hpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\widget\tree_item.hpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\widget\table_layout.hpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\widget\calendar.hpp">
       <Filter>berialdraw\widget</Filter>
     </ClInclude>
@@ -2287,6 +2314,12 @@
       <Filter>berialdraw\widget</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\styles\table_view_style.hpp">
+      <Filter>berialdraw\styles</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\styles\tree_grid_style.hpp">
+      <Filter>berialdraw\styles</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\styles\tree_item_style.hpp">
       <Filter>berialdraw\styles</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\styles\calendar_style.hpp">

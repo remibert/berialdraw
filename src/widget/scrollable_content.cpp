@@ -271,6 +271,12 @@ void ScrollableContent::place(const Area & area, bool in_layout)
 {
 	// Place the viewport
 	compute_widget_placement(area, in_layout, m_thickness);
+	Dim top_inset = scroll_viewport_inset_top_q6();
+	if (top_inset > 0 && top_inset < m_contentclip.size().height_q6())
+	{
+		m_contentclip.position().move_q6(0, top_inset);
+		m_contentclip.size().decrease_q6(0, top_inset);
+	}
 	
 	// Save the viewport
 	Area backclip = m_backclip;
@@ -372,6 +378,8 @@ void ScrollableContent::paint(const Region & parent_region)
 			}
 
 			UIManager::renderer()->region(scroll_region);
+			paint_content_overlay(scroll_region);
+			UIManager::renderer()->region(scroll_region);
 			Widget::paint(scroll_region);
 		}
 
@@ -444,7 +452,7 @@ bool ScrollableContent::can_scroll_vertically(Coord direction) const
 {
 	bool result = false;
 	if (direction != 0 &&
-		(scroll_direction() & ScrollDirection::SCROLL_VERTICAL) == ScrollDirection::SCROLL_VERTICAL)
+		(scroll_direction() == ScrollDirection::SCROLL_VERTICAL || scroll_direction() == ScrollDirection::SCROLL_ALL_DIRECTIONS))
 	{
 		int64_t max_scroll = (int64_t)m_content_size.height_q6() - (int64_t)m_contentclip.size().height_q6();
 		int64_t scroll_position = (int64_t)m_scroll_position.y_q6();
@@ -470,12 +478,12 @@ Size ScrollableContent::content_size()
 		result.height_q6(m_size.height_q6());
 	}
 
-	if ((scroll_direction() & ScrollDirection::SCROLL_VERTICAL) == ScrollDirection::SCROLL_VERTICAL)
+	if (scroll_direction() == ScrollDirection::SCROLL_VERTICAL || scroll_direction() == ScrollDirection::SCROLL_ALL_DIRECTIONS)
 	{
 		result.increase_q6(0, thickness_q6() + thickness_q6());
 		result.increase_q6(0, padding().top_q6() + padding().bottom_q6());
 	}
-	if ((scroll_direction() & ScrollDirection::SCROLL_HORIZONTAL) == ScrollDirection::SCROLL_HORIZONTAL)
+	if (scroll_direction() == ScrollDirection::SCROLL_HORIZONTAL || scroll_direction() == ScrollDirection::SCROLL_ALL_DIRECTIONS)
 	{
 		result.increase_q6(thickness_q6() + thickness_q6(), 0);
 		result.increase_q6(padding().left_q6() + padding().right_q6(), 0);
@@ -613,14 +621,14 @@ void ScrollableContent::paint_scrollbar()
 	if (m_scrollbar_visible)
 	{
 		// Draw vertical scrollbar
-		if (((m_scroll_direction & SCROLL_VERTICAL) == SCROLL_VERTICAL) 
+		if ((m_scroll_direction == SCROLL_VERTICAL || m_scroll_direction == SCROLL_ALL_DIRECTIONS)
 			&& (scroll_size().height_q6() > m_contentclip.size().height_q6()))
 		{
 			paint_scrollbar_thumb_internal(true, scroll_size(), m_contentclip);
 		}
 
 		// Draw horizontal scrollbar
-		if (((m_scroll_direction & SCROLL_HORIZONTAL) == SCROLL_HORIZONTAL) && 
+		if ((m_scroll_direction == SCROLL_HORIZONTAL || m_scroll_direction == SCROLL_ALL_DIRECTIONS) &&
 			(scroll_size().width_q6()  > m_contentclip.size().width_q6()))
 		{
 			paint_scrollbar_thumb_internal(false, scroll_size(), m_contentclip);
