@@ -135,15 +135,15 @@ StyleCascadeMode TreeItem::style_cascade_mode() const
 
 void TreeItem::serialize(JsonIterator& it)
 {
-	it["id"] = (int64_t)m_node_id;
-	it["text"] = text();
-	it["expanded"] = m_expanded;
-	it["selected"] = m_selected;
+	it[StyleNames::TREEITEM_NODE_ID] = (int64_t)m_node_id;
+	it[StyleNames::TREEITEM_TEXT] = text();
+	it[StyleNames::TREEITEM_EXPANDED] = m_expanded;
+	it[StyleNames::TREEITEM_SELECTED] = m_selected;
 	CommonStyle::serialize(it);
 	WidgetStyle::serialize(it);
 	TextStyle::serialize(it);
 	TreeItemStyle::serialize(it);
-	JsonIterator cells = it["cells"];
+	JsonIterator cells = it[StyleNames::TREEITEM_CELLS];
 	if (m_owner)
 	{
 		for (uint32_t index = 0; index < m_cells.size(); index++)
@@ -151,7 +151,7 @@ void TreeItem::serialize(JsonIterator& it)
 			cells[(int32_t)index] = m_cells[(int32_t)index];
 		}
 	}
-	JsonIterator children = it["children"];
+	JsonIterator children = it[StyleNames::TREEITEM_CHILDREN];
 	for (uint32_t index = 0; index < m_children_items.size(); index++)
 	{
 		JsonIterator child = children[(int32_t)index];
@@ -163,12 +163,12 @@ void TreeItem::unserialize(JsonIterator& it)
 {
 	CommonStyle::unserialize(it);
 	WidgetStyle::unserialize(it);
-	text(it["text"] | "");
-	m_expanded = it["expanded"] | true;
-	m_selected = it["selected"] | false;
+	text(it[StyleNames::TREEITEM_TEXT] | "");
+	m_expanded = it[StyleNames::TREEITEM_EXPANDED] | true;
+	m_selected = it[StyleNames::TREEITEM_SELECTED] | false;
 	TextStyle::unserialize(it);
 	TreeItemStyle::unserialize(it);
-	long long serialized_id = it["id"] | (long long)m_node_id;
+	long long serialized_id = it[StyleNames::TREEITEM_NODE_ID] | (long long)m_node_id;
 	if (serialized_id > 0)
 	{
 		m_node_id = (uint64_t)serialized_id;
@@ -177,18 +177,18 @@ void TreeItem::unserialize(JsonIterator& it)
 			m_owner->m_next_node_id = m_node_id + 1;
 		}
 	}
-	JsonIterator cells = it["cells"];
+	JsonIterator cells = it[StyleNames::TREEITEM_CELLS];
 	if (m_owner)
 	{
 		for (uint32_t index = 0; index < m_cells.size(); index++)
 		{
 			m_cells[(int32_t)index] = cells[(int32_t)index] | "";
 		}
-		JsonIterator children = it["children"];
+		JsonIterator children = it[StyleNames::TREEITEM_CHILDREN];
 		for (int32_t index = 0; index < children.count(); index++)
 		{
 			JsonIterator child_data = children[index];
-			String child_text = child_data["text"] | "";
+			String child_text = child_data[StyleNames::TREEITEM_TEXT] | "";
 			TreeItem* child = append_child(child_text);
 			if (child)
 			{
@@ -222,27 +222,10 @@ void TreeItem::place(const Area& area, bool in_layout)
 void TreeItem::paint(const Region& parent_region)
 {
 	Region region(parent_region);
-	region.intersect(m_backclip);
-	if (m_visible && !hidden() && region.is_inside(m_backclip.position(), m_backclip.size()) != Overlap::OUT && m_owner)
+	region.intersect(m_foreclip);
+	if (m_visible && !hidden() && region.is_inside(m_foreclip.position(), m_foreclip.size()) != Overlap::OUT && m_owner)
 	{
 		UIManager::renderer()->region(region);
-		if (!enabled())
-		{
-			RectRenderer::paint_rect(m_foreclip, disabled_color());
-		}
-		else if (m_selected)
-		{
-			RectRenderer::paint_rect(m_foreclip, selected_color());
-		}
-		else if (m_owner->m_hovered_item == this)
-		{
-			RectRenderer::paint_rect(m_foreclip, hover_color());
-		}
-		else
-		{
-			uint32_t color = (m_visible_index % 2 == 0) ? m_owner->m_alternating_row_color1 : m_owner->m_alternating_row_color2;
-			RectRenderer::paint_rect(m_foreclip, color);
-		}
 		Coord origin = m_foreclip.x_q6();
 		uint32_t item_depth = 0;
 		TreeItem* ancestor = m_parent_item;
@@ -262,17 +245,19 @@ void TreeItem::paint(const Region& parent_region)
 			{
 				value = text();
 				Coord indent = (Coord)(item_depth * (m_owner->indentation() << 6));
+				Dim expander_slot_width = expander_slot_width_q6();
 				if (has_children())
 				{
 					Area mark_area(cell_area);
 					mark_area.position().move_q6(indent, 0);
-					mark_area.size().width_q6(indicator_size() << 6);
-					String mark = expanded() ? "v" : ">";
+					mark_area.size().width_q6(expander_slot_width);
+					String icon = expanded() ? expanded_icon() : collapsed_icon();
 					Region mark_region(region);
 					mark_region.intersect(mark_area);
-					paint_text(mark_region, mark, mark_area, indicator_color(), Align::ALIGN_DEFAULT);
+					uint32_t icon_color = m_selected ? expander_selected_color() : expander_color();
+					paint_text(mark_region, icon, mark_area, stated_color(icon_color, m_owner->focused()), Align::ALIGN_DEFAULT);
 				}
-				Dim inset = (Dim)indent + (indicator_size() << 6) + (m_owner->cell_spacing() << 6);
+				Dim inset = (Dim)indent + expander_slot_width + (m_owner->cell_spacing() << 6);
 				if (inset >= cell_area.width_q6())
 				{
 					cell_area.size().width_q6(0);
@@ -287,30 +272,13 @@ void TreeItem::paint(const Region& parent_region)
 			{
 				value = cell(id);
 			}
-			uint32_t color = !enabled() ? disabled_text_color() :
-				(m_selected ? selected_text_color() : (m_owner->m_hovered_item == this ? hover_text_color() : text_color()));
+			uint32_t color = !enabled() ? stated_color(disabled_text_color(), m_owner->focused()) :
+				(m_selected ? stated_color(selected_text_color(), m_owner->focused()) :
+				(m_owner->m_hovered_item == this ? stated_color(hover_text_color(), m_owner->focused()) :
+				stated_color(text_color(), m_owner->focused())));
 			Region cell_region(region);
 			cell_region.intersect(cell_area);
 			paint_text(cell_region, value, cell_area, color, Align::ALIGN_LEFT);
-			if (m_owner->grid_visible() && index + 1 < m_owner->column_count() && m_owner->grid_thickness() > 0)
-			{
-				Dim thickness = m_owner->grid_thickness() << 6;
-				Area divider(x + (Coord)width - (Coord)thickness, m_foreclip.y_q6(), thickness, m_foreclip.height_q6(), false);
-				Region divider_region(region);
-				divider_region.intersect(divider);
-				UIManager::renderer()->region(divider_region);
-				RectRenderer::paint_rect(divider, m_owner->grid_color());
-			}
-		}
-		if (m_owner->grid_visible() && m_owner->grid_thickness() > 0)
-		{
-			Dim thickness = m_owner->grid_thickness() << 6;
-			Area divider(m_foreclip.x_q6(), m_foreclip.y_q6() + (Coord)m_foreclip.height_q6() - (Coord)thickness,
-				m_foreclip.width_q6(), thickness, false);
-			Region divider_region(region);
-			divider_region.intersect(divider);
-			UIManager::renderer()->region(divider_region);
-			RectRenderer::paint_rect(divider, m_owner->grid_color());
 		}
 	}
 }
@@ -339,6 +307,51 @@ void TreeItem::paint_text(Region& region, const String& value, const Area& area,
 	}
 }
 
+Dim TreeItem::expander_slot_width_q6()
+{
+	Dim configured_width = expander_width() << 6;
+	select_font();
+	Font* selected_font = m_font.get();
+	Dim result = configured_width;
+	if (m_expander_slot_cache_valid &&
+		m_cached_expander_width_q6 == configured_width &&
+		m_cached_expander_font == selected_font &&
+		m_cached_expanded_icon == expanded_icon() &&
+		m_cached_collapsed_icon == collapsed_icon())
+	{
+		result = m_cached_expander_slot_width_q6;
+	}
+	else
+	{
+		if (selected_font)
+		{
+			TextBox box;
+			Area measure_area(0, 0, 0, 0, false);
+			String icon(expanded_icon());
+			box.parse(measure_area, *selected_font, icon, UINT32_MAX, UINT32_MAX, UINT32_MAX, Align::ALIGN_LEFT);
+			Dim expanded_width = box.content_size().width_q6();
+			if (expanded_width > result)
+			{
+				result = expanded_width;
+			}
+			icon = collapsed_icon();
+			box.parse(measure_area, *selected_font, icon, UINT32_MAX, UINT32_MAX, UINT32_MAX, Align::ALIGN_LEFT);
+			Dim collapsed_width = box.content_size().width_q6();
+			if (collapsed_width > result)
+			{
+				result = collapsed_width;
+			}
+		}
+		m_cached_expander_slot_width_q6 = result;
+		m_cached_expander_width_q6 = configured_width;
+		m_cached_expander_font = selected_font;
+		m_cached_expanded_icon = expanded_icon();
+		m_cached_collapsed_icon = collapsed_icon();
+		m_expander_slot_cache_valid = true;
+	}
+	return result;
+}
+
 void TreeItem::on_click(Widget*, const ClickEvent& event)
 {
 	if (m_owner && m_visible && enabled())
@@ -361,7 +374,7 @@ void TreeItem::on_click(Widget*, const ClickEvent& event)
 			if (id == m_owner->hierarchy_column())
 			{
 				Coord indent = (Coord)(item_depth * (m_owner->indentation() << 6));
-				if (x >= hierarchy_x + indent && x <= hierarchy_x + indent + (Coord)(indicator_size() << 6) && has_children())
+				if (x >= hierarchy_x + indent && x <= hierarchy_x + indent + (Coord)expander_slot_width_q6() && has_children())
 				{
 					toggle();
 					indicator_clicked = true;

@@ -8,35 +8,56 @@ TreeGridStyle::TreeGridStyle()
 
 void TreeGridStyle::serialize(JsonIterator& it)
 {
-	JsonIterator selection_mode = it["selection_mode"];
-	selection_mode = (int)m_selection_mode;
-	it["indentation"] = (int64_t)m_indentation;
-	it["row_height"] = (int64_t)m_row_height;
-	it["header_height"] = (int64_t)m_header_height;
-	it["cell_spacing"] = (int64_t)m_cell_spacing;
-	it["header_color"] = (int64_t)m_header_color;
-	it["alternating_row_color1"] = (int64_t)m_alternating_row_color1;
-	it["alternating_row_color2"] = (int64_t)m_alternating_row_color2;
-	it["grid_visible"] = m_grid_visible;
-	it["grid_color"] = (int64_t)m_grid_color;
-	it["grid_thickness"] = (int64_t)m_grid_thickness;
+	JsonIterator selection_mode = it[StyleNames::TREEGRID_SELECTION_MODE];
+	if (m_selection_mode == ListSelectionMode::LIST_NO_SELECTION)
+	{
+		selection_mode = "no-selection";
+	}
+	else if (m_selection_mode == ListSelectionMode::LIST_MULTI_SELECTION)
+	{
+		selection_mode = "multi-selection";
+	}
+	else
+	{
+		selection_mode = "single-selection";
+	}
+	it[StyleNames::TREEGRID_INDENTATION] = (int64_t)(m_indentation >> 6);
+	it[StyleNames::TREEGRID_ROW_HEIGHT] = (int64_t)(m_row_height >> 6);
+	it[StyleNames::TREEGRID_HEADER_HEIGHT] = (int64_t)(m_header_height >> 6);
+	it[StyleNames::TREEGRID_CELL_SPACING] = (int64_t)(m_cell_spacing >> 6);
+	it[StyleNames::TREEGRID_HEADER_COLOR] = (int64_t)m_header_color;
+	it[StyleNames::TREEGRID_ALTERNATING_ROW_COLOR_1] = (int64_t)m_alternating_row_color1;
+	it[StyleNames::TREEGRID_ALTERNATING_ROW_COLOR_2] = (int64_t)m_alternating_row_color2;
+	it[StyleNames::TREEGRID_GRID_VISIBLE] = m_grid_visible;
+	it[StyleNames::TREEGRID_GRID_COLOR] = (int64_t)m_grid_color;
+	it[StyleNames::TREEGRID_GRID_THICKNESS] = (int64_t)(m_grid_thickness >> 6);
 }
 
 void TreeGridStyle::unserialize(JsonIterator& it)
 {
-	JsonIterator selection_mode = it["selection_mode"];
-	int mode = selection_mode | (int)m_selection_mode;
-	m_selection_mode = (ListSelectionMode)mode;
-	m_indentation = (Dim)(it["indentation"] | (int64_t)m_indentation);
-	m_row_height = (Dim)(it["row_height"] | (int64_t)m_row_height);
-	m_header_height = (Dim)(it["header_height"] | (int64_t)m_header_height);
-	m_cell_spacing = (Dim)(it["cell_spacing"] | (int64_t)m_cell_spacing);
-	m_header_color = (uint32_t)(it["header_color"] | (int64_t)m_header_color);
-	m_alternating_row_color1 = (uint32_t)(it["alternating_row_color1"] | (int64_t)m_alternating_row_color1);
-	m_alternating_row_color2 = (uint32_t)(it["alternating_row_color2"] | (int64_t)m_alternating_row_color2);
-	m_grid_visible = it["grid_visible"] | m_grid_visible;
-	m_grid_color = (uint32_t)(it["grid_color"] | (int64_t)m_grid_color);
-	m_grid_thickness = (Dim)(it["grid_thickness"] | (int64_t)m_grid_thickness);
+	JsonIterator selection_mode = it[StyleNames::TREEGRID_SELECTION_MODE];
+	if (selection_mode == "no-selection")
+	{
+		m_selection_mode = ListSelectionMode::LIST_NO_SELECTION;
+	}
+	else if (selection_mode == "multi-selection")
+	{
+		m_selection_mode = ListSelectionMode::LIST_MULTI_SELECTION;
+	}
+	else if (selection_mode == "single-selection")
+	{
+		m_selection_mode = ListSelectionMode::LIST_SINGLE_SELECTION;
+	}
+	m_indentation = (Dim)(it[StyleNames::TREEGRID_INDENTATION] | (int64_t)(m_indentation >> 6)) << 6;
+	m_row_height = (Dim)(it[StyleNames::TREEGRID_ROW_HEIGHT] | (int64_t)(m_row_height >> 6)) << 6;
+	m_header_height = (Dim)(it[StyleNames::TREEGRID_HEADER_HEIGHT] | (int64_t)(m_header_height >> 6)) << 6;
+	m_cell_spacing = (Dim)(it[StyleNames::TREEGRID_CELL_SPACING] | (int64_t)(m_cell_spacing >> 6)) << 6;
+	m_header_color = (uint32_t)(it[StyleNames::TREEGRID_HEADER_COLOR] | (int64_t)m_header_color);
+	m_alternating_row_color1 = (uint32_t)(it[StyleNames::TREEGRID_ALTERNATING_ROW_COLOR_1] | (int64_t)m_alternating_row_color1);
+	m_alternating_row_color2 = (uint32_t)(it[StyleNames::TREEGRID_ALTERNATING_ROW_COLOR_2] | (int64_t)m_alternating_row_color2);
+	m_grid_visible = it[StyleNames::TREEGRID_GRID_VISIBLE] | m_grid_visible;
+	m_grid_color = (uint32_t)(it[StyleNames::TREEGRID_GRID_COLOR] | (int64_t)m_grid_color);
+	m_grid_thickness = (Dim)(it[StyleNames::TREEGRID_GRID_THICKNESS] | (int64_t)(m_grid_thickness >> 6)) << 6;
 }
 
 TreeGridStyle& TreeGridStyle::operator=(const TreeGridStyle& other)

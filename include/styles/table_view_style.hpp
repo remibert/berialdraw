@@ -64,7 +64,7 @@ protected:
 	uint32_t m_alternating_row_color1 = 0xFFFFFFFF;
 	uint32_t m_alternating_row_color2 = 0xFFF0F0F0;
 	Dim m_header_height = 28 << 6;
-	uint32_t m_header_color = 0xFFE0E0E0;
+	uint32_t m_header_color = Color::HEADER_COLOR;
 /// @endcond
 	};
 }

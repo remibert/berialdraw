@@ -120,8 +120,52 @@ namespace berialdraw
 		// Table view style
 		static constexpr char TABLEVIEW_ALTERNATING_ROW_COLOR_1[] = "alternating_row_color_1";
 		static constexpr char TABLEVIEW_ALTERNATING_ROW_COLOR_2[] = "alternating_row_color_2";
+		static constexpr char TABLEVIEW_HEADER_VISIBLE[] = "header_visible";
+		static constexpr char TABLEVIEW_HEADER_HEIGHT[] = "header_height";
+		static constexpr char TABLEVIEW_HEADER_COLOR[] = "header_color";
 		static constexpr char TABVIEW_TAB_POSITION[] = "tab_position";
 		static constexpr char TABVIEW_TAB_MARGIN[] = "tab_margin";
+
+		// TreeGrid style
+		static constexpr char TREEGRID_SELECTION_MODE[] = "selection_mode";
+		static constexpr char TREEGRID_INDENTATION[] = "indentation";
+		static constexpr char TREEGRID_ROW_HEIGHT[] = "row_height";
+		static constexpr char TREEGRID_HEADER_HEIGHT[] = "header_height";
+		static constexpr char TREEGRID_CELL_SPACING[] = "cell_spacing";
+		static constexpr char TREEGRID_HEADER_COLOR[] = "header_color";
+		static constexpr char TREEGRID_GRID_VISIBLE[] = "grid_visible";
+		static constexpr char TREEGRID_GRID_COLOR[] = "grid_color";
+		static constexpr char TREEGRID_GRID_THICKNESS[] = "grid_thickness";
+		static constexpr char TREEGRID_ALTERNATING_ROW_COLOR_1[] = "alternating_row_color_1";
+		static constexpr char TREEGRID_ALTERNATING_ROW_COLOR_2[] = "alternating_row_color_2";
+		static constexpr char TREEGRID_COLUMNS[] = "columns";
+		static constexpr char TREEGRID_HIERARCHY_COLUMN[] = "hierarchy_column";
+		static constexpr char TREEGRID_ROOTS[] = "roots";
+		static constexpr char TREEGRID_COLUMN_ID[] = "id";
+		static constexpr char TREEGRID_COLUMN_TITLE[] = "title";
+		static constexpr char TREEGRID_COLUMN_WIDTH[] = "width";
+		static constexpr char TREEGRID_COLUMN_MIN_WIDTH[] = "min_width";
+		static constexpr char TREEGRID_COLUMN_MAX_WIDTH[] = "max_width";
+		static constexpr char TREEGRID_COLUMN_RESIZABLE[] = "resizable";
+
+		// TreeItem style
+		static constexpr char TREEITEM_SELECTED_COLOR[] = "selected_color";
+		static constexpr char TREEITEM_SELECTED_TEXT_COLOR[] = "selected_text_color";
+		static constexpr char TREEITEM_HOVER_COLOR[] = "hover_color";
+		static constexpr char TREEITEM_HOVER_TEXT_COLOR[] = "hover_text_color";
+		static constexpr char TREEITEM_DISABLED_COLOR[] = "disabled_color";
+		static constexpr char TREEITEM_DISABLED_TEXT_COLOR[] = "disabled_text_color";
+		static constexpr char TREEITEM_EXPANDER_COLOR[] = "expander_color";
+		static constexpr char TREEITEM_EXPANDER_SELECTED_COLOR[] = "expander_selected_color";
+		static constexpr char TREEITEM_EXPANDER_WIDTH[] = "expander_width";
+		static constexpr char TREEITEM_EXPANDED_ICON[] = "expanded_icon";
+		static constexpr char TREEITEM_COLLAPSED_ICON[] = "collapsed_icon";
+		static constexpr char TREEITEM_CELLS[] = "cells";
+		static constexpr char TREEITEM_CHILDREN[] = "children";
+		static constexpr char TREEITEM_NODE_ID[] = "id";
+		static constexpr char TREEITEM_TEXT[] = "text";
+		static constexpr char TREEITEM_EXPANDED[] = "expanded";
+		static constexpr char TREEITEM_SELECTED[] = "selected";
 
 		// Calendar style
 		static constexpr char CALENDAR_DATE_YEAR[] = "year";

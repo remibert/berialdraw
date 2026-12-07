@@ -1,43 +1,88 @@
 #pragma once
 namespace berialdraw
 {
-	/** Visual state colors and indicator metrics for a tree-grid item. */
+	/**
+	 * @brief Visual properties for a TreeGrid item, including its expansion markers.
+	 *
+	 * The expanded and collapsed markers are rich-text strings. They can contain
+	 * vector paths using the same $<'path':...> syntax as other widget styles.
+	 */
 	class TreeItemStyle : public Style
 	{
 	public:
+		/** Create an item style with default colors and text markers. */
 		TreeItemStyle();
+		/** Serialize style properties to JSON. */
 		void serialize(JsonIterator& it) override;
+		/** Restore style properties from JSON, retaining defaults for missing keys. */
 		void unserialize(JsonIterator& it) override;
+		/** Copy the values from another style. */
 		TreeItemStyle& operator=(const TreeItemStyle& other);
+		/** Copy all properties from another style. */
 		void set(const TreeItemStyle& other);
+		/** Allocate a style instance for the style factory. */
 		static Style* create();
 
+		/** Return the selected row background color. */
 		uint32_t selected_color() const { return m_selected_color; }
+		/** Set the selected row background color. */
 		void selected_color(uint32_t color);
+		/** Return the selected row text color. */
 		uint32_t selected_text_color() const { return m_selected_text_color; }
+		/** Set the selected row text color. */
 		void selected_text_color(uint32_t color);
+		/** Return the hovered row background color. */
 		uint32_t hover_color() const { return m_hover_color; }
+		/** Set the hovered row background color. */
 		void hover_color(uint32_t color);
+		/** Return the hovered row text color. */
 		uint32_t hover_text_color() const { return m_hover_text_color; }
+		/** Set the hovered row text color. */
 		void hover_text_color(uint32_t color);
+		/** Return the disabled row background color. */
 		uint32_t disabled_color() const { return m_disabled_color; }
+		/** Set the disabled row background color. */
 		void disabled_color(uint32_t color);
+		/** Return the disabled row text color. */
 		uint32_t disabled_text_color() const { return m_disabled_text_color; }
+		/** Set the disabled row text color. */
 		void disabled_text_color(uint32_t color);
-		uint32_t indicator_color() const { return m_indicator_color; }
-		void indicator_color(uint32_t color);
-		Dim indicator_size() const { return m_indicator_size >> 6; }
-		void indicator_size(Dim pixels);
+		/** Return the expander icon color. */
+		uint32_t expander_color() const { return m_expander_color; }
+		/** Set the expander icon color. */
+		void expander_color(uint32_t color);
+		/** Return the expander icon color when this row is selected. */
+		uint32_t expander_selected_color() const { return m_expander_selected_color; }
+		/** Set the expander icon color when this row is selected. */
+		void expander_selected_color(uint32_t color);
+		/** Return the minimum expander slot width in pixels; wider icons expand the slot automatically. */
+		Dim expander_width() const { return m_expander_width >> 6; }
+		/** Set the minimum expander slot width in pixels. */
+		void expander_width(Dim pixels);
+		/** Return the icon displayed for an expanded item. */
+		const String& expanded_icon() const { return m_expanded_icon; }
+		/** Set the icon displayed for an expanded item. */
+		void expanded_icon(const String& icon);
+		/** Return the icon displayed for a collapsed item. */
+		const String& collapsed_icon() const { return m_collapsed_icon; }
+		/** Set the icon displayed for a collapsed item. */
+		void collapsed_icon(const String& icon);
+		/** Return the style property namespace. */
 		const char* property_name() const override { return "treeitem"; }
 
 	protected:
-		uint32_t m_selected_color = Color::GRAY;
-		uint32_t m_selected_text_color = Color::WHITE;
-		uint32_t m_hover_color = 0xFFE7F1FF;
-		uint32_t m_hover_text_color = Color::BLACK;
-		uint32_t m_disabled_color = 0xFFE8E8E8;
-		uint32_t m_disabled_text_color = 0xFF808080;
-		uint32_t m_indicator_color = Color::BLACK;
-		Dim m_indicator_size = 10 << 6;
+		/// @cond DOXYGEN_IGNORE
+		uint32_t m_selected_color = Color::TREE_ITEM_SELECTED_COLOR;
+		uint32_t m_selected_text_color = Color::TREE_ITEM_SELECTED_TEXT_COLOR;
+		uint32_t m_hover_color = Color::TREE_ITEM_HOVER_COLOR;
+		uint32_t m_hover_text_color = Color::TREE_ITEM_HOVER_TEXT_COLOR;
+		uint32_t m_disabled_color = Color::TREE_ITEM_DISABLED_COLOR;
+		uint32_t m_disabled_text_color = Color::TREE_ITEM_DISABLED_TEXT_COLOR;
+		uint32_t m_expander_color = Color::TREE_ITEM_EXPANDER_COLOR;
+		uint32_t m_expander_selected_color = Color::TREE_ITEM_EXPANDER_SELECTED_COLOR;
+		Dim m_expander_width = 10 << 6;
+		String m_expanded_icon = "v";
+		String m_collapsed_icon = ">";
+		/// @endcond
 	};
 }

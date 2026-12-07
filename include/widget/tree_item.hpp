@@ -3,26 +3,49 @@ namespace berialdraw
 {
 	class TreeGrid;
 
-	/** One hierarchy row in a TreeGrid. Items are owned by their TreeGrid. */
+	/**
+	 * @brief A row and node in a TreeGrid hierarchy.
+	 *
+	 * Each TreeItem stores a label for the hierarchy column and text values for
+	 * the other columns. Its logical children are owned by the TreeGrid alongside
+	 * all other nodes; parent_item() and children() expose non-owning links.
+	 */
 	class TreeItem : public Widget, public TextStyle, public TreeItemStyle
 	{
 	public:
+		/** Append a child item with the specified label. */
 		TreeItem* append_child(const String& text);
+		/** Insert a child item at a zero-based position; invalid indices return nullptr. */
 		TreeItem* insert_child(int index, const String& text);
+		/** Return the logical parent item, or nullptr for a root. */
 		TreeItem* parent_item() const { return m_parent_item; }
+		/** Return the logical children in display order. */
 		Vector<TreeItem*> children() const { return m_children_items; }
+		/** Return the number of logical children. */
 		size_t child_count() const { return m_children_items.size(); }
+		/** Return the stable node identifier assigned by the owning TreeGrid. */
 		uint64_t node_id() const { return m_node_id; }
+		/** Return a data-cell value by column identifier; the hierarchy label is text(). */
 		const String& cell(uint64_t column_id) const;
+		/** Set a data-cell value by column identifier. */
 		void cell(uint64_t column_id, const String& value);
+		/** Return whether this item is expanded. */
 		bool expanded() const { return m_expanded; }
+		/** Expand or collapse the item's descendants. */
 		void expanded(bool value);
+		/** Return whether this item currently has children. */
 		bool has_children() const { return !m_children_items.empty(); }
+		/** Toggle this item's expansion state. */
 		void toggle();
+		/** Return whether this item is selected. */
 		bool selected() const { return m_selected; }
+		/** Select or unselect this item using the owning TreeGrid's selection rules. */
 		void selected(bool value);
+		/** Return the style-cascade behavior for this widget. */
 		StyleCascadeMode style_cascade_mode() const override;
+		/** Serialize the item, its cells, state, and recursive children. */
 		void serialize(JsonIterator& it) override;
+		/** Restore this item's properties and recursively recreate its children. */
 		void unserialize(JsonIterator& it) override;
 
 	protected:
@@ -32,6 +55,7 @@ namespace berialdraw
 		Widget* hovered(const Region& parent_region, const Point& position) override;
 		void on_click(Widget* widget, const ClickEvent& event);
 		void paint_text(Region& region, const String& value, const Area& area, uint32_t color, Align align);
+		Dim expander_slot_width_q6();
 		TreeGrid* m_owner = nullptr;
 		TreeItem* m_parent_item = nullptr;
 		Vector<TreeItem*> m_children_items;
@@ -41,6 +65,12 @@ namespace berialdraw
 		bool m_selected = false;
 		bool m_visible = true;
 		uint32_t m_visible_index = 0;
+		Dim m_cached_expander_slot_width_q6 = 0;
+		Dim m_cached_expander_width_q6 = 0;
+		Font* m_cached_expander_font = nullptr;
+		String m_cached_expanded_icon;
+		String m_cached_collapsed_icon;
+		bool m_expander_slot_cache_valid = false;
 		TreeItem(Widget* parent, TreeGrid* owner, uint64_t id);
 		virtual ~TreeItem();
 		friend class TreeGrid;

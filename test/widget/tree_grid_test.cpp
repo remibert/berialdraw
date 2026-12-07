@@ -6,6 +6,9 @@ using namespace berialdraw;
 void TreeGrid::test()
 {
 	TreeGrid* tree = new TreeGrid((berialdraw::Widget*)0);
+	assert(tree->row_height() == 24);
+	assert(tree->header_height() == 28);
+	assert(tree->indentation() == 16);
 	uint64_t id_column = tree->add_column("ID", 60, 40, 100);
 	uint64_t type_column = tree->add_column("Type", 90, 60, 150);
 	uint64_t hierarchy_column_id = tree->add_column("Name", 180, 100, 300);

@@ -7,6 +7,7 @@ TreeGrid::TreeGrid(Widget* parent):
 {
 	UIManager::styles()->apply(this, (TextStyle*)this);
 	UIManager::styles()->apply(this, (TreeGridStyle*)this);
+	UIManager::styles()->apply(this, (PaddingStyle*)this);
 	scroll_direction(SCROLL_ALL_DIRECTIONS);
 	focusable(true);
 	bind(this, &TreeGrid::on_key);
@@ -503,19 +504,20 @@ void TreeGrid::serialize(JsonIterator& it)
 	ScrollableContent::serialize(it);
 	TextStyle::serialize(it);
 	TreeGridStyle::serialize(it);
-	JsonIterator columns = it["columns"];
+	PaddingStyle::serialize(it);
+	JsonIterator columns = it[StyleNames::TREEGRID_COLUMNS];
 	for (uint32_t index = 0; index < m_columns.size(); index++)
 	{
 		Column& column = m_columns[(int32_t)index];
-		columns[(int32_t)index]["id"] = (int64_t)column.id;
-		columns[(int32_t)index]["title"] = column.title;
-		columns[(int32_t)index]["width"] = (int64_t)column.width;
-		columns[(int32_t)index]["min_width"] = (int64_t)column.min_width;
-		columns[(int32_t)index]["max_width"] = (int64_t)column.max_width;
-		columns[(int32_t)index]["resizable"] = column.resizable;
+		columns[(int32_t)index][StyleNames::TREEGRID_COLUMN_ID] = (int64_t)column.id;
+		columns[(int32_t)index][StyleNames::TREEGRID_COLUMN_TITLE] = column.title;
+		columns[(int32_t)index][StyleNames::TREEGRID_COLUMN_WIDTH] = (int64_t)column.width;
+		columns[(int32_t)index][StyleNames::TREEGRID_COLUMN_MIN_WIDTH] = (int64_t)column.min_width;
+		columns[(int32_t)index][StyleNames::TREEGRID_COLUMN_MAX_WIDTH] = (int64_t)column.max_width;
+		columns[(int32_t)index][StyleNames::TREEGRID_COLUMN_RESIZABLE] = column.resizable;
 	}
-	it["hierarchy_column"] = (int64_t)m_hierarchy_column;
-	JsonIterator roots = it["roots"];
+	it[StyleNames::TREEGRID_HIERARCHY_COLUMN] = (int64_t)m_hierarchy_column;
+	JsonIterator roots = it[StyleNames::TREEGRID_ROOTS];
 	for (uint32_t index = 0; index < m_roots.size(); index++)
 	{
 		JsonIterator root = roots[(int32_t)index];
@@ -532,25 +534,26 @@ void TreeGrid::unserialize(JsonIterator& it)
 	ScrollableContent::unserialize(it);
 	TextStyle::unserialize(it);
 	TreeGridStyle::unserialize(it);
-	JsonIterator columns = it["columns"];
+	PaddingStyle::unserialize(it);
+	JsonIterator columns = it[StyleNames::TREEGRID_COLUMNS];
 	for (int32_t index = 0; index < columns.count(); index++)
 	{
 		JsonIterator column_data = columns[index];
 		Column column;
-		column.id = (uint64_t)(long long)(column_data["id"] | (long long)m_next_column_id);
-		column.title = column_data["title"] | "";
-		column.width = (Dim)(column_data["width"] | (long long)(100 << 6));
-		column.min_width = (Dim)(column_data["min_width"] | (long long)(20 << 6));
-		column.max_width = (Dim)(column_data["max_width"] | (long long)UINT32_MAX);
-		column.resizable = column_data["resizable"] | true;
+		column.id = (uint64_t)(long long)(column_data[StyleNames::TREEGRID_COLUMN_ID] | (long long)m_next_column_id);
+		column.title = column_data[StyleNames::TREEGRID_COLUMN_TITLE] | "";
+		column.width = (Dim)(column_data[StyleNames::TREEGRID_COLUMN_WIDTH] | (long long)(100 << 6));
+		column.min_width = (Dim)(column_data[StyleNames::TREEGRID_COLUMN_MIN_WIDTH] | (long long)(20 << 6));
+		column.max_width = (Dim)(column_data[StyleNames::TREEGRID_COLUMN_MAX_WIDTH] | (long long)UINT32_MAX);
+		column.resizable = column_data[StyleNames::TREEGRID_COLUMN_RESIZABLE] | true;
 		if (column.id >= m_next_column_id)
 		{
 			m_next_column_id = column.id + 1;
 		}
 		m_columns.push_back(column);
 	}
-	m_hierarchy_column = (uint64_t)(long long)(it["hierarchy_column"] | (long long)0);
-	JsonIterator roots = it["roots"];
+	m_hierarchy_column = (uint64_t)(long long)(it[StyleNames::TREEGRID_HIERARCHY_COLUMN] | (long long)0);
+	JsonIterator roots = it[StyleNames::TREEGRID_ROOTS];
 	for (int32_t index = 0; index < roots.count(); index++)
 	{
 		JsonIterator root_data = roots[index];
@@ -568,6 +571,52 @@ void TreeGrid::unserialize(JsonIterator& it)
 Dim TreeGrid::scroll_viewport_inset_top_q6() const
 {
 	return m_header_height;
+}
+
+void TreeGrid::paint_content_overlay(const Region& parent_region)
+{
+	Region viewport(parent_region);
+	UIManager::renderer()->region(viewport);
+	Vector<TreeItem*> items = visible_items();
+	Dim thickness = grid_thickness() << 6;
+	Coord origin_x = m_contentclip.x_q6() - scroll_position().x_q6();
+	for (uint32_t row = 0; row < items.size(); row++)
+	{
+		TreeItem* item = items[(int32_t)row];
+		const Area& row_clip = item->foreclip();
+		Region row_region(viewport);
+		row_region.intersect(row_clip);
+		if (row_region.is_inside(row_clip.position(), row_clip.size()) != Overlap::OUT)
+		{
+			uint32_t background = !item->enabled() ? item->stated_color(item->disabled_color(), focused()) :
+				(item->selected() ? item->stated_color(item->selected_color(), focused()) :
+				(m_hovered_item == item ? item->stated_color(item->hover_color(), focused()) :
+				stated_color((row % 2 == 0) ? m_alternating_row_color1 : m_alternating_row_color2, focused())));
+			UIManager::renderer()->region(row_region);
+			RectRenderer::paint_rect(row_clip, background);
+
+			if (grid_visible() && thickness > 0)
+			{
+				Coord x = origin_x;
+				for (uint32_t column = 0; column + 1 < m_columns.size(); column++)
+				{
+					x += (Coord)m_columns[(int32_t)column].width;
+					Area divider(x - (Coord)thickness, row_clip.y_q6(), thickness, row_clip.height_q6(), false);
+					Region divider_region(row_region);
+					divider_region.intersect(divider);
+					UIManager::renderer()->region(divider_region);
+					RectRenderer::paint_rect(divider, stated_color(grid_color(), focused()));
+				}
+				Area divider(row_clip.x_q6(), row_clip.y_q6() + (Coord)row_clip.height_q6() - (Coord)thickness,
+					row_clip.width_q6(), thickness, false);
+				Region divider_region(row_region);
+				divider_region.intersect(divider);
+				UIManager::renderer()->region(divider_region);
+				RectRenderer::paint_rect(divider, stated_color(grid_color(), focused()));
+			}
+		}
+	}
+	UIManager::renderer()->region(viewport);
 }
 
 void TreeGrid::space_occupied(Point& min_position, Point& max_position)
@@ -662,7 +711,7 @@ void TreeGrid::draw_header(const Region& parent_region)
 	if (region.is_inside(header.position(), header.size()) != Overlap::OUT)
 	{
 		UIManager::renderer()->region(region);
-		RectRenderer::paint_rect(header, m_header_color);
+		RectRenderer::paint_rect(header, stated_color(m_header_color, focused()));
 		Coord origin = header.x_q6() + (Coord)padding().left_q6() + (Coord)thickness_q6();
 		for (uint32_t index = 0; index < m_columns.size(); index++)
 		{
@@ -675,7 +724,7 @@ void TreeGrid::draw_header(const Region& parent_region)
 			}
 			Region cell_region(region);
 			cell_region.intersect(cell);
-			draw_text(cell_region, column.title, cell, text_color(), Align::ALIGN_LEFT);
+			draw_text(cell_region, column.title, cell, stated_color(text_color(), focused()), Align::ALIGN_LEFT);
 			if (grid_visible() && grid_thickness() > 0)
 			{
 				Dim thickness = grid_thickness() << 6;
@@ -683,7 +732,7 @@ void TreeGrid::draw_header(const Region& parent_region)
 				Region divider_region(region);
 				divider_region.intersect(divider);
 				UIManager::renderer()->region(divider_region);
-				RectRenderer::paint_rect(divider, grid_color());
+				RectRenderer::paint_rect(divider, stated_color(grid_color(), focused()));
 			}
 		}
 	}

@@ -29,7 +29,7 @@ void TableView::serialize(JsonIterator& it)
 	GridStyle::serialize(it);
 	TableViewStyle::serialize(it);
 	TextStyle::serialize(it);
-	it["header_visible"] = m_header_visible;
+	it[StyleNames::TABLEVIEW_HEADER_VISIBLE] = m_header_visible;
 	JsonIterator columns = it["columns"];
 	for (uint32_t index = 0; index < m_columns.size(); index++)
 	{
@@ -50,7 +50,7 @@ void TableView::unserialize(JsonIterator& it)
 	GridStyle::unserialize(it);
 	TableViewStyle::unserialize(it);
 	TextStyle::unserialize(it);
-	m_header_visible = it["header_visible"] | false;
+	m_header_visible = it[StyleNames::TABLEVIEW_HEADER_VISIBLE] | false;
 	scroll_direction(m_header_visible ? SCROLL_ALL_DIRECTIONS : SCROLL_VERTICAL);
 	scroll_size(Size());
 	if (m_grid)
@@ -185,7 +185,7 @@ void TableView::paint_row_backgrounds()
 			if (row_area.is_not_empty())
 			{
 				// Choose color based on alternating pattern
-				uint32_t row_color = (row % 2 == 0) ? alternating_row_color1() : alternating_row_color2();
+				uint32_t row_color = stated_color((row % 2 == 0) ? alternating_row_color1() : alternating_row_color2());
 				
 				// Create BorderStyle for grid appearance
 				BorderStyle border_style;
@@ -277,7 +277,7 @@ void TableView::draw_header(const Region& parent_region)
 	if (region.is_inside(header.position(), header.size()) != Overlap::OUT)
 	{
 		UIManager::renderer()->region(region);
-		RectRenderer::paint_rect(header, header_color());
+		RectRenderer::paint_rect(header, stated_color(header_color()));
 		Dim count = column_count();
 		const Dim* positions = m_grid ? m_grid->m_cells.get_col_positions() : nullptr;
 		Coord origin = m_contentclip.x_q6();

@@ -2,6 +2,32 @@
 
 using namespace berialdraw;
 
+static Coord scaled_region_coord(Coord value, Dim scale)
+{
+	uint64_t divisor = scale ? scale : 1;
+	int64_t numerator = (int64_t)value * 64;
+	int64_t result = numerator / (int64_t)divisor;
+	if (numerator < 0 && numerator % (int64_t)divisor)
+	{
+		result--;
+	}
+	if (result > INT32_MAX) { result = INT32_MAX; }
+	if (result < INT32_MIN) { result = INT32_MIN; }
+	return (Coord)result;
+}
+
+static Dim scaled_region_dimension(Dim value, Dim scale)
+{
+	uint64_t divisor = scale ? scale : 1;
+	uint64_t numerator = (uint64_t)value * 64;
+	uint64_t result = numerator / divisor;
+	if (numerator % divisor)
+	{
+		result++;
+	}
+	return (Dim)(result > UINT32_MAX ? UINT32_MAX : result);
+}
+
 const Region::RegionBox Region::EMPTY_BOX = { 0, 0, 0, 0 };
 const Region::RegionData Region::EMPTY_DATA = { 0, 0 };
 const Region::RegionData Region::BROKEN_DATA = { 0, 0 };
@@ -1449,13 +1475,8 @@ void Region::dump(const String & name, const RegionBoxes & reg)
 /** Test if a region contains a rectangle (for rendeder) */
 Overlap Region::is_inside_scale(Coord x, Coord y, Dim width, Dim height, Dim scale, uint8_t alpha) const
 {
-	Dim scaled_width = (width <<6) / scale;
-	Dim scaled_height = (height<<6) / scale;
-
-	if ((width<<6) % scale)
-	{
-		scaled_width+=1;
-	}
+	Dim scaled_width = scaled_region_dimension(width, scale);
+	Dim scaled_height = scaled_region_dimension(height, scale);
 
 	// If the scale completely overwrites the value
 	if (scaled_width == 0 && width != 0)
@@ -1470,8 +1491,8 @@ Overlap Region::is_inside_scale(Coord x, Coord y, Dim width, Dim height, Dim sca
 		// Set the minimal height
 		scaled_height = 1;
 	}
-	Coord scaled_x = (x << 6) / (Coord)scale;
-	Coord scaled_y = (y << 6) / (Coord)scale;
+	Coord scaled_x = scaled_region_coord(x, scale);
+	Coord scaled_y = scaled_region_coord(y, scale);
 	Overlap result = Region::is_inside(scaled_x, scaled_y, scaled_width, scaled_height, true);
 
 	// Additional per-pixel clip mask check (rounded corner clipping)

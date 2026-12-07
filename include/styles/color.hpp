@@ -134,6 +134,26 @@ namespace berialdraw
 		CALENDAR_DAY_BORDER_COLOR          = 0x00000060, ///< Calendar day cell border color
 		CALENDAR_BORDER_COLOR              = 0x00000061, ///< Calendar outer border color
 
+		TREEGRID_COLOR                     = 0x00000062, ///< TreeGrid background color
+		TREEGRID_BORDER_COLOR              = 0x00000063, ///< TreeGrid border color
+		TREEGRID_FOCUS_COLOR               = 0x00000064, ///< TreeGrid focus color
+		TREEGRID_HEADER_COLOR              = 0x00000065, ///< TreeGrid header background color
+		TREEGRID_HEADER_TEXT_COLOR         = 0x00000066, ///< TreeGrid header text color
+		TREEGRID_GRID_COLOR                = 0x00000067, ///< TreeGrid separator color
+		TREEGRID_ALTERNATING_ROW_COLOR_1   = 0x00000068, ///< TreeGrid alternating row color 1
+		TREEGRID_ALTERNATING_ROW_COLOR_2   = 0x00000069, ///< TreeGrid alternating row color 2
+
+		TREE_ITEM_COLOR                    = 0x0000006A, ///< Tree item background color
+		TREE_ITEM_TEXT_COLOR               = 0x0000006B, ///< Tree item text color
+		TREE_ITEM_SELECTED_COLOR           = 0x0000006C, ///< Selected tree item background color
+		TREE_ITEM_SELECTED_TEXT_COLOR      = 0x0000006D, ///< Selected tree item text color
+		TREE_ITEM_HOVER_COLOR              = 0x0000006E, ///< Tree item hover background color
+		TREE_ITEM_HOVER_TEXT_COLOR         = 0x0000006F, ///< Tree item hover text color
+		TREE_ITEM_DISABLED_COLOR           = 0x00000070, ///< Disabled tree item background color
+		TREE_ITEM_DISABLED_TEXT_COLOR      = 0x00000071, ///< Disabled tree item text color
+		TREE_ITEM_EXPANDER_COLOR           = 0x00000072, ///< Tree item expander icon color
+		TREE_ITEM_EXPANDER_SELECTED_COLOR  = 0x00000073, ///< Selected tree item expander icon color
+
 		PALETTE_BACK_COLOR            = 0x000000E0, // Base color theme
 		PALETTE_BACK_COLOR_LIGHT_1    = 0x000000E1, //   |
 		PALETTE_BACK_COLOR_LIGHT_2    = 0x000000E2, //   |

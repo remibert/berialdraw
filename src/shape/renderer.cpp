@@ -2,6 +2,21 @@
 
 using namespace berialdraw;
 
+static Coord scaled_coord(Coord value, Dim scale)
+{
+	int64_t product = (int64_t)value * (int64_t)scale;
+	int64_t result = product >> 6;
+	if (result > INT32_MAX) { result = INT32_MAX; }
+	if (result < INT32_MIN) { result = INT32_MIN; }
+	return (Coord)result;
+}
+
+static Dim scaled_dimension(Dim value, Dim scale)
+{
+	uint64_t result = ((uint64_t)value * scale) >> 6;
+	return (Dim)(result > UINT32_MAX ? UINT32_MAX : result);
+}
+
 extern "C"
 {
 	#include "ft_system.c"
@@ -84,11 +99,11 @@ void Renderer::draw_line(Coord x, Coord y, uint32_t length, uint32_t coverage, u
 		uint32_t pixel_color = color | (compute_alpha(alpha, coverage) << 24);
 		Dim add = 0;
 
-		if ((x<<6) % m_scale)
+		if (((int64_t)x * 64) % m_scale)
 		{
 			add = m_scale>>6;
 		}
-		if ((length <<6)%m_scale)
+		if (((uint64_t)length << 6) % m_scale)
 		{
 			add += m_scale>>6;
 		}
@@ -159,10 +174,10 @@ void Renderer::fillrect(Coord x, Coord y, Dim width, Dim height, uint32_t color)
 	uint32_t col   = color & 0x00FFFFFF;
 	uint32_t alpha = color >> 24;
 
-	x      = (x      * m_scale) >> 6;
-	y      = (y      * m_scale) >> 6;
-	width  = (width  * m_scale) >> 6;
-	height = (height * m_scale) >> 6;
+	x      = scaled_coord(x, m_scale);
+	y      = scaled_coord(y, m_scale);
+	width  = scaled_dimension(width, m_scale);
+	height = scaled_dimension(height, m_scale);
 
 	// If the buffer is visible
 	if(m_region->is_inside_scale(x, y, width, height, m_scale, alpha) != Overlap::OUT)

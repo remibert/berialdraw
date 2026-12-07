@@ -8,26 +8,32 @@ TreeItemStyle::TreeItemStyle()
 
 void TreeItemStyle::serialize(JsonIterator& it)
 {
-	it["selected_color"] = (int64_t)m_selected_color;
-	it["selected_text_color"] = (int64_t)m_selected_text_color;
-	it["hover_color"] = (int64_t)m_hover_color;
-	it["hover_text_color"] = (int64_t)m_hover_text_color;
-	it["disabled_color"] = (int64_t)m_disabled_color;
-	it["disabled_text_color"] = (int64_t)m_disabled_text_color;
-	it["indicator_color"] = (int64_t)m_indicator_color;
-	it["indicator_size"] = (int64_t)m_indicator_size;
+	it[StyleNames::TREEITEM_SELECTED_COLOR] = (int64_t)m_selected_color;
+	it[StyleNames::TREEITEM_SELECTED_TEXT_COLOR] = (int64_t)m_selected_text_color;
+	it[StyleNames::TREEITEM_HOVER_COLOR] = (int64_t)m_hover_color;
+	it[StyleNames::TREEITEM_HOVER_TEXT_COLOR] = (int64_t)m_hover_text_color;
+	it[StyleNames::TREEITEM_DISABLED_COLOR] = (int64_t)m_disabled_color;
+	it[StyleNames::TREEITEM_DISABLED_TEXT_COLOR] = (int64_t)m_disabled_text_color;
+	it[StyleNames::TREEITEM_EXPANDER_COLOR] = (int64_t)m_expander_color;
+	it[StyleNames::TREEITEM_EXPANDER_SELECTED_COLOR] = (int64_t)m_expander_selected_color;
+	it[StyleNames::TREEITEM_EXPANDER_WIDTH] = (int64_t)(m_expander_width >> 6);
+	it[StyleNames::TREEITEM_EXPANDED_ICON] = m_expanded_icon;
+	it[StyleNames::TREEITEM_COLLAPSED_ICON] = m_collapsed_icon;
 }
 
 void TreeItemStyle::unserialize(JsonIterator& it)
 {
-	m_selected_color = (uint32_t)(it["selected_color"] | (int64_t)m_selected_color);
-	m_selected_text_color = (uint32_t)(it["selected_text_color"] | (int64_t)m_selected_text_color);
-	m_hover_color = (uint32_t)(it["hover_color"] | (int64_t)m_hover_color);
-	m_hover_text_color = (uint32_t)(it["hover_text_color"] | (int64_t)m_hover_text_color);
-	m_disabled_color = (uint32_t)(it["disabled_color"] | (int64_t)m_disabled_color);
-	m_disabled_text_color = (uint32_t)(it["disabled_text_color"] | (int64_t)m_disabled_text_color);
-	m_indicator_color = (uint32_t)(it["indicator_color"] | (int64_t)m_indicator_color);
-	m_indicator_size = (Dim)(it["indicator_size"] | (int64_t)m_indicator_size);
+	m_selected_color = (uint32_t)(it[StyleNames::TREEITEM_SELECTED_COLOR] | (int64_t)m_selected_color);
+	m_selected_text_color = (uint32_t)(it[StyleNames::TREEITEM_SELECTED_TEXT_COLOR] | (int64_t)m_selected_text_color);
+	m_hover_color = (uint32_t)(it[StyleNames::TREEITEM_HOVER_COLOR] | (int64_t)m_hover_color);
+	m_hover_text_color = (uint32_t)(it[StyleNames::TREEITEM_HOVER_TEXT_COLOR] | (int64_t)m_hover_text_color);
+	m_disabled_color = (uint32_t)(it[StyleNames::TREEITEM_DISABLED_COLOR] | (int64_t)m_disabled_color);
+	m_disabled_text_color = (uint32_t)(it[StyleNames::TREEITEM_DISABLED_TEXT_COLOR] | (int64_t)m_disabled_text_color);
+	m_expander_color = (uint32_t)(it[StyleNames::TREEITEM_EXPANDER_COLOR] | (int64_t)m_expander_color);
+	m_expander_selected_color = (uint32_t)(it[StyleNames::TREEITEM_EXPANDER_SELECTED_COLOR] | (int64_t)m_expander_selected_color);
+	m_expander_width = (Dim)(it[StyleNames::TREEITEM_EXPANDER_WIDTH] | (int64_t)(m_expander_width >> 6)) << 6;
+	m_expanded_icon = it[StyleNames::TREEITEM_EXPANDED_ICON] | m_expanded_icon;
+	m_collapsed_icon = it[StyleNames::TREEITEM_COLLAPSED_ICON] | m_collapsed_icon;
 }
 
 TreeItemStyle& TreeItemStyle::operator=(const TreeItemStyle& other)
@@ -46,8 +52,11 @@ void TreeItemStyle::set(const TreeItemStyle& other)
 		m_hover_text_color = other.m_hover_text_color;
 		m_disabled_color = other.m_disabled_color;
 		m_disabled_text_color = other.m_disabled_text_color;
-		m_indicator_color = other.m_indicator_color;
-		m_indicator_size = other.m_indicator_size;
+		m_expander_color = other.m_expander_color;
+		m_expander_selected_color = other.m_expander_selected_color;
+		m_expander_width = other.m_expander_width;
+		m_expanded_icon = other.m_expanded_icon;
+		m_collapsed_icon = other.m_collapsed_icon;
 	}
 }
 
@@ -92,14 +101,32 @@ void TreeItemStyle::disabled_text_color(uint32_t color)
 	m_disabled_text_color = color;
 }
 
-void TreeItemStyle::indicator_color(uint32_t color)
+void TreeItemStyle::expander_color(uint32_t color)
 {
 	UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
-	m_indicator_color = color;
+	m_expander_color = color;
 }
 
-void TreeItemStyle::indicator_size(Dim pixels)
+void TreeItemStyle::expander_selected_color(uint32_t color)
+{
+	UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
+	m_expander_selected_color = color;
+}
+
+void TreeItemStyle::expander_width(Dim pixels)
 {
 	UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
-	m_indicator_size = pixels << 6;
+	m_expander_width = pixels << 6;
+}
+
+void TreeItemStyle::expanded_icon(const String& icon)
+{
+	UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
+	m_expanded_icon = icon;
+}
+
+void TreeItemStyle::collapsed_icon(const String& icon)
+{
+	UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
+	m_collapsed_icon = icon;
 }

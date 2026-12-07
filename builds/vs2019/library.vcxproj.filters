@@ -2705,6 +2705,12 @@
     <None Include="..\..\resources\styles\pearl\table_view.sty">
       <Filter>resources\styles\pearl</Filter>
     </None>
+    <None Include="..\..\resources\styles\pearl\tree_grid.sty">
+      <Filter>resources\styles\pearl</Filter>
+    </None>
+    <None Include="..\..\resources\styles\pearl\tree_item.sty">
+      <Filter>resources\styles\pearl</Filter>
+    </None>
     <None Include="..\..\resources\styles\pearl\tab.sty">
       <Filter>resources\styles\pearl</Filter>
     </None>

@@ -2047,6 +2047,8 @@
     <None Include="..\..\resources\styles\pearl\slider.sty" />
     <None Include="..\..\resources\styles\pearl\switch.sty" />
     <None Include="..\..\resources\styles\pearl\table_view.sty" />
+    <None Include="..\..\resources\styles\pearl\tree_grid.sty" />
+    <None Include="..\..\resources\styles\pearl\tree_item.sty" />
     <None Include="..\..\resources\styles\pearl\calendar.sty" />
     <None Include="..\..\resources\styles\pearl\list.sty" />
     <None Include="..\..\resources\styles\pearl\window.sty" />
