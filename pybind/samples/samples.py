@@ -22,6 +22,7 @@ from samples.sample_window import sample_window
 from samples.sample_speedometer import sample_speedometer
 from samples.sample_theme import sample_palette
 from samples.sample_tableview import sample_tableview
+from samples.sample_treegrid import sample_treegrid
 from samples.sample_picture import sample_picture
 from samples.sample_combo import sample_combo
 from samples.sample_list import sample_list
@@ -57,6 +58,7 @@ menu_bindings = [
 	("Window",      "$(ui.icons)/select_window.icn",      sample_window),
 	("Speedometer", "$(ui.icons)/speed.icn",              sample_speedometer),
 	("TableView",   "$(ui.icons)/grid_on.icn",            sample_tableview),
+	("TreeGrid",    "$(ui.icons)/account_tree.icn",       sample_treegrid),
 	("TabView",     "$(ui.icons)/tab_group.icn",          sample_tab_view),
 	("Theme",       "$(ui.icons)/filter_vintage.icn",     sample_palette),
 ]

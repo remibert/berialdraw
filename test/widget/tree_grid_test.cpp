@@ -3,46 +3,392 @@
 using namespace berialdraw;
 
 #ifdef _DEBUG
-void TreeGrid::test()
+// Test 1
+void TreeGrid::test1()
 {
-	TreeGrid* tree = new TreeGrid((berialdraw::Widget*)0);
+	Window window;
+	window.position(0, 0);
+	window.size(500, 280);
+	window.color(Color::WHITE);
+
+	TreeGrid* tree = new TreeGrid(&window);
+	tree->position(10, 10);
+	tree->size(470, 250);
 	assert(tree->row_height() == 24);
 	assert(tree->header_height() == 28);
 	assert(tree->indentation() == 16);
+
 	uint64_t id_column = tree->add_column("ID", 60, 40, 100);
-	uint64_t type_column = tree->add_column("Type", 90, 60, 150);
 	uint64_t hierarchy_column_id = tree->add_column("Name", 180, 100, 300);
 	assert(tree->hierarchy_column(hierarchy_column_id));
 	assert(tree->hierarchy_column() == hierarchy_column_id);
 	assert(!tree->hierarchy_column(id_column));
+	assert(tree->column_id(0) == id_column);
+	assert(tree->column_id(20) == 0);
+	assert(tree->add_column("Bounded", 20, 50, 10) != 0);
+	uint64_t bounded_column = tree->column_id(tree->column_count() - 1);
+	assert(tree->column_width(bounded_column) == 50);
 
-	TreeItem* root = tree->append("root");
-	TreeItem* child = root->append_child("child");
+	TreeItem* root = tree->insert(nullptr, 0, "root");
+	TreeItem* other_root = tree->append("other");
+	TreeItem* first_child = root->insert_child(0, "first");
+	root->insert_child(1, "second");
+	TreeItem* child = root->insert_child(1, "child");
+	assert(root->child_count() == 3);
+	assert(root->children()[0] == first_child);
+	assert(root->children()[1] == child);
+	assert(tree->root_at(0) == root);
+	assert(tree->root_at(1) == other_root);
+	assert(tree->root_at(-1) == nullptr);
+	assert(tree->root_at(2) == nullptr);
+
 	child->cell(id_column, "1");
+	uint64_t type_column = tree->add_column("Type", 90, 60, 150);
 	child->cell(type_column, "file");
-	TreeItem* leaf = child->append_child("leaf");
-	leaf->cell(type_column, "leaf");
+	assert(child->cell(type_column) == "file");
+	assert(child->cell(hierarchy_column_id).size() == 0);
+	assert(tree->root_count() == 2);
+	assert(tree->visible_items().size() == 5);
+
+	tree->selection_mode(ListSelectionMode::LIST_SINGLE_SELECTION);
+	tree->select(root);
+	tree->select(other_root);
+	assert(!root->selected());
+	assert(other_root->selected());
+	assert(tree->selected_item() == other_root);
+	tree->select(root);
+	assert(tree->selected_item() == root);
+
+	tree->remove(other_root);
 	assert(tree->root_count() == 1);
-	assert(root->child_count() == 1);
-	assert(tree->visible_items().size() == 3);
-	tree->selection_mode(ListSelectionMode::LIST_MULTI_SELECTION);
+	tree->unselect(root);
+	assert(tree->selected_items().empty());
 	tree->select(child);
 	assert(tree->selected_items().size() == 1);
-
 	root->expanded(false);
 	assert(tree->visible_items().size() == 1);
 	assert(tree->selected_items().size() == 0);
+	tree->select(child);
+	assert(!child->selected());
 	root->expanded(true);
-	assert(tree->visible_items().size() == 3);
+	assert(tree->visible_items().size() == 4);
+	tree->select(root);
+	tree->clear_selection();
+	assert(tree->selected_items().empty());
+
 	assert(tree->column_width(hierarchy_column_id) == 180);
 	tree->column_width(hierarchy_column_id, 500);
 	assert(tree->column_width(hierarchy_column_id) == 300);
 	assert(tree->insert(nullptr, 4, "invalid") == nullptr);
 
+	Vector<uint32_t> original_widths;
+	for (size_t index = 0; index < tree->column_count(); index++)
+	{
+		original_widths.push_back(tree->column_width(tree->column_id(index)));
+	}
+	tree->auto_size_columns();
+	assert(tree->column_width(hierarchy_column_id) < 300);
+	for (size_t index = 0; index < tree->column_count(); index++)
+	{
+		tree->column_width(tree->column_id(index), original_widths[(int32_t)index]);
+	}
+	UIManager::desktop()->dispatch("$(ui.tests)/out/tree_grid1.svg");
+}
+
+// Test 2
+void TreeGrid::test2()
+{
+	Window window;
+	window.position(0, 0);
+	window.size(460, 300);
+	window.color(Color::WHITE);
+
+	TreeGrid* tree = new TreeGrid(&window);
+	tree->position(10, 10);
+	uint64_t name_column = tree->add_column("Name", 220, 100, 320);
+	uint64_t kind_column = tree->add_column("Type", 120, 80, 180);
+	tree->hierarchy_column(name_column);
+
+	TreeItem* root = tree->append("root");
+	TreeItem* child = root->append_child("child");
+	TreeItem* leaf = child->append_child("leaf");
+	child->cell(kind_column, "folder");
+	leaf->cell(kind_column, "file");
+
+	Size intrinsic_size = tree->content_size();
+	assert(intrinsic_size.width() >= 340);
+	assert(intrinsic_size.height() >= tree->header_height() + tree->row_height() * 3);
+	assert(tree->style_cascade_mode() == StyleCascadeMode::NONE);
+	assert(tree->scroll_viewport_inset_top_q6() == (tree->header_height() << 6));
+	tree->size(430, 270);
+
+	child->expanded(false);
+	tree->collapse_all();
+	assert(!root->expanded());
+	assert(!child->expanded());
+	tree->expand_all();
+	assert(root->expanded());
+	assert(child->expanded());
+	assert(tree->visible_items().size() == 3);
+	tree->scroll_to(leaf);
+
+	tree->m_focused_item = leaf;
+	tree->m_hovered_item = child;
+	tree->m_pending_scroll_item = leaf;
 	tree->remove(child);
+	assert(tree->m_focused_item == root);
+	assert(tree->m_hovered_item == nullptr);
+	assert(tree->m_pending_scroll_item == nullptr);
 	assert(root->child_count() == 0);
-	assert(tree->visible_items().size() == 1);
-	(void)leaf;
-	delete tree;
+
+	UIManager::desktop()->dispatch("$(ui.tests)/out/tree_grid2.svg");
+	tree->clear();
+	assert(tree->root_count() == 0);
+	assert(tree->visible_items().empty());
+}
+
+// Test 3
+void TreeGrid::test3()
+{
+	TreeGrid source(nullptr);
+	uint64_t id_column = source.add_column("ID", 60, 40, 100);
+	uint64_t name_column = source.add_column("Name", 180, 100, 300);
+	source.hierarchy_column(name_column);
+
+	TreeItem* root = source.append("root");
+	root->cell(id_column, "1");
+	TreeItem* child = root->append_child("child");
+	child->cell(id_column, "2");
+	source.selection_mode(ListSelectionMode::LIST_SINGLE_SELECTION);
+	source.select(root);
+	assert(root->selected());
+
+	Json json;
+	JsonIterator iterator(json);
+	source.serialize(iterator);
+	JsonIterator serialized_roots = iterator[StyleNames::TREEGRID_ROOTS];
+	JsonIterator serialized_root = serialized_roots[0];
+	serialized_root[StyleNames::TREEITEM_NODE_ID] = (int64_t)100;
+
+	Window window;
+	window.position(0, 0);
+	window.size(420, 220);
+	window.color(Color::WHITE);
+	TreeGrid* restored = new TreeGrid(&window);
+	restored->position(10, 10);
+	restored->size(400, 200);
+	restored->unserialize(iterator);
+
+	assert(restored->column_count() == 2);
+	assert(restored->column_id(0) == id_column);
+	assert(restored->column_width(id_column) == 60);
+	assert(restored->hierarchy_column() == name_column);
+	assert(restored->root_count() == 1);
+	assert(restored->root_at(0)->cell(id_column) == "1");
+	assert(restored->root_at(0)->node_id() == 100);
+	assert(restored->root_at(0)->child_count() == 1);
+	assert(restored->root_at(0)->children()[0]->cell(id_column) == "2");
+	assert(restored->root_at(0)->children()[0]->expanded());
+	TreeItem* next = restored->append("next");
+	assert(next->node_id() > restored->root_at(0)->node_id());
+
+	UIManager::desktop()->dispatch("$(ui.tests)/out/tree_grid3.svg");
+}
+
+// Test 4
+void TreeGrid::test4()
+{
+	Window window;
+	window.position(0, 0);
+	window.size(500, 340);
+	window.color(Color::WHITE);
+
+	TreeGrid* tree = new TreeGrid(&window);
+	tree->position(10, 10);
+	tree->size(460, 300);
+	uint64_t name_column = tree->add_column("Name", 100, 80, 140);
+	tree->add_column("Type", 120, 80, 180);
+	tree->hierarchy_column(name_column);
+
+	TreeItem* root = tree->append("root");
+	root->font_size(30);
+	root->collapsed_icon("MMMMMMMMMMMMMMMM");
+	TreeItem* disabled_parent = root->append_child("disabled");
+	disabled_parent->enabled(false);
+	TreeItem* enabled_child = root->append_child("enabled");
+	TreeItem* leaf = enabled_child->append_child("leaf");
+	TreeItem* last = nullptr;
+	for (int index = 0; index < 12; index++)
+	{
+		last = tree->append("row");
+	}
+
+	UIManager::desktop()->dispatch("$(ui.tests)/out/tree_grid4_1.svg");
+	assert(root->expander_slot_width_q6() > (100 << 6));
+
+	Point min_position;
+	Point max_position;
+	tree->space_occupied(min_position, max_position);
+	assert(max_position.x_q6() > 0);
+	assert(max_position.y_q6() > 0);
+
+	Region region(tree->foreclip());
+	Point root_position;
+	root_position.set_q6(root->foreclip().x_q6() + (20 << 6),
+		root->foreclip().y_q6() + (root->foreclip().height_q6() >> 1));
+	Point child_position;
+	child_position.set_q6(enabled_child->foreclip().x_q6() + (20 << 6),
+		enabled_child->foreclip().y_q6() + (enabled_child->foreclip().height_q6() >> 1));
+	assert(tree->hovered(region, root_position) == root);
+	assert(tree->hovered(region, child_position) == enabled_child);
+
+	Point indicator_position;
+	indicator_position.set_q6(root->foreclip().x_q6() + (5 << 6),
+		root->foreclip().y_q6() + (root->foreclip().height_q6() >> 1));
+	ClickEvent indicator_click(indicator_position, root);
+	root->on_click(root, indicator_click);
+	assert(!root->expanded());
+	root->on_click(root, indicator_click);
+	assert(root->expanded());
+
+	Point item_position;
+	item_position.set_q6(leaf->foreclip().x_q6() + (60 << 6),
+		leaf->foreclip().y_q6() + (leaf->foreclip().height_q6() >> 1));
+	ClickEvent item_click(item_position, leaf);
+	tree->selection_mode(ListSelectionMode::LIST_MULTI_SELECTION);
+	leaf->on_click(leaf, item_click);
+	assert(leaf->selected());
+	leaf->on_click(leaf, item_click);
+	assert(!leaf->selected());
+	tree->selection_mode(ListSelectionMode::LIST_SINGLE_SELECTION);
+	leaf->on_click(leaf, item_click);
+	assert(tree->selected_item() == leaf);
+
+	Coord header_x = tree->m_foreclip.x_q6() + (Coord)tree->padding().left_q6() +
+		(Coord)tree->thickness_q6();
+	Coord header_y = tree->m_foreclip.y_q6() + (Coord)(tree->header_height() << 5);
+	Point click_position;
+	click_position.set_q6(header_x + (20 << 6), header_y);
+	ClickEvent click(click_position, tree);
+	tree->on_click(tree, click);
+
+	Point resize_position;
+	resize_position.set_q6(header_x + (100 << 6), header_y);
+	TouchEvent touch_down(resize_position, TouchEvent::TOUCH_DOWN);
+	tree->on_touch(tree, touch_down);
+	Point moved_position;
+	moved_position.set_q6(resize_position.x_q6() + (20 << 6), resize_position.y_q6());
+	TouchEvent touch_move(moved_position, TouchEvent::TOUCH_MOVE);
+	tree->on_touch(tree, touch_move);
+	TouchEvent touch_up(moved_position, TouchEvent::TOUCH_UP);
+	tree->on_touch(tree, touch_up);
+	assert(tree->column_width(name_column) == 120);
+
+	UIManager::desktop()->dispatch("$(ui.tests)/out/tree_grid4_2.svg");
+
+	window.focus_to(tree);
+	assert(tree->focused());
+	tree->selection_mode(ListSelectionMode::LIST_SINGLE_SELECTION);
+	tree->m_focused_item = root;
+	KeyEvent down((wchar_t)ReservedKey::KEY_DOWN, KeyEvent::KEY_DOWN);
+	tree->on_key(tree, down);
+	assert(tree->m_focused_item == enabled_child);
+
+	root->expanded(false);
+	tree->m_focused_item = root;
+	KeyEvent right((wchar_t)ReservedKey::KEY_RIGHT, KeyEvent::KEY_DOWN);
+	tree->on_key(tree, right);
+	assert(root->expanded());
+	tree->on_key(tree, right);
+	assert(tree->m_focused_item == enabled_child);
+
+	KeyEvent left((wchar_t)ReservedKey::KEY_LEFT, KeyEvent::KEY_DOWN);
+	tree->on_key(tree, left);
+	assert(!enabled_child->expanded());
+	enabled_child->enabled(false);
+	enabled_child->expanded(true);
+	tree->m_focused_item = leaf;
+	tree->on_key(tree, left);
+	assert(tree->m_focused_item == root);
+
+	tree->clear_selection();
+	tree->m_focused_item = root;
+	KeyEvent single_space((wchar_t)ReservedKey::KEY_SPACE, KeyEvent::KEY_DOWN);
+	tree->on_key(tree, single_space);
+	assert(root->selected());
+
+	tree->selection_mode(ListSelectionMode::LIST_MULTI_SELECTION);
+	tree->clear_selection();
+	tree->m_focused_item = root;
+	KeyEvent space((wchar_t)ReservedKey::KEY_SPACE, KeyEvent::KEY_DOWN);
+	tree->on_key(tree, space);
+	assert(root->selected());
+
+	root->expanded(true);
+	KeyEvent enter((wchar_t)ReservedKey::KEY_ENTER, KeyEvent::KEY_DOWN);
+	tree->on_key(tree, enter);
+	assert(!root->expanded());
+
+	UIManager::desktop()->dispatch("$(ui.tests)/out/tree_grid4.svg");
+
+	root->icon("$<'path':'.0,0;.256,0;.256,256;.0,0;~;','size':{'width':50,'height':50},'align':'center'>");
+	assert(root->content_size().height_q6() >= (50 << 6));
+	assert(root->icon_slot_width_q6() == (50 << 6));
+
+	uint64_t last_column_id = tree->column_id(tree->column_count() - 1);
+	Coord last_boundary = header_x;
+	for (size_t index = 0; index < tree->column_count(); index++)
+	{
+		last_boundary += (Coord)(tree->column_width(tree->column_id(index)) << 6);
+	}
+	Point last_resize_position;
+	last_resize_position.set_q6(last_boundary, header_y);
+	TouchEvent last_resize_down(last_resize_position, TouchEvent::TOUCH_DOWN);
+	tree->on_touch(tree, last_resize_down);
+	Point last_resize_moved;
+	last_resize_moved.set_q6(last_boundary + (10 << 6), header_y);
+	TouchEvent last_resize_move(last_resize_moved, TouchEvent::TOUCH_MOVE);
+	tree->on_touch(tree, last_resize_move);
+	TouchEvent last_resize_up(last_resize_moved, TouchEvent::TOUCH_UP);
+	tree->on_touch(tree, last_resize_up);
+	assert(tree->column_width(last_column_id) == 130);
+
+	last_boundary = header_x;
+	for (size_t index = 0; index < tree->column_count(); index++)
+	{
+		last_boundary += (Coord)(tree->column_width(tree->column_id(index)) << 6);
+	}
+	last_resize_position.set_q6(last_boundary, header_y);
+	TouchEvent last_shrink_down(last_resize_position, TouchEvent::TOUCH_DOWN);
+	tree->on_touch(tree, last_shrink_down);
+	last_resize_moved.set_q6(last_boundary - (10 << 6), header_y);
+	TouchEvent last_shrink_move(last_resize_moved, TouchEvent::TOUCH_MOVE);
+	tree->on_touch(tree, last_shrink_move);
+	TouchEvent last_shrink_up(last_resize_moved, TouchEvent::TOUCH_UP);
+	tree->on_touch(tree, last_shrink_up);
+	assert(tree->column_width(last_column_id) == 120);
+
+	tree->scroll_position(0, 0);
+	tree->scroll_to(last);
+	Area layout_area(tree->backclip());
+	bool in_layout = false;
+	tree->place(layout_area, in_layout);
+	assert(tree->m_pending_scroll_item == nullptr);
+	UIManager::notifier()->dispatch();
+	assert(tree->scroll_position().y_q6() > 0);
+}
+
+void TreeGrid::test()
+{
+	static bool done = false;
+	if (done == false)
+	{
+		MemoryLeakLog
+		done = true;
+		test4();
+		test3();
+		test2();
+		test1();
+	}
 }
 #endif

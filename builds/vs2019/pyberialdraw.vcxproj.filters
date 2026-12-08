@@ -221,6 +221,12 @@
     <ClCompile Include="..\..\pybind\src\pybind\styles\table_view_style.cpp">
       <Filter>pybind\styles</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\styles\tree_grid_style.cpp">
+      <Filter>pybind\styles</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\styles\tree_item_style.cpp">
+      <Filter>pybind\styles</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\pybind\src\pybind\styles\tab_view_style.cpp">
       <Filter>pybind\styles</Filter>
     </ClCompile>
@@ -382,6 +388,12 @@
       <Filter>pybind\widget</Filter>
     </ClCompile>
     <ClCompile Include="..\..\pybind\src\pybind\widget\table_view.cpp">
+      <Filter>pybind\widget</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\widget\tree_item.cpp">
+      <Filter>pybind\widget</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\widget\tree_grid.cpp">
       <Filter>pybind\widget</Filter>
     </ClCompile>
     <ClCompile Include="..\..\pybind\src\pybind\widget\calendar.cpp">

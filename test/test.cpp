@@ -4,21 +4,28 @@
 #define ALL_TESTS
 namespace berialdraw
 {
-	void test_widget()
+	void test_all()
 	{
+#if defined(_DEBUG) && defined(ALL_TESTS)
 		// Starts the user event logger, useful if you want to script user interface tests
 		//UIManager::notifier()->log();
 
 		MemoryLeakLog
+
 		UIManager::styles()->style("pearl");
 		UIManager::colors()->appearance("light");
 		UIManager::colors()->palette(Color::PALETTE_LIME);
 
-#if defined(_DEBUG) && defined(ALL_TESTS)
-Button::test();
-		LineChart::test();
-		PieChart::test();
+		Keyboard::test();
 
+		test_widget();
+		test_samples();
+#endif
+	}
+
+	void test_widget()
+	{
+#if defined(_DEBUG) && defined(ALL_TESTS)
 		// Widget
 		Button::test();
 		Calendar::test();

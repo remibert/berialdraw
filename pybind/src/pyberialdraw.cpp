@@ -68,6 +68,8 @@ PYBIND11_MODULE(pyberialdraw, m) {
     bind_list_item_style(m);
     bind_list_style(m);
     bind_list_selection_mode(m);
+    bind_tree_grid_style(m);
+    bind_tree_item_style(m);
     
     // Bind framebuf classes
     bind_framebuf(m);
@@ -147,6 +149,8 @@ PYBIND11_MODULE(pyberialdraw, m) {
     bind_scrollable_content(m);
     bind_scroll_view(m);
     bind_table_view(m);
+    bind_tree_item(m);
+    bind_tree_grid(m);
     bind_calendar(m);
     bind_list(m);
     bind_list_item(m);

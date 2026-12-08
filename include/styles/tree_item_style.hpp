@@ -67,6 +67,22 @@ namespace berialdraw
 		const String& collapsed_icon() const { return m_collapsed_icon; }
 		/** Set the icon displayed for a collapsed item. */
 		void collapsed_icon(const String& icon);
+		/** Return whether the default node icons are displayed next to the expander. */
+		bool show_icons() const { return m_show_icons; }
+		/** Show or hide the default node icons. */
+		void show_icons(bool value);
+		/** Return the default icon (rich text) of an expanded node with children. */
+		const String& folder_open_icon() const { return m_folder_open_icon; }
+		/** Set the default icon (rich text: glyph, $<'path'...> or $<'sketch'...>) of an expanded node. */
+		void folder_open_icon(const String& icon);
+		/** Return the default icon (rich text) of a collapsed node with children. */
+		const String& folder_closed_icon() const { return m_folder_closed_icon; }
+		/** Set the default icon (rich text) of a collapsed node. */
+		void folder_closed_icon(const String& icon);
+		/** Return the default icon (rich text) of a node without children. */
+		const String& leaf_icon() const { return m_leaf_icon; }
+		/** Set the default icon (rich text) of a node without children. */
+		void leaf_icon(const String& icon);
 		/** Return the style property namespace. */
 		const char* property_name() const override { return "treeitem"; }
 
@@ -83,6 +99,10 @@ namespace berialdraw
 		Dim m_expander_width = 10 << 6;
 		String m_expanded_icon = "v";
 		String m_collapsed_icon = ">";
+		bool m_show_icons = false;
+		String m_folder_open_icon;
+		String m_folder_closed_icon;
+		String m_leaf_icon;
 		/// @endcond
 	};
 }

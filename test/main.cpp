@@ -15,7 +15,6 @@ const int SCREEN_HEIGHT = 280*ZOOM;
 /*
 palette,qr,clavier numeric, gradient,
 treeview, spacer, horizontal line, vertical line
-chart float data
 
 -exec watchpoint set expression -w write -- &m_thickness
 */
@@ -28,7 +27,7 @@ int main(int argc, char* args[])
 
 	// Stop the debugger while allocating the memory block with the specified id.
 	// Very useful for finding a memory leak
-	//MemoryLeakTracer::break_at(61693);
+	//MemoryLeakTracer::break_at(44223);
 	{
 		// Execute unitary test
 		test_unitary();
@@ -41,15 +40,8 @@ int main(int argc, char* args[])
 
 		// UIManager::device()->position(1400+480+480+300,1100);;
 
-		// Starts the user event logger, useful if you want to script user interface tests
-		//UIManager::notifier()->log();
-		// test_samples();
-
 		// Execute scripted user interface test every widgets
-		test_widget();
-
-		// Execute scripted user interface test on samples
-		test_samples();
+		test_all();
 
 		// Stop library
 		UIManager::deinit();

@@ -62,98 +62,80 @@ void Keyboard::test1()
 {
 	// MemoryLeakTracer::stat();
 	KeyboardTest1 t1;
-	const struct Key
-	{
-		Coord x;
-		Coord y;
-		TouchEvent::TouchState state;
-	}
-	
-	events [] =
-	{
-		{33 ,208,TouchEvent::TOUCH_DOWN},
-		{33 ,208,TouchEvent::TOUCH_UP  },
-		{36 ,211,TouchEvent::TOUCH_DOWN},
-		{36 ,211,TouchEvent::TOUCH_UP  },
-		{22 ,155,TouchEvent::TOUCH_DOWN},
-		{22 ,155,TouchEvent::TOUCH_UP  },
-		{292,157,TouchEvent::TOUCH_DOWN},
-		{292,157,TouchEvent::TOUCH_UP  },
-		{22 ,155,TouchEvent::TOUCH_DOWN},
-		{22 ,155,TouchEvent::TOUCH_UP  },
-		{406,46 ,TouchEvent::TOUCH_DOWN},
-		{406,46 ,TouchEvent::TOUCH_UP  },
-		{342,157,TouchEvent::TOUCH_DOWN},
-		{342,157,TouchEvent::TOUCH_UP  },
-		{309,104,TouchEvent::TOUCH_DOWN},
-		{309,104,TouchEvent::TOUCH_UP  },
-		{407,47 ,TouchEvent::TOUCH_DOWN},
-		{407,47 ,TouchEvent::TOUCH_UP  },
-		{311,48 ,TouchEvent::TOUCH_DOWN},
-		{311,48 ,TouchEvent::TOUCH_UP  },
-		{163,53 ,TouchEvent::TOUCH_DOWN},
-		{163,53 ,TouchEvent::TOUCH_UP  },
-		{33 ,207,TouchEvent::TOUCH_DOWN},
-		{33 ,207,TouchEvent::TOUCH_UP  },
-		{146,159,TouchEvent::TOUCH_DOWN},
-		{146,159,TouchEvent::TOUCH_UP  },
-		{36 ,205,TouchEvent::TOUCH_DOWN},
-		{36 ,205,TouchEvent::TOUCH_UP  },
-		{212,206,TouchEvent::TOUCH_DOWN},
-		{212,206,TouchEvent::TOUCH_UP  },
-		{218,49 ,TouchEvent::TOUCH_DOWN},
-		{218,49 ,TouchEvent::TOUCH_UP  },
-		{312,51 ,TouchEvent::TOUCH_DOWN},
-		{312,51 ,TouchEvent::TOUCH_UP  },
-		{225,213,TouchEvent::TOUCH_DOWN},
-		{225,213,TouchEvent::TOUCH_UP  },
-		{240,158,TouchEvent::TOUCH_DOWN},
-		{240,158,TouchEvent::TOUCH_UP  },
-		{22 ,103,TouchEvent::TOUCH_DOWN},
-		{22 ,103,TouchEvent::TOUCH_UP  },
-		{72 ,103,TouchEvent::TOUCH_DOWN},
-		{72 ,103,TouchEvent::TOUCH_UP  },
-		{218,209,TouchEvent::TOUCH_DOWN},
-		{218,209,TouchEvent::TOUCH_UP  },
-		{290,158,TouchEvent::TOUCH_DOWN},
-		{290,158,TouchEvent::TOUCH_UP  },
-		{360,58 ,TouchEvent::TOUCH_DOWN},
-		{360,58 ,TouchEvent::TOUCH_UP  },
-		{118,47 ,TouchEvent::TOUCH_DOWN},
-		{118,47 ,TouchEvent::TOUCH_UP  },
-		{339,153,TouchEvent::TOUCH_DOWN},
-		{339,153,TouchEvent::TOUCH_UP  },
-		{23 ,156,TouchEvent::TOUCH_DOWN},
-		{23 ,156,TouchEvent::TOUCH_UP  },
-		{32 ,210,TouchEvent::TOUCH_DOWN},
-		{32 ,210,TouchEvent::TOUCH_UP  },
-		{211,155,TouchEvent::TOUCH_DOWN},
-		{211,155,TouchEvent::TOUCH_UP  },
-		{447,153,TouchEvent::TOUCH_DOWN},
-		{447,153,TouchEvent::TOUCH_UP  },
-		{218,209,TouchEvent::TOUCH_DOWN},
-		{218,209,TouchEvent::TOUCH_UP  },
-		{209,154,TouchEvent::TOUCH_DOWN},
-		{209,154,TouchEvent::TOUCH_UP  },
-		{  0,  0,TouchEvent::TOUCH_DOWN},
-	};
+
 
 	UIManager::desktop()->dispatch();
-	int i = 0;
-	uint32_t length = 0;
+	//int i = 0;
+	//uint32_t length = 0;
+
 
 	UIManager::desktop()->dispatch();
-	// MemoryLeakTracer::stat(__FUNCTION__);
+
 	
-	while (t1.get_string() != "Bonjour, tu vas bien ?")
-	{
-		if (events[i].x != 0 && events[i].y != 0)
-		{
-			UIManager::notifier()->touch(events[i].x, events[i].y, events[i].state); i++;
-		}
-		UIManager::desktop()->dispatch();
-	}
-	UIManager::desktop()->dispatch();
+
+
+	String script(
+	"["
+		"{'type':'touch','x': 15,'y':170,'state':'down'},"
+		"{'type':'touch','x': 15,'y':170,'state':'up'},"
+		"{'type':'touch','x':289,'y':162,'state':'down'},"
+		"{'type':'touch','x':289,'y':162,'state':'up'},"
+		"{'type':'touch','x': 18,'y':174,'state':'down'},"
+		"{'type':'touch','x': 18,'y':174,'state':'up'},"
+		"{'type':'touch','x':410,'y': 46,'state':'down'},"
+		"{'type':'touch','x':410,'y': 47,'state':'up'},"
+		"{'type':'touch','x':410,'y': 47,'state':'up'},"
+		"{'type':'touch','x':338,'y':170,'state':'down'},"
+		"{'type':'touch','x':338,'y':170,'state':'up'},"
+		"{'type':'touch','x':315,'y':114,'state':'down'},"
+		"{'type':'touch','x':315,'y':114,'state':'up'},"
+		"{'type':'touch','x':407,'y': 57,'state':'down'},"
+		"{'type':'touch','x':407,'y': 57,'state':'up'},"
+		"{'type':'touch','x':316,'y': 58,'state':'down'},"
+		"{'type':'touch','x':316,'y': 58,'state':'up'},"
+		"{'type':'touch','x':163,'y': 61,'state':'down'},"
+		"{'type':'touch','x':163,'y': 61,'state':'up'},"
+		"{'type':'touch','x': 55,'y':228,'state':'down'},"
+		"{'type':'touch','x': 55,'y':228,'state':'up'},"
+		"{'type':'touch','x':157,'y':158,'state':'down'},"
+		"{'type':'touch','x':157,'y':158,'state':'up'},"
+		"{'type':'touch','x':183,'y':204,'state':'down'},"
+		"{'type':'touch','x':183,'y':204,'state':'up'},"
+		"{'type':'touch','x': 45,'y':204,'state':'down'},"
+		"{'type':'touch','x': 45,'y':204,'state':'up'},"
+		"{'type':'touch','x':221,'y': 54,'state':'down'},"
+		"{'type':'touch','x':221,'y': 54,'state':'up'},"
+		"{'type':'touch','x':309,'y': 51,'state':'down'},"
+		"{'type':'touch','x':309,'y': 51,'state':'up'},"
+		"{'type':'touch','x':137,'y':206,'state':'down'},"
+		"{'type':'touch','x':137,'y':206,'state':'up'},"
+		"{'type':'touch','x':238,'y':156,'state':'down'},"
+		"{'type':'touch','x':238,'y':156,'state':'up'},"
+		"{'type':'touch','x': 27,'y':106,'state':'down'},"
+		"{'type':'touch','x': 27,'y':106,'state':'up'},"
+		"{'type':'touch','x': 72,'y':108,'state':'down'},"
+		"{'type':'touch','x': 72,'y':108,'state':'up'},"
+		"{'type':'touch','x':170,'y':207,'state':'down'},"
+		"{'type':'touch','x':170,'y':207,'state':'up'},"
+		"{'type':'touch','x':292,'y':164,'state':'down'},"
+
+		"{'type':'touch','x':292,'y':164,'state':'up'},"
+		"{'type':'touch','x':363,'y': 48,'state':'down'},"
+		"{'type':'touch','x':363,'y': 48,'state':'up'},"
+		"{'type':'touch','x':117,'y': 51,'state':'down'},"
+		"{'type':'touch','x':117,'y': 51,'state':'up'},"
+		"{'type':'touch','x':347,'y':155,'state':'down'},"
+		"{'type':'touch','x':347,'y':155,'state':'up'},"
+		"{'type':'touch','x':279,'y':212,'state':'down'},"
+		"{'type':'touch','x':277,'y':215,'state':'up'},"
+		"{'type':'touch','x':277,'y':215,'state':'up'},"
+		"{'type':'touch','x': 36,'y':217,'state':'down'},"
+		"{'type':'touch','x': 36,'y':217,'state':'up'},"
+		"{'type':'touch','x':214,'y':160,'state':'down'},"
+		"{'type':'touch','x':214,'y':160,'state':'up'},"
+		"{'type':'touch','x':214,'y':160,'state':'up'},"
+	"]");
+	UIManager::notifier()->play_script(script, "$(ui.tests)/out/keyboard_%d.svg");
 }
 
 void Keyboard::test2()

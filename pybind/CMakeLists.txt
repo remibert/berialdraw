@@ -99,6 +99,8 @@ set(SRCS_PYBIND11_LIB
 	src/pybind/styles/scrollbar_style.cpp
 	src/pybind/styles/list_style.cpp
 	src/pybind/styles/list_selection_mode.cpp
+	src/pybind/styles/tree_grid_style.cpp
+	src/pybind/styles/tree_item_style.cpp
 	src/pybind/styles/table_view_style.cpp
 	src/pybind/styles/tab_view_style.cpp
 	src/pybind/styles/grid_style.cpp
@@ -144,6 +146,8 @@ set(SRCS_PYBIND11_LIB
 	src/pybind/widget/list.cpp
 	src/pybind/widget/list_item.cpp
 	src/pybind/widget/table_view.cpp
+	src/pybind/widget/tree_item.cpp
+	src/pybind/widget/tree_grid.cpp
 	src/pybind/widget/calendar.cpp
 	src/pybind/widget/slider.cpp
 	src/pybind/widget/switch.cpp

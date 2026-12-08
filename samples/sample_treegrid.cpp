@@ -2,54 +2,56 @@
 
 using namespace berialdraw; // Uses the berialdraw namespace to simplify calls to classes and functions
 
-// Demonstrates a hierarchical table with the tree column placed after two data columns.
-class SampleTreeGrid : public Dialog
+class SampleTreeGrid : public Dialog // Shows a scrollable hierarchical file listing
 {
 public:
-	/** Create a TreeGrid sample with folders and file rows. */
-	SampleTreeGrid():
-		Dialog()
+	SampleTreeGrid(): Dialog() // Creates a TreeGrid sample with enough rows and columns to exercise scrolling
 	{
-		// Add the TreeGrid to the dialog's content layout.
-		Column* column = new Column(m_content);
+		Column* column = new Column(m_content); // Adds the TreeGrid to the dialog's content layout
 		m_tree = new TreeGrid(column);
-		m_tree->margin(10);
+		m_tree->size(320, 360); // Sets a fixed viewport so both scrollbars are visible
+		m_tree->scroll_direction(SCROLL_ALL_DIRECTIONS);
+		m_tree->scrollbar_visible(true);
 
-		// Define data columns first, then designate the third column as the hierarchy.
-		uint64_t id_column = m_tree->add_column("ID", 70, 50, 120);
-		uint64_t kind_column = m_tree->add_column("Type", 110, 70, 200);
-		uint64_t name_column = m_tree->add_column("Name", 240, 120, 420);
+		uint64_t name_column = m_tree->add_column("Folder / File", 270, 200, 360); // Keeps the hierarchy in the first column
+		uint64_t size_column = m_tree->add_column("Size", 90, 70, 140);
+		uint64_t date_column = m_tree->add_column("Date", 140, 110, 180);
 		m_tree->hierarchy_column(name_column);
 
-		// Create a small source tree and populate its data cells.
-		TreeItem* source = m_tree->append("src");
-		source->cell(id_column, "1");
-		source->cell(kind_column, "Folder");
+		const char* folder_names[] = { "alpha", "beta", "gamma", "delta", "epsilon" }; // Names five folder rows
+		const char* file_names[] = { "README.md", "main.cpp", "config.json", "data.csv", "notes.txt" };
+		const char* file_sizes[] = { "12 KB", "28 KB", "4 KB", "36 KB", "8 KB" };
+		const char* dates[] = { "2026-03-01", "2026-03-05", "2026-03-09", "2026-03-12", "2026-03-16" };
 
-		TreeItem* widget = source->append_child("widget");
-		widget->cell(id_column, "2");
-		widget->cell(kind_column, "Folder");
+		for (uint32_t folder_index = 0; folder_index < 5; folder_index++) // Adds five folders and their file rows
+		{
+			TreeItem* folder = m_tree->append(folder_names[folder_index]);
+			folder->cell(size_column, "-");
+			folder->cell(date_column, dates[folder_index % 5]);
+			folder->show_icons(true);
 
-		TreeItem* table = widget->append_child("tree_grid.cpp");
-		table->cell(id_column, "3");
-		table->cell(kind_column, "Source");
-
-		TreeItem* styles = m_tree->append("styles");
-		styles->cell(id_column, "4");
-		styles->cell(kind_column, "Folder");
+			for (uint32_t file_index = 0; file_index < 5; file_index++)
+			{
+				uint32_t value_index = (folder_index + file_index) % 5;
+				TreeItem* file = folder->append_child(file_names[file_index]);
+				file->cell(size_column, file_sizes[value_index]);
+				file->cell(date_column, dates[value_index]);
+				file->show_icons(true);
+			}
+		}
+		m_tree->auto_size_columns(); // Fits columns to their content within configured limits
 	}
 
 protected:
-	TreeGrid* m_tree = nullptr; // The hierarchical table shown by this dialog.
+	TreeGrid* m_tree = nullptr; // Holds the hierarchical table shown by this dialog
 };
 
-// Sample function to show the TreeGrid widget.
-void sample_treegrid(Widget* widget, const ClickEvent& event)
+void sample_treegrid(Widget* widget, const ClickEvent& event) // Opens the TreeGrid sample
 {
-	(void)widget;
-	(void)event;
-	SampleTreeGrid sample;             // Creates the sample dialog.
-	sample.title("TreeGrid sample");  // Sets the dialog title.
-	sample.add_back_button("Back");   // Adds a button to return to the sample menu.
-	sample.exec();                    // Starts the interface and its main loop.
+	(void)widget; // Ignores the calling menu widget
+	(void)event; // Ignores the menu click event
+	SampleTreeGrid sample;
+	sample.title("TreeGrid sample");
+	sample.add_back_button("Back");
+	sample.exec();
 }

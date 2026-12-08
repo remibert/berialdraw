@@ -41,8 +41,7 @@ TreeItem* TreeItem::insert_child(int index, const String& value)
 
 const String& TreeItem::cell(uint64_t column_id) const
 {
-	static const String empty_value;
-	const String* result = &empty_value;
+	const String* result = &String::empty;
 	if (m_owner)
 	{
 		int32_t index = m_owner->column_index(column_id);
@@ -143,6 +142,10 @@ void TreeItem::serialize(JsonIterator& it)
 	WidgetStyle::serialize(it);
 	TextStyle::serialize(it);
 	TreeItemStyle::serialize(it);
+	if (m_icon.size() > 0)
+	{
+		it[StyleNames::TREEITEM_ICON] = m_icon;
+	}
 	JsonIterator cells = it[StyleNames::TREEITEM_CELLS];
 	if (m_owner)
 	{
@@ -168,6 +171,8 @@ void TreeItem::unserialize(JsonIterator& it)
 	m_selected = it[StyleNames::TREEITEM_SELECTED] | false;
 	TextStyle::unserialize(it);
 	TreeItemStyle::unserialize(it);
+	m_icon = it[StyleNames::TREEITEM_ICON] | "";
+	m_icon_slot_cache_valid = false;
 	long long serialized_id = it[StyleNames::TREEITEM_NODE_ID] | (long long)m_node_id;
 	if (serialized_id > 0)
 	{
@@ -209,7 +214,7 @@ Size TreeItem::content_size()
 		{
 			width += (uint64_t)m_owner->column_width(m_owner->column_id(index)) << 6;
 		}
-		result.set_q6((Dim)(width > UINT32_MAX ? UINT32_MAX : width), m_owner->row_height() << 6);
+		result.set_q6((Dim)(width > UINT32_MAX ? UINT32_MAX : width), row_height_q6());
 	}
 	return result;
 }
@@ -257,7 +262,19 @@ void TreeItem::paint(const Region& parent_region)
 					uint32_t icon_color = m_selected ? expander_selected_color() : expander_color();
 					paint_text(mark_region, icon, mark_area, stated_color(icon_color, m_owner->focused()), Align::ALIGN_DEFAULT);
 				}
-				Dim inset = (Dim)indent + expander_slot_width + (m_owner->cell_spacing() << 6);
+				Dim icon_slot_width = icon_slot_width_q6();
+				if (icon_slot_width > 0)
+				{
+					// Node icon, drawn right of the expander slot
+					Area node_icon_area(cell_area);
+					node_icon_area.position().move_q6(indent + (Coord)expander_slot_width, 0);
+					node_icon_area.size().width_q6(icon_slot_width);
+					Region node_icon_region(region);
+					node_icon_region.intersect(node_icon_area);
+					uint32_t node_icon_color = m_selected ? expander_selected_color() : expander_color();
+					paint_text(node_icon_region, resolved_icon(), node_icon_area, stated_color(node_icon_color, m_owner->focused()), Align::ALIGN_DEFAULT);
+				}
+				Dim inset = (Dim)indent + expander_slot_width + icon_slot_width + (m_owner->cell_spacing() << 6);
 				if (inset >= cell_area.width_q6())
 				{
 					cell_area.size().width_q6(0);
@@ -302,7 +319,16 @@ void TreeItem::paint_text(Region& region, const String& value, const Area& area,
 			Area text_area(area);
 			box.parse(text_area, *m_font, text_value, UINT32_MAX, UINT32_MAX, UINT32_MAX, align);
 			UIManager::renderer()->region(region);
-			box.paint(*m_font, text_value, text_area.position(), area, color);
+			Point text_position(text_area.position());
+			if (m_owner && area.height_q6() > (m_owner->row_height() << 6))
+			{
+				Dim content_height = box.content_size().height_q6();
+				if (content_height < area.height_q6())
+				{
+					text_position.move_q6(0, (Coord)((area.height_q6() - content_height) / 2));
+				}
+			}
+			box.paint(*m_font, text_value, text_position, area, color);
 		}
 	}
 }
@@ -352,6 +378,87 @@ Dim TreeItem::expander_slot_width_q6()
 	return result;
 }
 
+// Set the item-specific icon
+void TreeItem::icon(const String& value)
+{
+	if (!(m_icon == value))
+	{
+		m_icon = value;
+		m_icon_slot_cache_valid = false;
+		UIManager::invalidator()->dirty(m_owner ? (Widget*)m_owner : (Widget*)this, Invalidator::GEOMETRY);
+	}
+}
+
+// Return the icon to display: item icon, else style icon by node state, else empty
+String TreeItem::resolved_icon() const
+{
+	String result;
+	if (m_icon.size() > 0)
+	{
+		result = m_icon;
+	}
+	else if (show_icons())
+	{
+		if (has_children())
+		{
+			result = m_expanded ? folder_open_icon() : folder_closed_icon();
+		}
+		else
+		{
+			result = leaf_icon();
+		}
+	}
+	return result;
+}
+
+// Measure a rich text in Q6 pixels
+Size TreeItem::measure_text_size_q6(const String& value)
+{
+	Size result;
+	select_font();
+	if (m_font.get() && value.size() > 0)
+	{
+		TextBox box;
+		Area measure_area(0, 0, 0, 0, false);
+		String text_value(value);
+		box.parse(measure_area, *m_font, text_value, UINT32_MAX, UINT32_MAX, UINT32_MAX, Align::ALIGN_LEFT);
+		result = box.content_size();
+	}
+	return result;
+}
+
+// Return the width reserved for the currently displayed icon
+Dim TreeItem::icon_slot_width_q6()
+{
+	select_font();
+	Font* selected_font = m_font.get();
+	String icon = resolved_icon();
+	String key = icon;
+	if (!m_icon_slot_cache_valid || m_cached_icon_font != selected_font || !(m_cached_icon_key == key))
+	{
+		Size result = measure_text_size_q6(icon);
+		m_cached_icon_slot_width_q6 = result.width_q6();
+		m_cached_icon_height_q6 = result.height_q6();
+		m_cached_icon_font = selected_font;
+		m_cached_icon_key = key;
+		m_icon_slot_cache_valid = true;
+	}
+	return m_cached_icon_slot_width_q6;
+}
+
+// Return the row height, respecting both the configured minimum and rich-text icon size
+Dim TreeItem::row_height_q6()
+{
+	Dim result = m_owner ? (m_owner->row_height() << 6) : 0;
+	icon_slot_width_q6();
+	if (m_cached_icon_height_q6 > result)
+	{
+		result = m_cached_icon_height_q6;
+	}
+	return result;
+}
+
+// Handle click on the item
 void TreeItem::on_click(Widget*, const ClickEvent& event)
 {
 	if (m_owner && m_visible && enabled())

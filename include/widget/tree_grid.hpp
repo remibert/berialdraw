@@ -42,6 +42,8 @@ namespace berialdraw
 		uint32_t column_width(uint64_t column_id) const;
 		/** Set a column width in pixels, clamped to that column's configured limits. */
 		void column_width(uint64_t column_id, uint32_t width);
+		/** Resize every column to fit its header and item content, within configured limits. */
+		void auto_size_columns();
 
 		/** Append a root item with the specified label. */
 		TreeItem* append(const String& text);
@@ -86,6 +88,14 @@ namespace berialdraw
 		Widget* get_parent_for_child() override { return this; }
 #ifdef _DEBUG
 		static void test();
+		// Test 1
+		static void test1();
+		// Test 2
+		static void test2();
+		// Test 3
+		static void test3();
+		// Test 4
+		static void test4();
 #endif
 
 	protected:

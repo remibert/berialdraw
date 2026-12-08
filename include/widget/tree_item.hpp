@@ -39,6 +39,10 @@ namespace berialdraw
 		void toggle();
 		/** Return whether this item is selected. */
 		bool selected() const { return m_selected; }
+		/** Return the item-specific icon (rich text); empty means the style default icons are used. */
+		const String& icon() const { return m_icon; }
+		/** Set an item-specific icon (rich text: glyph, $<'path'...> or $<'sketch'...>), displayed right of the expander. */
+		void icon(const String& value);
 		/** Select or unselect this item using the owning TreeGrid's selection rules. */
 		void selected(bool value);
 		/** Return the style-cascade behavior for this widget. */
@@ -56,6 +60,16 @@ namespace berialdraw
 		void on_click(Widget* widget, const ClickEvent& event);
 		void paint_text(Region& region, const String& value, const Area& area, uint32_t color, Align align);
 		Dim expander_slot_width_q6();
+		String resolved_icon() const;
+		Size measure_text_size_q6(const String& value);
+		Dim icon_slot_width_q6();
+		Dim row_height_q6();
+		String m_icon;
+		Dim m_cached_icon_slot_width_q6 = 0;
+		Dim m_cached_icon_height_q6 = 0;
+		Font* m_cached_icon_font = nullptr;
+		String m_cached_icon_key;
+		bool m_icon_slot_cache_valid = false;
 		TreeGrid* m_owner = nullptr;
 		TreeItem* m_parent_item = nullptr;
 		Vector<TreeItem*> m_children_items;

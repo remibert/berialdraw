@@ -19,6 +19,10 @@ void TreeItemStyle::serialize(JsonIterator& it)
 	it[StyleNames::TREEITEM_EXPANDER_WIDTH] = (int64_t)(m_expander_width >> 6);
 	it[StyleNames::TREEITEM_EXPANDED_ICON] = m_expanded_icon;
 	it[StyleNames::TREEITEM_COLLAPSED_ICON] = m_collapsed_icon;
+	it[StyleNames::TREEITEM_SHOW_ICONS] = m_show_icons;
+	it[StyleNames::TREEITEM_FOLDER_OPEN_ICON] = m_folder_open_icon;
+	it[StyleNames::TREEITEM_FOLDER_CLOSED_ICON] = m_folder_closed_icon;
+	it[StyleNames::TREEITEM_LEAF_ICON] = m_leaf_icon;
 }
 
 void TreeItemStyle::unserialize(JsonIterator& it)
@@ -34,6 +38,10 @@ void TreeItemStyle::unserialize(JsonIterator& it)
 	m_expander_width = (Dim)(it[StyleNames::TREEITEM_EXPANDER_WIDTH] | (int64_t)(m_expander_width >> 6)) << 6;
 	m_expanded_icon = it[StyleNames::TREEITEM_EXPANDED_ICON] | m_expanded_icon;
 	m_collapsed_icon = it[StyleNames::TREEITEM_COLLAPSED_ICON] | m_collapsed_icon;
+	m_show_icons = it[StyleNames::TREEITEM_SHOW_ICONS] | m_show_icons;
+	m_folder_open_icon = it[StyleNames::TREEITEM_FOLDER_OPEN_ICON] | m_folder_open_icon;
+	m_folder_closed_icon = it[StyleNames::TREEITEM_FOLDER_CLOSED_ICON] | m_folder_closed_icon;
+	m_leaf_icon = it[StyleNames::TREEITEM_LEAF_ICON] | m_leaf_icon;
 }
 
 TreeItemStyle& TreeItemStyle::operator=(const TreeItemStyle& other)
@@ -57,6 +65,10 @@ void TreeItemStyle::set(const TreeItemStyle& other)
 		m_expander_width = other.m_expander_width;
 		m_expanded_icon = other.m_expanded_icon;
 		m_collapsed_icon = other.m_collapsed_icon;
+		m_show_icons = other.m_show_icons;
+		m_folder_open_icon = other.m_folder_open_icon;
+		m_folder_closed_icon = other.m_folder_closed_icon;
+		m_leaf_icon = other.m_leaf_icon;
 	}
 }
 
@@ -129,4 +141,28 @@ void TreeItemStyle::collapsed_icon(const String& icon)
 {
 	UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
 	m_collapsed_icon = icon;
+}
+
+void TreeItemStyle::show_icons(bool value)
+{
+	UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
+	m_show_icons = value;
+}
+
+void TreeItemStyle::folder_open_icon(const String& icon)
+{
+	UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
+	m_folder_open_icon = icon;
+}
+
+void TreeItemStyle::folder_closed_icon(const String& icon)
+{
+	UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
+	m_folder_closed_icon = icon;
+}
+
+void TreeItemStyle::leaf_icon(const String& icon)
+{
+	UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
+	m_leaf_icon = icon;
 }

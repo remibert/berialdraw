@@ -497,7 +497,7 @@ void ScrollableContent::scroll_focus(Widget * widget)
 {
 	if (widget)
 	{
-		Coord x = calc_shift_focus(widget->backclip().x(), widget->backclip().width(),  m_contentclip.position().x(), m_contentclip.size().width());
+		Coord x = calc_shift_focus(widget->backclip().x(), widget->backclip().width(), m_contentclip.position().x(), m_contentclip.size().width());
 		Coord y = calc_shift_focus(widget->backclip().y(), widget->backclip().height(), m_contentclip.position().y(), m_contentclip.size().height());
 		if (x | y)
 		{

@@ -102,6 +102,81 @@ void TreeGrid::column_width(uint64_t id, uint32_t width)
 	}
 }
 
+// Size columns to fit their headers and item content
+void TreeGrid::auto_size_columns()
+{
+	select_font();
+	Widget* child = m_children;
+	for (uint32_t column_index = 0; column_index < m_columns.size(); column_index++)
+	{
+		Column& column = m_columns[(int32_t)column_index];
+		uint64_t required_width_q6 = (8 << 6);
+		if (m_font.get())
+		{
+			TextBox box;
+			Area measure_area(0, 0, 0, 0, false);
+			String title(column.title);
+			box.parse(measure_area, *m_font.get(), title, UINT32_MAX, UINT32_MAX, UINT32_MAX, Align::ALIGN_LEFT);
+			required_width_q6 += box.content_size().width_q6();
+		}
+
+		child = m_children;
+		while (child)
+		{
+			TreeItem* item = dynamic_cast<TreeItem*>(child);
+			if (item)
+			{
+				String value = column.id == m_hierarchy_column ? item->text() : item->cell(column.id);
+				Size text_size = item->measure_text_size_q6(value);
+				uint64_t item_width_q6 = text_size.width_q6();
+				if (column.id == m_hierarchy_column)
+				{
+					uint32_t depth = 0;
+					TreeItem* ancestor = item->m_parent_item;
+					while (ancestor)
+					{
+						depth++;
+						ancestor = ancestor->m_parent_item;
+					}
+
+					Dim icon_width = item->icon_slot_width_q6();
+					if (item->m_icon.size() == 0 && item->show_icons() && item->has_children())
+					{
+						Size icon_size = item->measure_text_size_q6(item->folder_open_icon());
+						Dim alternate_width = item->measure_text_size_q6(item->folder_closed_icon()).width_q6();
+						if (alternate_width > icon_size.width_q6())
+						{
+							icon_size.width_q6(alternate_width);
+						}
+						if (icon_size.width_q6() > icon_width)
+						{
+							icon_width = icon_size.width_q6();
+						}
+					}
+
+					item_width_q6 += (uint64_t)depth * (indentation() << 6);
+					item_width_q6 += item->expander_slot_width_q6();
+					item_width_q6 += icon_width;
+					item_width_q6 += cell_spacing() << 6;
+				}
+				item_width_q6 += (8 << 6);
+				if (item_width_q6 > required_width_q6)
+				{
+					required_width_q6 = item_width_q6;
+				}
+			}
+			child = child->next();
+		}
+
+		uint64_t required_width = (required_width_q6 + 63) >> 6;
+		if (required_width > UINT32_MAX)
+		{
+			required_width = UINT32_MAX;
+		}
+		column_width(column.id, (uint32_t)required_width);
+	}
+}
+
 int32_t TreeGrid::column_index(uint64_t id) const
 {
 	int32_t result = -1;
@@ -478,7 +553,12 @@ void TreeGrid::scroll_to(TreeItem* item)
 Size TreeGrid::content_size()
 {
 	uint64_t width = TableLayout::total_width(m_columns);
-	uint64_t height = (uint64_t)visible_items().size() * m_row_height + m_header_height;
+	uint64_t height = m_header_height;
+	Vector<TreeItem*> items = visible_items();
+	for (uint32_t index = 0; index < items.size(); index++)
+	{
+		height += items[(int32_t)index]->row_height_q6();
+	}
 	Size result = ScrollableContent::content_size();
 	if (m_size.is_width_undefined())
 	{
@@ -643,7 +723,11 @@ void TreeGrid::place(const Area& area, bool in_layout)
 	Vector<TreeItem*> items = visible_items();
 	uint64_t total_width = TableLayout::total_width(m_columns);
 	Dim width_q6 = (Dim)(total_width > UINT32_MAX ? UINT32_MAX : total_width);
-	uint64_t total_height = (uint64_t)items.size() * m_row_height;
+	uint64_t total_height = 0;
+	for (uint32_t index = 0; index < items.size(); index++)
+	{
+		total_height += items[(int32_t)index]->row_height_q6();
+	}
 	Dim height_q6 = (Dim)(total_height > UINT32_MAX ? UINT32_MAX : total_height);
 	Size expected_scroll_size(width_q6, height_q6, false);
 	const Size& current_scroll_size = scroll_size();
@@ -672,13 +756,23 @@ void TreeGrid::place(const Area& area, bool in_layout)
 		item->m_visible = true;
 		item->m_visible_index = index;
 		item->position_q6(0, y);
-		item->size_q6(width_q6, m_row_height);
-		y += (Coord)m_row_height;
+		Dim row_height = item->row_height_q6();
+		item->size_q6(width_q6, row_height);
+		y += (Coord)row_height;
 	}
 	ScrollableContent::place(area, in_layout);
 	if (m_pending_scroll_item && is_logically_visible(m_pending_scroll_item))
 	{
-		scroll_focus(m_pending_scroll_item);
+		const Area& target = m_pending_scroll_item->foreclip();
+		Coord shift_y = calc_shift_focus(target.y_q6(), target.height_q6(),
+			m_contentclip.y_q6(), m_contentclip.height_q6());
+		if (shift_y != 0)
+		{
+			Point position(m_scroll_position);
+			position.move_q6(0, shift_y);
+			scroll_position(position);
+			ScrollableContent::place(area, in_layout);
+		}
 		m_pending_scroll_item = nullptr;
 	}
 }
@@ -790,7 +884,7 @@ void TreeGrid::on_click(Widget*, const ClickEvent& event)
 			Column& column = m_columns[index];
 			Coord boundary = TableLayout::column_start(m_columns, (size_t)index, m_foreclip.x_q6() +
 				(Coord)padding().left_q6() + (Coord)thickness_q6(), scroll_position().x_q6()) + (Coord)column.width;
-			if (!(column.resizable && (uint32_t)(index + 1) < m_columns.size() &&
+			if (!(column.resizable &&
 				event.position().x_q6() >= boundary - (8 << 6)))
 			{
 				UIManager::notifier()->push_event(new TreeColumnHeaderEvent(column.id, this));
@@ -807,7 +901,7 @@ void TreeGrid::on_touch(Widget*, const TouchEvent& event)
 		Coord header_bottom = m_foreclip.y_q6() + (Coord)m_header_height;
 		if (event.position().y_q6() >= m_foreclip.y_q6() && event.position().y_q6() < header_bottom)
 		{
-			for (int32_t index = 0; index + 1 < (int32_t)m_columns.size(); index++)
+			for (int32_t index = 0; index < (int32_t)m_columns.size(); index++)
 			{
 				Column& column = m_columns[(int32_t)index];
 				Coord boundary = TableLayout::column_start(m_columns, (size_t)index, m_foreclip.x_q6() +
