@@ -132,6 +132,7 @@ namespace berialdraw
 		static constexpr char TREEGRID_ROW_HEIGHT[] = "row_height";
 		static constexpr char TREEGRID_HEADER_HEIGHT[] = "header_height";
 		static constexpr char TREEGRID_CELL_SPACING[] = "cell_spacing";
+		static constexpr char TREEGRID_HEADER_TEXT_PADDING[] = "header_text_padding";
 		static constexpr char TREEGRID_HEADER_COLOR[] = "header_color";
 		static constexpr char TREEGRID_GRID_VISIBLE[] = "grid_visible";
 		static constexpr char TREEGRID_GRID_COLOR[] = "grid_color";

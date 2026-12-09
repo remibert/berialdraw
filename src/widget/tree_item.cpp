@@ -5,10 +5,16 @@ using namespace berialdraw;
 TreeItem::TreeItem(Widget* parent, TreeGrid* owner, uint64_t id):
 	Widget(StyleNames::TYPE_TREE_ITEM, parent, sizeof(TreeItem)),
 	m_owner(owner),
-	m_node_id(id)
+	m_node_id(id),
+	m_icon_slot_cache_valid(false),
+	m_expander_slot_cache_valid(false),
+	m_expanded(true),
+	m_selected(false),
+	m_visible(true)
 {
 	UIManager::styles()->apply(this, (CommonStyle*)this);
 	UIManager::styles()->apply(this, (WidgetStyle*)this);
+	UIManager::styles()->apply(this, (PaddingStyle*)this);
 	UIManager::styles()->apply(this, (TextStyle*)this);
 	UIManager::styles()->apply(this, (TreeItemStyle*)this);
 	focusable(false);
@@ -142,6 +148,7 @@ void TreeItem::serialize(JsonIterator& it)
 	WidgetStyle::serialize(it);
 	TextStyle::serialize(it);
 	TreeItemStyle::serialize(it);
+	PaddingStyle::serialize(it);
 	if (m_icon.size() > 0)
 	{
 		it[StyleNames::TREEITEM_ICON] = m_icon;
@@ -171,6 +178,7 @@ void TreeItem::unserialize(JsonIterator& it)
 	m_selected = it[StyleNames::TREEITEM_SELECTED] | false;
 	TextStyle::unserialize(it);
 	TreeItemStyle::unserialize(it);
+	PaddingStyle::unserialize(it);
 	m_icon = it[StyleNames::TREEITEM_ICON] | "";
 	m_icon_slot_cache_valid = false;
 	long long serialized_id = it[StyleNames::TREEITEM_NODE_ID] | (long long)m_node_id;
@@ -245,6 +253,29 @@ void TreeItem::paint(const Region& parent_region)
 			Dim width = m_owner->column_width(id) << 6;
 			Coord x = TableLayout::column_start(m_owner->m_columns, index, origin, 0);
 			Area cell_area(x, m_foreclip.y_q6(), width, m_foreclip.height_q6(), false);
+			Area content_area(cell_area);
+			uint64_t left_padding = padding().left_q6();
+			uint64_t horizontal_padding = left_padding + padding().right_q6();
+			if (horizontal_padding >= content_area.width_q6() || left_padding > INT32_MAX)
+			{
+				content_area.size().width_q6(0);
+			}
+			else
+			{
+				content_area.position().move_q6((Coord)left_padding, 0);
+				content_area.size().decrease_q6((Dim)horizontal_padding, 0);
+			}
+			uint64_t top_padding = padding().top_q6();
+			uint64_t vertical_padding = top_padding + padding().bottom_q6();
+			if (vertical_padding >= content_area.height_q6() || top_padding > INT32_MAX)
+			{
+				content_area.size().height_q6(0);
+			}
+			else
+			{
+				content_area.position().move_q6(0, (Coord)top_padding);
+				content_area.size().decrease_q6(0, (Dim)vertical_padding);
+			}
 			String value;
 			if (id == m_owner->hierarchy_column())
 			{
@@ -253,11 +284,12 @@ void TreeItem::paint(const Region& parent_region)
 				Dim expander_slot_width = expander_slot_width_q6();
 				if (has_children())
 				{
-					Area mark_area(cell_area);
+					Area mark_area(content_area);
 					mark_area.position().move_q6(indent, 0);
 					mark_area.size().width_q6(expander_slot_width);
 					String icon = expanded() ? expanded_icon() : collapsed_icon();
 					Region mark_region(region);
+					mark_region.intersect(content_area);
 					mark_region.intersect(mark_area);
 					uint32_t icon_color = m_selected ? expander_selected_color() : expander_color();
 					paint_text(mark_region, icon, mark_area, stated_color(icon_color, m_owner->focused()), Align::ALIGN_DEFAULT);
@@ -266,23 +298,24 @@ void TreeItem::paint(const Region& parent_region)
 				if (icon_slot_width > 0)
 				{
 					// Node icon, drawn right of the expander slot
-					Area node_icon_area(cell_area);
+					Area node_icon_area(content_area);
 					node_icon_area.position().move_q6(indent + (Coord)expander_slot_width, 0);
 					node_icon_area.size().width_q6(icon_slot_width);
 					Region node_icon_region(region);
+					node_icon_region.intersect(content_area);
 					node_icon_region.intersect(node_icon_area);
 					uint32_t node_icon_color = m_selected ? expander_selected_color() : expander_color();
 					paint_text(node_icon_region, resolved_icon(), node_icon_area, stated_color(node_icon_color, m_owner->focused()), Align::ALIGN_DEFAULT);
 				}
 				Dim inset = (Dim)indent + expander_slot_width + icon_slot_width + (m_owner->cell_spacing() << 6);
-				if (inset >= cell_area.width_q6())
+				if (inset >= content_area.width_q6())
 				{
-					cell_area.size().width_q6(0);
+					content_area.size().width_q6(0);
 				}
 				else
 				{
-					cell_area.position().move_q6((Coord)inset, 0);
-					cell_area.size().decrease_q6(inset, 0);
+					content_area.position().move_q6((Coord)inset, 0);
+					content_area.size().decrease_q6(inset, 0);
 				}
 			}
 			else
@@ -294,8 +327,8 @@ void TreeItem::paint(const Region& parent_region)
 				(m_owner->m_hovered_item == this ? stated_color(hover_text_color(), m_owner->focused()) :
 				stated_color(text_color(), m_owner->focused())));
 			Region cell_region(region);
-			cell_region.intersect(cell_area);
-			paint_text(cell_region, value, cell_area, color, Align::ALIGN_LEFT);
+			cell_region.intersect(content_area);
+			paint_text(cell_region, value, content_area, color, Align::ALIGN_LEFT);
 		}
 	}
 }
@@ -455,6 +488,8 @@ Dim TreeItem::row_height_q6()
 	{
 		result = m_cached_icon_height_q6;
 	}
+	uint64_t padded_height = (uint64_t)result + padding().top_q6() + padding().bottom_q6();
+	result = (Dim)(padded_height > UINT32_MAX ? UINT32_MAX : padded_height);
 	return result;
 }
 

@@ -48,6 +48,10 @@ namespace berialdraw
 		Dim cell_spacing() const { return m_cell_spacing >> 6; }
 		/** Set the spacing after the expander and between cell content in pixels. */
 		void cell_spacing(Dim pixels);
+		/** Return the padding around column-header text. */
+		const Margin& header_text_padding() const { return m_header_text_padding; }
+		/** Set the padding around column-header text. */
+		void header_text_padding(const Margin& padding);
 		/** Return the header background color. */
 		uint32_t header_color() const { return m_header_color; }
 		/** Set the header background color. */
@@ -82,6 +86,7 @@ namespace berialdraw
 		Dim m_row_height = 24 << 6;
 		Dim m_header_height = 28 << 6;
 		Dim m_cell_spacing = 6 << 6;
+		Margin m_header_text_padding = Margin(0, 8, 0, 8);
 		uint32_t m_header_color = Color::TREEGRID_HEADER_COLOR;
 		bool m_grid_visible = true;
 		uint32_t m_grid_color = Color::TREEGRID_GRID_COLOR;

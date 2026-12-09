@@ -119,7 +119,8 @@ void TreeGrid::test2()
 	assert(intrinsic_size.width() >= 340);
 	assert(intrinsic_size.height() >= tree->header_height() + tree->row_height() * 3);
 	assert(tree->style_cascade_mode() == StyleCascadeMode::NONE);
-	assert(tree->scroll_viewport_inset_top_q6() == (tree->header_height() << 6));
+	assert(tree->scroll_viewport_inset_top_q6() == (tree->header_height() << 6) +
+		tree->header_text_padding().top_q6() + tree->header_text_padding().bottom_q6());
 	tree->size(430, 270);
 
 	child->expanded(false);
@@ -207,7 +208,7 @@ void TreeGrid::test4()
 	tree->position(10, 10);
 	tree->size(460, 300);
 	uint64_t name_column = tree->add_column("Name", 100, 80, 140);
-	tree->add_column("Type", 120, 80, 180);
+	tree->add_column("Type", 120, 0, 180);
 	tree->hierarchy_column(name_column);
 
 	TreeItem* root = tree->append("root");
@@ -367,6 +368,34 @@ void TreeGrid::test4()
 	TouchEvent last_shrink_up(last_resize_moved, TouchEvent::TOUCH_UP);
 	tree->on_touch(tree, last_shrink_up);
 	assert(tree->column_width(last_column_id) == 120);
+
+	tree->column_width(last_column_id, 0);
+	Coord column_boundary = header_x + (Coord)(tree->column_width(name_column) << 6);
+	Point collapsed_column_position;
+	collapsed_column_position.set_q6(column_boundary, header_y);
+	TouchEvent collapsed_column_down(collapsed_column_position, TouchEvent::TOUCH_DOWN);
+	tree->on_touch(tree, collapsed_column_down);
+	Point expanded_column_position;
+	expanded_column_position.set_q6(column_boundary + (10 << 6), header_y);
+	TouchEvent expanded_column_move(expanded_column_position, TouchEvent::TOUCH_MOVE);
+	tree->on_touch(tree, expanded_column_move);
+	TouchEvent expanded_column_up(expanded_column_position, TouchEvent::TOUCH_UP);
+	tree->on_touch(tree, expanded_column_up);
+	assert(tree->column_width(name_column) == 120);
+	assert(tree->column_width(last_column_id) == 10);
+
+	Point previous_column_position;
+	previous_column_position.set_q6(column_boundary - (1 << 6), header_y);
+	TouchEvent previous_column_down(previous_column_position, TouchEvent::TOUCH_DOWN);
+	tree->on_touch(tree, previous_column_down);
+	Point widened_previous_column_position;
+	widened_previous_column_position.set_q6(previous_column_position.x_q6() + (10 << 6), header_y);
+	TouchEvent widened_previous_column_move(widened_previous_column_position, TouchEvent::TOUCH_MOVE);
+	tree->on_touch(tree, widened_previous_column_move);
+	TouchEvent widened_previous_column_up(widened_previous_column_position, TouchEvent::TOUCH_UP);
+	tree->on_touch(tree, widened_previous_column_up);
+	assert(tree->column_width(name_column) == 130);
+	assert(tree->column_width(last_column_id) == 10);
 
 	tree->scroll_position(0, 0);
 	tree->scroll_to(last);

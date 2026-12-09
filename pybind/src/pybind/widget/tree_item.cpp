@@ -10,11 +10,11 @@ void bind_tree_item(pybind11::module_& m)
 				return self.append_child(berialdraw::String(text.c_str()));
 			},
 			pybind11::return_value_policy::reference_internal)
-		.def("get_cell", [](const berialdraw::TreeItem& self, uint64_t column_id)
+		.def("cell", [](const berialdraw::TreeItem& self, uint64_t column_id)
 			{
 				return std::string(self.cell(column_id).c_str());
 			})
-		.def("set_cell",
+		.def("cell",
 			[](berialdraw::TreeItem& self, uint64_t column_id, const std::string& value)
 			{
 				self.cell(column_id, berialdraw::String(value.c_str()));

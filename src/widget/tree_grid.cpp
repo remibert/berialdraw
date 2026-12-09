@@ -3,7 +3,8 @@
 using namespace berialdraw;
 
 TreeGrid::TreeGrid(Widget* parent):
-	ScrollableContent(StyleNames::TYPE_TREE_GRID, parent, sizeof(TreeGrid))
+	ScrollableContent(StyleNames::TYPE_TREE_GRID, parent, sizeof(TreeGrid)),
+	m_deserializing(false)
 {
 	UIManager::styles()->apply(this, (TextStyle*)this);
 	UIManager::styles()->apply(this, (TreeGridStyle*)this);
@@ -110,7 +111,8 @@ void TreeGrid::auto_size_columns()
 	for (uint32_t column_index = 0; column_index < m_columns.size(); column_index++)
 	{
 		Column& column = m_columns[(int32_t)column_index];
-		uint64_t required_width_q6 = (8 << 6);
+		const Margin& header_padding = header_text_padding();
+		uint64_t required_width_q6 = (uint64_t)header_padding.left_q6() + header_padding.right_q6();
 		if (m_font.get())
 		{
 			TextBox box;
@@ -159,7 +161,7 @@ void TreeGrid::auto_size_columns()
 					item_width_q6 += icon_width;
 					item_width_q6 += cell_spacing() << 6;
 				}
-				item_width_q6 += (8 << 6);
+				item_width_q6 += item->padding().left_q6() + item->padding().right_q6();
 				if (item_width_q6 > required_width_q6)
 				{
 					required_width_q6 = item_width_q6;
@@ -553,7 +555,7 @@ void TreeGrid::scroll_to(TreeItem* item)
 Size TreeGrid::content_size()
 {
 	uint64_t width = TableLayout::total_width(m_columns);
-	uint64_t height = m_header_height;
+	uint64_t height = header_total_height_q6();
 	Vector<TreeItem*> items = visible_items();
 	for (uint32_t index = 0; index < items.size(); index++)
 	{
@@ -650,7 +652,13 @@ void TreeGrid::unserialize(JsonIterator& it)
 
 Dim TreeGrid::scroll_viewport_inset_top_q6() const
 {
-	return m_header_height;
+	return header_total_height_q6();
+}
+
+Dim TreeGrid::header_total_height_q6() const
+{
+	uint64_t height = (uint64_t)m_header_height + header_text_padding().top_q6() + header_text_padding().bottom_q6();
+	return (Dim)(height > UINT32_MAX ? UINT32_MAX : height);
 }
 
 void TreeGrid::paint_content_overlay(const Region& parent_region)
@@ -790,7 +798,13 @@ void TreeGrid::draw_text(const Region& region, const String& value, const Area& 
 			box.parse(text_area, *m_font, text_value, UINT32_MAX, UINT32_MAX, UINT32_MAX, align);
 			Region text_region(region);
 			UIManager::renderer()->region(text_region);
-			box.paint(*m_font, text_value, text_area.position(), area, color);
+			Point text_position(text_area.position());
+			Dim text_height = box.content_size().height_q6();
+			if (text_height < area.height_q6())
+			{
+				text_position.move_q6(0, (Coord)(area.height_q6() - text_height) / 2);
+			}
+			box.paint(*m_font, text_value, text_position, area, color);
 		}
 	}
 }
@@ -799,7 +813,8 @@ void TreeGrid::draw_header(const Region& parent_region)
 {
 	Region region(parent_region);
 	Area header(m_foreclip.position(), m_foreclip.size());
-	Dim header_height = m_header_height < header.height_q6() ? m_header_height : header.height_q6();
+	Dim total_header_height = header_total_height_q6();
+	Dim header_height = total_header_height < header.height_q6() ? total_header_height : header.height_q6();
 	header.size().height_q6(header_height);
 	region.intersect(header);
 	if (region.is_inside(header.position(), header.size()) != Overlap::OUT)
@@ -812,13 +827,33 @@ void TreeGrid::draw_header(const Region& parent_region)
 			Column& column = m_columns[(int32_t)index];
 			Coord x = TableLayout::column_start(m_columns, index, origin, scroll_position().x_q6());
 			Area cell(x, header.y_q6(), column.width, header_height, false);
-			if (cell.width_q6() > (8 << 6))
+			Area text_area(cell);
+			const Margin& header_padding = header_text_padding();
+			uint64_t left_padding = header_padding.left_q6();
+			uint64_t horizontal_padding = left_padding + header_padding.right_q6();
+			if (horizontal_padding >= text_area.width_q6() || left_padding > INT32_MAX)
 			{
-				cell.size().decrease_q6(8 << 6, 0);
+				text_area.size().width_q6(0);
+			}
+			else
+			{
+				text_area.position().move_q6((Coord)left_padding, 0);
+				text_area.size().decrease_q6((Dim)horizontal_padding, 0);
+			}
+			uint64_t top_padding = header_padding.top_q6();
+			uint64_t vertical_padding = top_padding + header_padding.bottom_q6();
+			if (vertical_padding >= text_area.height_q6() || top_padding > INT32_MAX)
+			{
+				text_area.size().height_q6(0);
+			}
+			else
+			{
+				text_area.position().move_q6(0, (Coord)top_padding);
+				text_area.size().decrease_q6(0, (Dim)vertical_padding);
 			}
 			Region cell_region(region);
-			cell_region.intersect(cell);
-			draw_text(cell_region, column.title, cell, stated_color(text_color(), focused()), Align::ALIGN_LEFT);
+			cell_region.intersect(text_area);
+			draw_text(cell_region, column.title, text_area, stated_color(text_color(), focused()), Align::ALIGN_LEFT);
 			if (grid_visible() && grid_thickness() > 0)
 			{
 				Dim thickness = grid_thickness() << 6;
@@ -847,7 +882,7 @@ Widget* TreeGrid::hovered(const Region& parent_region, const Point& position)
 	{
 		result = this;
 		Area header(m_foreclip.position(), m_foreclip.size());
-		header.size().height_q6(m_header_height);
+		header.size().height_q6(header_total_height_q6());
 		if (position.y_q6() >= header.y_q6() + (Coord)header.height_q6())
 		{
 			Vector<TreeItem*> items = visible_items();
@@ -874,7 +909,7 @@ Widget* TreeGrid::hovered(const Region& parent_region, const Point& position)
 
 void TreeGrid::on_click(Widget*, const ClickEvent& event)
 {
-	Coord header_bottom = m_foreclip.y_q6() + (Coord)m_header_height;
+	Coord header_bottom = m_foreclip.y_q6() + (Coord)header_total_height_q6();
 	if (event.position().y_q6() >= m_foreclip.y_q6() && event.position().y_q6() < header_bottom)
 	{
 		int32_t index = TableLayout::hit_column(m_columns, event.position().x_q6(),
@@ -898,23 +933,54 @@ void TreeGrid::on_touch(Widget*, const TouchEvent& event)
 	if (event.state() == TouchEvent::TOUCH_DOWN)
 	{
 		m_resize_column = -1;
-		Coord header_bottom = m_foreclip.y_q6() + (Coord)m_header_height;
+		Coord header_bottom = m_foreclip.y_q6() + (Coord)header_total_height_q6();
 		if (event.position().y_q6() >= m_foreclip.y_q6() && event.position().y_q6() < header_bottom)
 		{
+			int32_t resize_candidate = -1;
+			int64_t closest_distance = (8 << 6) + 1;
+			Coord candidate_boundary = 0;
 			for (int32_t index = 0; index < (int32_t)m_columns.size(); index++)
 			{
 				Column& column = m_columns[(int32_t)index];
 				Coord boundary = TableLayout::column_start(m_columns, (size_t)index, m_foreclip.x_q6() +
 					(Coord)padding().left_q6() + (Coord)thickness_q6(), scroll_position().x_q6()) + (Coord)column.width;
-				if (column.resizable && event.position().x_q6() >= boundary - (8 << 6) &&
-					event.position().x_q6() <= boundary + (8 << 6))
+				int64_t distance = (int64_t)event.position().x_q6() - boundary;
+				if (distance < 0)
 				{
-					m_resize_column = (int32_t)index;
-					m_resize_start_x = event.position().x_q6();
-					m_resize_start_width = column.width;
-					UIManager::notifier()->capture_touch(this);
-					break;
+					distance = -distance;
 				}
+
+				bool select_candidate = column.resizable && distance <= (8 << 6) &&
+					distance < closest_distance;
+				if (column.resizable && distance <= (8 << 6) && distance == closest_distance &&
+					boundary == candidate_boundary && resize_candidate >= 0)
+				{
+					bool candidate_is_collapsed = column.width == 0;
+					bool selected_is_collapsed = m_columns[resize_candidate].width == 0;
+					if (candidate_is_collapsed != selected_is_collapsed)
+					{
+						select_candidate = event.position().x_q6() >= boundary ?
+							candidate_is_collapsed : !candidate_is_collapsed;
+					}
+					else
+					{
+						select_candidate = index < resize_candidate;
+					}
+				}
+
+				if (select_candidate)
+				{
+					resize_candidate = index;
+					closest_distance = distance;
+					candidate_boundary = boundary;
+				}
+			}
+			if (resize_candidate >= 0)
+			{
+				m_resize_column = resize_candidate;
+				m_resize_start_x = event.position().x_q6();
+				m_resize_start_width = m_columns[resize_candidate].width;
+				UIManager::notifier()->capture_touch(this);
 			}
 		}
 	}

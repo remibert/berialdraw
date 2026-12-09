@@ -33,15 +33,39 @@ void Margin::serialize(const char * name, JsonIterator & it) const
 
 void Margin::unserialize(const char * name, JsonIterator & it)
 {
-	int top     = it[name][q6(StyleNames::MARGIN_TOP)]    | Size::MAX_SIZE;
-	int left    = it[name][q6(StyleNames::MARGIN_LEFT)]   | Size::MAX_SIZE;
-	int bottom  = it[name][q6(StyleNames::MARGIN_BOTTOM)] | Size::MAX_SIZE;
-	int right   = it[name][q6(StyleNames::MARGIN_RIGHT)]  | Size::MAX_SIZE;
-
-	m_top     = (top    == Size::MAX_SIZE) ? m_top    : top   ;
-	m_left    = (left   == Size::MAX_SIZE) ? m_left   : left  ;
-	m_bottom  = (bottom == Size::MAX_SIZE) ? m_bottom : bottom;
-	m_right   = (right  == Size::MAX_SIZE) ? m_right  : right ;
+	JsonIterator margin = it[name];
+	if (margin.exists(q6(StyleNames::MARGIN_TOP)))
+	{
+		m_top = margin[q6(StyleNames::MARGIN_TOP)] | m_top;
+	}
+	else if (margin.exists(StyleNames::MARGIN_TOP))
+	{
+		m_top = (Dim)(margin[StyleNames::MARGIN_TOP] | (int)(m_top >> 6)) << 6;
+	}
+	if (margin.exists(q6(StyleNames::MARGIN_LEFT)))
+	{
+		m_left = margin[q6(StyleNames::MARGIN_LEFT)] | m_left;
+	}
+	else if (margin.exists(StyleNames::MARGIN_LEFT))
+	{
+		m_left = (Dim)(margin[StyleNames::MARGIN_LEFT] | (int)(m_left >> 6)) << 6;
+	}
+	if (margin.exists(q6(StyleNames::MARGIN_BOTTOM)))
+	{
+		m_bottom = margin[q6(StyleNames::MARGIN_BOTTOM)] | m_bottom;
+	}
+	else if (margin.exists(StyleNames::MARGIN_BOTTOM))
+	{
+		m_bottom = (Dim)(margin[StyleNames::MARGIN_BOTTOM] | (int)(m_bottom >> 6)) << 6;
+	}
+	if (margin.exists(q6(StyleNames::MARGIN_RIGHT)))
+	{
+		m_right = margin[q6(StyleNames::MARGIN_RIGHT)] | m_right;
+	}
+	else if (margin.exists(StyleNames::MARGIN_RIGHT))
+	{
+		m_right = (Dim)(margin[StyleNames::MARGIN_RIGHT] | (int)(m_right >> 6)) << 6;
+	}
 }
 
 /** Print content */

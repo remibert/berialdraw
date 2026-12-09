@@ -20,5 +20,8 @@ void bind_tree_grid_style(pybind11::module_& m)
 			[](berialdraw::TreeGridStyle& self, berialdraw::Dim value) { self.header_height(value); })
 		.def_property("cell_spacing",
 			[](const berialdraw::TreeGridStyle& self) { return self.cell_spacing(); },
-			[](berialdraw::TreeGridStyle& self, berialdraw::Dim value) { self.cell_spacing(value); });
+			[](berialdraw::TreeGridStyle& self, berialdraw::Dim value) { self.cell_spacing(value); })
+		.def_property("header_text_padding",
+			[](const berialdraw::TreeGridStyle& self) { return self.header_text_padding(); },
+			[](berialdraw::TreeGridStyle& self, const berialdraw::Margin& value) { self.header_text_padding(value); });
 }

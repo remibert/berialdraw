@@ -16,7 +16,7 @@ namespace berialdraw
 		UIManager::colors()->appearance("light");
 		UIManager::colors()->palette(Color::PALETTE_LIME);
 
-		Keyboard::test();
+		TreeGrid::test();
 
 		test_widget();
 		test_samples();
