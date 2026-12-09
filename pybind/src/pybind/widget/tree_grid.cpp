@@ -163,9 +163,14 @@ namespace
 			pybind11::list children = pybind11::reinterpret_borrow<pybind11::list>(children_value);
 			for (size_t index = 0; index < children.size(); index++)
 			{
-				result.children.push_back(parse_tree_row(children[index], hierarchy_key, columns,
-					allowed_row_fields,
-					context + ".children[" + std::to_string(index) + "]"));
+				pybind11::object child_value = children[index];
+				std::string child_context = context;
+				child_context += ".children[";
+				child_context += std::to_string(index);
+				child_context += "]";
+				TreeGridDataRow child_row = parse_tree_row(child_value, hierarchy_key, columns,
+					allowed_row_fields, child_context);
+				result.children.push_back(std::move(child_row));
 			}
 		}
 		return result;
@@ -295,9 +300,13 @@ void bind_tree_grid(pybind11::module_& m)
 				std::vector<TreeGridDataRow> rows;
 				for (size_t index = 0; index < row_list.size(); index++)
 				{
-					rows.push_back(parse_tree_row(row_list[index], hierarchy_key, columns,
-						allowed_row_fields,
-						"data.rows[" + std::to_string(index) + "]"));
+					pybind11::object row_value = row_list[index];
+					std::string row_context = "data.rows[";
+					row_context += std::to_string(index);
+					row_context += "]";
+					TreeGridDataRow parsed_row = parse_tree_row(row_value, hierarchy_key, columns,
+						allowed_row_fields, row_context);
+					rows.push_back(std::move(parsed_row));
 				}
 
 				std::vector<uint64_t> column_ids;
