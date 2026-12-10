@@ -32,7 +32,7 @@ void TreeGrid::test1()
 	TreeItem* root = tree->insert(nullptr, 0, "root");
 	TreeItem* other_root = tree->append("other");
 	TreeItem* first_child = root->insert_child(0, "first");
-	root->insert_child(1, "second");
+	TreeItem* second_child = root->insert_child(1, "second");
 	TreeItem* child = root->insert_child(1, "child");
 	assert(root->child_count() == 3);
 	assert(root->children()[0] == first_child);
@@ -47,8 +47,113 @@ void TreeGrid::test1()
 	child->cell(type_column, "file");
 	assert(child->cell(type_column) == "file");
 	assert(child->cell(hierarchy_column_id).size() == 0);
+	assert(tree->move_column(type_column, 0));
+	assert(tree->column_id(0) == type_column);
+	assert(tree->column_id(1) == id_column);
+	assert(tree->hierarchy_column() == hierarchy_column_id);
+	assert(child->cell(type_column) == "file");
+	assert(child->cell(id_column) == "1");
+	assert(tree->move_column(type_column, 3));
+	assert(tree->column_id(3) == type_column);
+	assert(!tree->move_column(type_column, (int32_t)tree->column_count()));
 	assert(tree->root_count() == 2);
 	assert(tree->visible_items().size() == 5);
+
+	root->cell(id_column, "2");
+	other_root->cell(id_column, "10");
+	tree->toggle_sort(id_column);
+	Vector<TreeItem*> sorted_items = tree->visible_items();
+	assert(sorted_items[0] == root);
+	root->cell(id_column, "20");
+	sorted_items = tree->visible_items();
+	assert(sorted_items[0] == other_root);
+	root->cell(id_column, "2");
+	tree->toggle_sort(id_column);
+	sorted_items = tree->visible_items();
+	assert(sorted_items[0] == other_root);
+	tree->toggle_sort(id_column);
+	sorted_items = tree->visible_items();
+	assert(sorted_items[0] == root);
+
+	assert(tree->sort_mode(id_column, TreeGrid::SortMode::NUMBER_COMMA));
+	root->cell(id_column, "1,5");
+	other_root->cell(id_column, "10,5");
+	tree->toggle_sort(id_column);
+	sorted_items = tree->visible_items();
+	assert(sorted_items[0] == root);
+	tree->toggle_sort(id_column);
+	tree->toggle_sort(id_column);
+
+	assert(tree->sort_mode(id_column, TreeGrid::SortMode::NUMBER_DOT));
+	root->cell(id_column, "1.5");
+	other_root->cell(id_column, "10.5");
+	tree->toggle_sort(id_column);
+	sorted_items = tree->visible_items();
+	assert(sorted_items[0] == root);
+	tree->toggle_sort(id_column);
+	tree->toggle_sort(id_column);
+
+	assert(tree->sort_mode(id_column, TreeGrid::SortMode::AUTO));
+	root->cell(id_column, "1,5 KB");
+	other_root->cell(id_column, "900 B");
+	tree->toggle_sort(id_column);
+	sorted_items = tree->visible_items();
+	assert(sorted_items[0] == other_root);
+	tree->toggle_sort(id_column);
+	tree->toggle_sort(id_column);
+
+	root->cell(id_column, "2 widgets");
+	other_root->cell(id_column, "10 widgets");
+	tree->toggle_sort(id_column);
+	sorted_items = tree->visible_items();
+	assert(sorted_items[0] == root);
+	tree->toggle_sort(id_column);
+	tree->toggle_sort(id_column);
+
+	assert(tree->sort_mode(id_column, TreeGrid::SortMode::TEXT));
+	root->cell(id_column, "2");
+	other_root->cell(id_column, "10");
+	assert(tree->sort_function(id_column,
+		[id_column](uint64_t sorted_column, const String& left, const String& right)
+		{
+			assert(sorted_column == id_column);
+			if (left == right)
+			{
+				return 0;
+			}
+			return left == "2" ? -1 : 1;
+		}));
+	tree->toggle_sort(id_column);
+	sorted_items = tree->visible_items();
+	assert(sorted_items[0] == root);
+	tree->toggle_sort(id_column);
+	sorted_items = tree->visible_items();
+	assert(sorted_items[0] == other_root);
+	tree->toggle_sort(id_column);
+	assert(tree->sort_function(id_column, TreeGrid::SortFunction()));
+	assert(tree->sort_mode(id_column, TreeGrid::SortMode::AUTO));
+
+	tree->toggle_sort(hierarchy_column_id);
+	sorted_items = tree->visible_items();
+	assert(sorted_items[0] == other_root);
+	assert(sorted_items[1] == root);
+	assert(sorted_items[2] == child);
+	assert(sorted_items[3] == first_child);
+	child->text("zulu");
+	sorted_items = tree->visible_items();
+	assert(sorted_items[4] == child);
+	child->text("child");
+	tree->toggle_sort(hierarchy_column_id);
+	sorted_items = tree->visible_items();
+	assert(sorted_items[0] == root);
+	assert(sorted_items[1] == second_child);
+	tree->toggle_sort(hierarchy_column_id);
+	sorted_items = tree->visible_items();
+	assert(sorted_items[0] == root);
+	assert(sorted_items[1] == other_root);
+	assert(sorted_items[2] == first_child);
+	assert(sorted_items[3] == child);
+	assert(sorted_items[4] == second_child);
 
 	tree->selection_mode(ListSelectionMode::LIST_SINGLE_SELECTION);
 	tree->select(root);
@@ -92,6 +197,7 @@ void TreeGrid::test1()
 	{
 		tree->column_width(tree->column_id(index), original_widths[(int32_t)index]);
 	}
+	root->cell(id_column, "");
 	UIManager::desktop()->dispatch("$(ui.tests)/out/tree_grid1.svg");
 }
 
@@ -160,6 +266,9 @@ void TreeGrid::test3()
 	root->cell(id_column, "1");
 	TreeItem* child = root->append_child("child");
 	child->cell(id_column, "2");
+	assert(source.sort_mode(id_column, TreeGrid::SortMode::NUMBER_COMMA));
+	assert(source.move_column(id_column, 1));
+	source.toggle_sort(id_column);
 	source.selection_mode(ListSelectionMode::LIST_SINGLE_SELECTION);
 	source.select(root);
 	assert(root->selected());
@@ -181,9 +290,13 @@ void TreeGrid::test3()
 	restored->unserialize(iterator);
 
 	assert(restored->column_count() == 2);
-	assert(restored->column_id(0) == id_column);
+	assert(restored->column_id(0) == name_column);
+	assert(restored->column_id(1) == id_column);
 	assert(restored->column_width(id_column) == 60);
+	assert(restored->sort_mode(id_column) == SortMode::NUMBER_COMMA);
 	assert(restored->hierarchy_column() == name_column);
+	assert(restored->m_sort_column_id == id_column);
+	assert(restored->m_sort_direction == SortDirection::ASCENDING);
 	assert(restored->root_count() == 1);
 	assert(restored->root_at(0)->cell(id_column) == "1");
 	assert(restored->root_at(0)->node_id() == 100);
@@ -192,6 +305,9 @@ void TreeGrid::test3()
 	assert(restored->root_at(0)->children()[0]->expanded());
 	TreeItem* next = restored->append("next");
 	assert(next->node_id() > restored->root_at(0)->node_id());
+	assert(restored->move_column(id_column, 0));
+	restored->toggle_sort(id_column);
+	restored->toggle_sort(id_column);
 
 	UIManager::desktop()->dispatch("$(ui.tests)/out/tree_grid3.svg");
 }
@@ -272,6 +388,19 @@ void TreeGrid::test4()
 	click_position.set_q6(header_x + (20 << 6), header_y);
 	ClickEvent click(click_position, tree);
 	tree->on_click(tree, click);
+	assert(tree->m_sort_column_id == name_column);
+	assert(tree->m_sort_direction == SortDirection::ASCENDING);
+	tree->toggle_sort(name_column);
+	tree->toggle_sort(name_column);
+	assert(tree->m_sort_direction == SortDirection::NONE);
+	TouchEvent header_tap_down(click_position, TouchEvent::TOUCH_DOWN);
+	tree->on_touch(tree, header_tap_down);
+	TouchEvent header_tap_up(click_position, TouchEvent::TOUCH_UP);
+	tree->on_touch(tree, header_tap_up);
+	assert(tree->m_sort_column_id == name_column);
+	assert(tree->m_sort_direction == SortDirection::ASCENDING);
+	tree->toggle_sort(name_column);
+	tree->toggle_sort(name_column);
 
 	Point resize_position;
 	resize_position.set_q6(header_x + (100 << 6), header_y);
@@ -368,6 +497,23 @@ void TreeGrid::test4()
 	TouchEvent last_shrink_up(last_resize_moved, TouchEvent::TOUCH_UP);
 	tree->on_touch(tree, last_shrink_up);
 	assert(tree->column_width(last_column_id) == 120);
+
+	root->cell(last_column_id, "details");
+	Point drag_start;
+	drag_start.set_q6(header_x + (150 << 6), header_y);
+	TouchEvent drag_down(drag_start, TouchEvent::TOUCH_DOWN);
+	tree->on_touch(tree, drag_down);
+	Point drag_move_position;
+	drag_move_position.set_q6(header_x + (40 << 6), header_y);
+	TouchEvent drag_move(drag_move_position, TouchEvent::TOUCH_MOVE);
+	tree->on_touch(tree, drag_move);
+	assert(tree->column_id(0) == last_column_id);
+	assert(tree->column_id(1) == name_column);
+	assert(root->cell(last_column_id) == "details");
+	TouchEvent drag_up(drag_move_position, TouchEvent::TOUCH_UP);
+	tree->on_touch(tree, drag_up);
+	assert(tree->move_column(last_column_id, 1));
+	assert(tree->column_id(0) == name_column);
 
 	tree->column_width(last_column_id, 0);
 	Coord column_boundary = header_x + (Coord)(tree->column_width(name_column) << 6);

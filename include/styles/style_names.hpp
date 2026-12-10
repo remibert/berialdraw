@@ -133,6 +133,8 @@ namespace berialdraw
 		static constexpr char TREEGRID_HEADER_HEIGHT[] = "header_height";
 		static constexpr char TREEGRID_CELL_SPACING[] = "cell_spacing";
 		static constexpr char TREEGRID_HEADER_TEXT_PADDING[] = "header_text_padding";
+		static constexpr char TREEGRID_SORT_ASCENDING_ICON[] = "sort_ascending_icon";
+		static constexpr char TREEGRID_SORT_DESCENDING_ICON[] = "sort_descending_icon";
 		static constexpr char TREEGRID_HEADER_COLOR[] = "header_color";
 		static constexpr char TREEGRID_GRID_VISIBLE[] = "grid_visible";
 		static constexpr char TREEGRID_GRID_COLOR[] = "grid_color";
@@ -141,6 +143,8 @@ namespace berialdraw
 		static constexpr char TREEGRID_ALTERNATING_ROW_COLOR_2[] = "alternating_row_color_2";
 		static constexpr char TREEGRID_COLUMNS[] = "columns";
 		static constexpr char TREEGRID_HIERARCHY_COLUMN[] = "hierarchy_column";
+		static constexpr char TREEGRID_SORT_COLUMN[] = "sort_column";
+		static constexpr char TREEGRID_SORT_DIRECTION[] = "sort_direction";
 		static constexpr char TREEGRID_ROOTS[] = "roots";
 		static constexpr char TREEGRID_COLUMN_ID[] = "id";
 		static constexpr char TREEGRID_COLUMN_TITLE[] = "title";
@@ -148,6 +152,7 @@ namespace berialdraw
 		static constexpr char TREEGRID_COLUMN_MIN_WIDTH[] = "min_width";
 		static constexpr char TREEGRID_COLUMN_MAX_WIDTH[] = "max_width";
 		static constexpr char TREEGRID_COLUMN_RESIZABLE[] = "resizable";
+		static constexpr char TREEGRID_COLUMN_SORT_MODE[] = "sort_mode";
 
 		// TreeItem style
 		static constexpr char TREEITEM_SELECTED_COLOR[] = "selected_color";

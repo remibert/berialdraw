@@ -1,4 +1,7 @@
 #pragma once
+
+#include <functional>
+
 namespace berialdraw
 {
 	/**
@@ -7,8 +10,10 @@ namespace berialdraw
 	 * TreeGrid displays TreeItem objects as rows. Exactly one column is designated
 	 * as the hierarchy column; it may appear at any position. That cell contains
 	 * the item label, indentation and an expansion marker. Remaining columns show
-	 * item data. Column headers remain fixed during vertical scrolling, and
-	 * resizable columns support horizontal scrolling.
+	 * item data. Column headers remain fixed during vertical scrolling. Columns
+	 * can be sorted or reordered, and resizable columns support horizontal scrolling.
+	 * Sorting applies independently to each sibling group and never changes the
+	 * underlying insertion order.
 	 *
 	 * TreeGrid owns all its items. The logical parent/child links exposed by
 	 * TreeItem do not transfer ownership.
@@ -16,6 +21,18 @@ namespace berialdraw
 	class TreeGrid : public ScrollableContent, public TextStyle, public TreeGridStyle
 	{
 	public:
+		/** Automatic, text, or decimal-separator-specific column sorting. */
+		enum class SortMode : uint8_t
+		{
+			AUTO,
+			TEXT,
+			NUMBER_COMMA,
+			NUMBER_DOT
+		};
+
+		/** Compare two cell values; return negative, zero, or positive for ordering. */
+		using SortFunction = std::function<int32_t(uint64_t, const String&, const String&)>;
+
 		/** Create an empty TreeGrid under parent. */
 		TreeGrid(Widget* parent);
 
@@ -29,6 +46,18 @@ namespace berialdraw
 		@param max_width Maximum width in pixels
 		@param resizable Whether the column can be resized interactively */
 		uint64_t add_column(const String& title, uint32_t width, uint32_t min_width, uint32_t max_width, bool resizable = true);
+
+		/** Move a column to a new display index; return false for an unknown column or invalid index. */
+		bool move_column(uint64_t column_id, int32_t display_index);
+
+		/** Set the sorting mode for a column and clear any custom comparator. */
+		bool sort_mode(uint64_t column_id, SortMode mode);
+
+		/** Return a column's sorting mode, or AUTO when the identifier is unknown. */
+		SortMode sort_mode(uint64_t column_id) const;
+
+		/** Set a custom comparator for a column; an empty function restores its configured mode. */
+		bool sort_function(uint64_t column_id, SortFunction comparator);
 
 		/** Designate the hierarchy column. This must be called once before adding roots.
 		@return True if column_id exists and was designated */
@@ -104,10 +133,10 @@ namespace berialdraw
 		/** Return the style-cascade behavior for this widget. */
 		StyleCascadeMode style_cascade_mode() const override;
 		
-		/** Serialize style, columns, and the hierarchical item model. */
+		/** Serialize style, columns, sort state, and the hierarchical item model. */
 		void serialize(JsonIterator& it) override;
 		
-		/** Restore style, columns, and the hierarchical item model. */
+		/** Restore style, columns, sort state, and the hierarchical item model. */
 		void unserialize(JsonIterator& it) override;
 		
 		/** Direct child widgets are stored flat under TreeGrid; hierarchy is logical. */
@@ -141,7 +170,7 @@ namespace berialdraw
 		/** Handle pointer clicks on rows and column headers. */
 		void on_click(Widget* widget, const ClickEvent& event);
 		
-		/** Handle column resizing gestures. */
+		/** Handle column resizing and header dragging gestures. */
 		void on_touch(Widget* widget, const TouchEvent& event);
 		
 		/** Extend the occupied bounds to include fixed content. */
@@ -151,6 +180,9 @@ namespace berialdraw
 		Dim scroll_viewport_inset_top_q6() const override;
 		/** Return header height including its configured vertical text padding. */
 		Dim header_total_height_q6() const;
+
+		/** Cycle one column through ascending, descending, and original row order. */
+		void toggle_sort(uint64_t column_id);
 		
 		/** Find a column's display index by its stable identifier. */
 		int32_t column_index(uint64_t column_id) const;
@@ -163,6 +195,12 @@ namespace berialdraw
 		
 		/** Append an item and its expanded descendants in display order. */
 		void append_visible(TreeItem* item, Vector<TreeItem*>& items) const;
+
+		/** Sort one sibling group without changing its stored order. */
+		void sort_siblings(Vector<TreeItem*>& siblings) const;
+
+		/** Compare two items using the active column and sort direction. */
+		int32_t compare_items(TreeItem* left, TreeItem* right) const;
 		
 		/** Remove an item and its descendant subtree. */
 		void remove_subtree(TreeItem* item);
@@ -189,10 +227,14 @@ namespace berialdraw
 			Column() : resizable(true) {}
 
 			uint64_t id = 0;
+			/** Stable index used to find this column's values in TreeItem cells. */
+			uint32_t cell_index = 0;
 			String title;
 			Dim width = 0;
 			Dim min_width = 0;
 			Dim max_width = UINT32_MAX;
+			SortMode sort_mode = SortMode::AUTO;
+			SortFunction sort_function;
 			/** Whether the user can resize this column. */
 			bool resizable;
 		};
@@ -226,6 +268,21 @@ namespace berialdraw
 		
 		/** Suppress runtime notifications while restoring serialized state. */
 		bool m_deserializing;
+
+		/** Column being dragged and the pointer's initial horizontal position. */
+		uint64_t m_drag_column_id = 0;
+		Coord m_drag_start_x = 0;
+		bool m_drag_started : 1;
+
+		/** Active sort column and direction; source sibling vectors remain unchanged. */
+		enum class SortDirection : uint8_t
+		{
+			NONE,
+			ASCENDING,
+			DESCENDING
+		};
+		uint64_t m_sort_column_id = 0;
+		SortDirection m_sort_direction = SortDirection::NONE;
 		
 		friend class TreeItem;
 /// @endcond

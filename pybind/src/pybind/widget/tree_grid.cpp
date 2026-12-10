@@ -179,6 +179,12 @@ namespace
 
 void bind_tree_grid(pybind11::module_& m)
 {
+	pybind11::enum_<berialdraw::TreeGrid::SortMode>(m, "TreeGridSortMode")
+		.value("AUTO", berialdraw::TreeGrid::SortMode::AUTO)
+		.value("TEXT", berialdraw::TreeGrid::SortMode::TEXT)
+		.value("NUMBER_COMMA", berialdraw::TreeGrid::SortMode::NUMBER_COMMA)
+		.value("NUMBER_DOT", berialdraw::TreeGrid::SortMode::NUMBER_DOT);
+
 	pybind11::class_<berialdraw::TreeGrid, berialdraw::ScrollableContent, berialdraw::TextStyle, berialdraw::TreeGridStyle,
 		std::unique_ptr<berialdraw::TreeGrid, pybind11::nodelete>>(m, "TreeGrid")
 		.def(pybind11::init<berialdraw::Widget*>(),
@@ -196,6 +202,69 @@ void bind_tree_grid(pybind11::module_& m)
 			pybind11::arg("min_width"),
 			pybind11::arg("max_width"),
 			pybind11::arg("resizable") = true)
+		.def("move_column", &berialdraw::TreeGrid::move_column,
+			pybind11::arg("column_id"),
+			pybind11::arg("display_index"),
+			"Move a column to a new zero-based display index.")
+		.def("sort_mode",
+			[](const berialdraw::TreeGrid& self, uint64_t column_id)
+			{
+				return self.sort_mode(column_id);
+			},
+			pybind11::arg("column_id"),
+			"Return the configured sort mode for a column.")
+		.def("sort_mode",
+			[](berialdraw::TreeGrid& self, uint64_t column_id, berialdraw::TreeGrid::SortMode mode)
+			{
+				if (!self.sort_mode(column_id, mode))
+				{
+					throw pybind11::value_error("Unknown TreeGrid column identifier");
+				}
+			},
+			pybind11::arg("column_id"),
+			pybind11::arg("mode"),
+			"Set a column sort mode and remove any custom sort function.")
+		.def("sort_function",
+			[](berialdraw::TreeGrid& self, uint64_t column_id, pybind11::object callback)
+			{
+				if (!callback.is_none() && !PyCallable_Check(callback.ptr()))
+				{
+					throw pybind11::type_error("sort_function must be callable or None");
+				}
+				if (callback.is_none())
+				{
+					if (!self.sort_function(column_id, berialdraw::TreeGrid::SortFunction()))
+					{
+						throw pybind11::value_error("Unknown TreeGrid column identifier");
+					}
+				}
+				else
+				{
+					pybind11::function function = pybind11::reinterpret_borrow<pybind11::function>(callback);
+					berialdraw::TreeGrid::SortFunction comparator =
+						[function](uint64_t sorted_column, const berialdraw::String& left,
+							const berialdraw::String& right)
+						{
+							pybind11::gil_scoped_acquire acquire;
+							pybind11::object result = function(sorted_column,
+								std::string(left.c_str()), std::string(right.c_str()));
+							if (!pybind11::isinstance<pybind11::int_>(result) ||
+								pybind11::isinstance<pybind11::bool_>(result))
+							{
+								throw pybind11::type_error("sort_function must return a negative, zero, or positive integer");
+							}
+							return pybind11::cast<int32_t>(result);
+						};
+					if (!self.sort_function(column_id, comparator))
+					{
+						throw pybind11::value_error("Unknown TreeGrid column identifier");
+					}
+				}
+			},
+			pybind11::arg("column_id"),
+			pybind11::arg("callback"),
+			"Set a comparator for a column, or pass None to use its configured sort mode. "
+			"The callback receives (column_id, left_value, right_value) and returns an integer.")
 		.def_property("hierarchy_column",
 			[](const berialdraw::TreeGrid& self) { return self.hierarchy_column(); },
 			[](berialdraw::TreeGrid& self, uint64_t column_id)

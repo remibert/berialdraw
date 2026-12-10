@@ -45,30 +45,59 @@ TreeItem* TreeItem::insert_child(int index, const String& value)
 	return result;
 }
 
+// Return a data-cell value by its stable column identifier
 const String& TreeItem::cell(uint64_t column_id) const
 {
 	const String* result = &String::empty;
-	if (m_owner)
+	if (m_owner && column_id != m_owner->hierarchy_column())
 	{
-		int32_t index = m_owner->column_index(column_id);
-		if (index >= 0 && (uint64_t)index < m_cells.size() && column_id != m_owner->hierarchy_column())
+		int32_t column = m_owner->column_index(column_id);
+		if (column >= 0)
 		{
-			result = &m_cells[(int32_t)index];
+			uint32_t cell_index = m_owner->m_columns[column].cell_index;
+			if (cell_index < m_cells.size())
+			{
+				result = &m_cells[(int32_t)cell_index];
+			}
 		}
 	}
 	return *result;
 }
 
+// Set a data-cell value by its stable column identifier
 void TreeItem::cell(uint64_t column_id, const String& value)
 {
-	if (m_owner)
+	if (m_owner && column_id != m_owner->hierarchy_column())
 	{
-		int32_t index = m_owner->column_index(column_id);
-		if (index >= 0 && (uint64_t)index < m_cells.size() && column_id != m_owner->hierarchy_column())
+		int32_t column = m_owner->column_index(column_id);
+		if (column >= 0)
 		{
-			m_cells[index] = value;
-			UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
+			uint32_t cell_index = m_owner->m_columns[column].cell_index;
+			if (cell_index < m_cells.size())
+			{
+				m_cells[(int32_t)cell_index] = value;
+				if (m_owner->m_sort_direction != TreeGrid::SortDirection::NONE &&
+					m_owner->m_sort_column_id == column_id)
+				{
+					UIManager::invalidator()->dirty(m_owner, Invalidator::GEOMETRY);
+				}
+				else
+				{
+					UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
+				}
+			}
 		}
+	}
+}
+
+// Invalidate sorted row order when the hierarchy label changes
+void TreeItem::on_text_changed(const String& previous_text)
+{
+	TextStyle::on_text_changed(previous_text);
+	if (m_owner && m_owner->m_sort_direction != TreeGrid::SortDirection::NONE &&
+		m_owner->m_sort_column_id == m_owner->hierarchy_column())
+	{
+		UIManager::invalidator()->dirty(m_owner, Invalidator::GEOMETRY);
 	}
 }
 
@@ -156,9 +185,9 @@ void TreeItem::serialize(JsonIterator& it)
 	JsonIterator cells = it[StyleNames::TREEITEM_CELLS];
 	if (m_owner)
 	{
-		for (uint32_t index = 0; index < m_cells.size(); index++)
+		for (uint32_t index = 0; index < m_owner->column_count(); index++)
 		{
-			cells[(int32_t)index] = m_cells[(int32_t)index];
+			cells[(int32_t)index] = cell(m_owner->column_id(index));
 		}
 	}
 	JsonIterator children = it[StyleNames::TREEITEM_CHILDREN];
@@ -193,9 +222,9 @@ void TreeItem::unserialize(JsonIterator& it)
 	JsonIterator cells = it[StyleNames::TREEITEM_CELLS];
 	if (m_owner)
 	{
-		for (uint32_t index = 0; index < m_cells.size(); index++)
+		for (uint32_t index = 0; index < m_owner->column_count(); index++)
 		{
-			m_cells[(int32_t)index] = cells[(int32_t)index] | "";
+			cell(m_owner->column_id(index), cells[(int32_t)index] | "");
 		}
 		JsonIterator children = it[StyleNames::TREEITEM_CHILDREN];
 		for (int32_t index = 0; index < children.count(); index++)

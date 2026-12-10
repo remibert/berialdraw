@@ -26,6 +26,8 @@ void TreeGridStyle::serialize(JsonIterator& it)
 	it[StyleNames::TREEGRID_HEADER_HEIGHT] = (int64_t)(m_header_height >> 6);
 	it[StyleNames::TREEGRID_CELL_SPACING] = (int64_t)(m_cell_spacing >> 6);
 	m_header_text_padding.serialize(StyleNames::TREEGRID_HEADER_TEXT_PADDING, it);
+	it[StyleNames::TREEGRID_SORT_ASCENDING_ICON] = m_sort_ascending_icon;
+	it[StyleNames::TREEGRID_SORT_DESCENDING_ICON] = m_sort_descending_icon;
 	it[StyleNames::TREEGRID_HEADER_COLOR] = (int64_t)m_header_color;
 	it[StyleNames::TREEGRID_ALTERNATING_ROW_COLOR_1] = (int64_t)m_alternating_row_color1;
 	it[StyleNames::TREEGRID_ALTERNATING_ROW_COLOR_2] = (int64_t)m_alternating_row_color2;
@@ -54,6 +56,8 @@ void TreeGridStyle::unserialize(JsonIterator& it)
 	m_header_height = (Dim)(it[StyleNames::TREEGRID_HEADER_HEIGHT] | (int64_t)(m_header_height >> 6)) << 6;
 	m_cell_spacing = (Dim)(it[StyleNames::TREEGRID_CELL_SPACING] | (int64_t)(m_cell_spacing >> 6)) << 6;
 	m_header_text_padding.unserialize(StyleNames::TREEGRID_HEADER_TEXT_PADDING, it);
+	m_sort_ascending_icon = it[StyleNames::TREEGRID_SORT_ASCENDING_ICON] | m_sort_ascending_icon;
+	m_sort_descending_icon = it[StyleNames::TREEGRID_SORT_DESCENDING_ICON] | m_sort_descending_icon;
 	m_header_color = (uint32_t)(it[StyleNames::TREEGRID_HEADER_COLOR] | (int64_t)m_header_color);
 	m_alternating_row_color1 = (uint32_t)(it[StyleNames::TREEGRID_ALTERNATING_ROW_COLOR_1] | (int64_t)m_alternating_row_color1);
 	m_alternating_row_color2 = (uint32_t)(it[StyleNames::TREEGRID_ALTERNATING_ROW_COLOR_2] | (int64_t)m_alternating_row_color2);
@@ -78,6 +82,8 @@ void TreeGridStyle::set(const TreeGridStyle& other)
 		m_header_height = other.m_header_height;
 		m_cell_spacing = other.m_cell_spacing;
 		m_header_text_padding = other.m_header_text_padding;
+		m_sort_ascending_icon = other.m_sort_ascending_icon;
+		m_sort_descending_icon = other.m_sort_descending_icon;
 		m_header_color = other.m_header_color;
 		m_alternating_row_color1 = other.m_alternating_row_color1;
 		m_alternating_row_color2 = other.m_alternating_row_color2;
@@ -137,6 +143,20 @@ void TreeGridStyle::header_text_padding(const Margin& padding)
 {
 	UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
 	m_header_text_padding = padding;
+}
+
+// Set the icon displayed for ascending column sorting
+void TreeGridStyle::sort_ascending_icon(const String& icon)
+{
+	UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
+	m_sort_ascending_icon = icon;
+}
+
+// Set the icon displayed for descending column sorting
+void TreeGridStyle::sort_descending_icon(const String& icon)
+{
+	UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
+	m_sort_descending_icon = icon;
 }
 
 void TreeGridStyle::header_color(uint32_t color)

@@ -86,6 +86,9 @@ namespace berialdraw
 		
 		/** Handle clicks that expand or select this row. */
 		void on_click(Widget* widget, const ClickEvent& event);
+
+		/** Invalidate sorted row order when the hierarchy label changes. */
+		void on_text_changed(const String& previous_text) override;
 		
 		/** Draw aligned text clipped to the given region. */
 		void paint_text(Region& region, const String& value, const Area& area, uint32_t color, Align align);
