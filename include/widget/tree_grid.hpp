@@ -15,10 +15,10 @@ namespace berialdraw
 	 * Sorting applies independently to each sibling group and never changes the
 	 * underlying insertion order.
 	 *
-	 * TreeGrid owns all its items. The logical parent/child links exposed by
-	 * TreeItem do not transfer ownership.
+	 * TreeGrid owns all its data items. Item values remain unformatted; the
+	 * shared TreeGrid text and item styles control their visual presentation.
 	 */
-	class TreeGrid : public ScrollableContent, public TextStyle, public TreeGridStyle
+	class TreeGrid : public ScrollableContent, public TextStyle, public TreeGridStyle, public TreeItemStyle
 	{
 	public:
 		/** Automatic, text, or decimal-separator-specific column sorting. */
@@ -49,6 +49,9 @@ namespace berialdraw
 
 		/** Move a column to a new display index; return false for an unknown column or invalid index. */
 		bool move_column(uint64_t column_id, int32_t display_index);
+
+		/** Mark the flattened row projection and row metrics for rebuild. */
+		void invalidate_projection();
 
 		/** Set the sorting mode for a column and clear any custom comparator. */
 		bool sort_mode(uint64_t column_id, SortMode mode);
@@ -139,7 +142,7 @@ namespace berialdraw
 		/** Restore style, columns, sort state, and the hierarchical item model. */
 		void unserialize(JsonIterator& it) override;
 		
-		/** Direct child widgets are stored flat under TreeGrid; hierarchy is logical. */
+		/** Custom child widgets are stored flat; TreeItem nodes are data-only. */
 		Widget* get_parent_for_child() override { return this; }
 
 /// @cond DOXYGEN_IGNORE
@@ -154,10 +157,16 @@ namespace berialdraw
 	protected:
 		/** Lay out the fixed header and scrollable item rows. */
 		void place(const Area& area, bool in_layout) override;
+
+		/** Place only rows intersecting the scroll viewport and its overscan. */
+		void place_scroll_children(const Area& area) override;
 		
 		/** Draw column headers and visible item rows. */
 		void paint(const Region& parent_region) override;
-		
+
+		/** Paint only rows currently placed in the viewport. */
+		void paint_scroll_children(const Region& region) override;
+
 		/** Draw fixed content layered over the scrolling rows. */
 		void paint_content_overlay(const Region& region) override;
 		
@@ -196,11 +205,46 @@ namespace berialdraw
 		/** Append an item and its expanded descendants in display order. */
 		void append_visible(TreeItem* item, Vector<TreeItem*>& items) const;
 
+		/** Build the flattened expanded-row projection. */
+		Vector<TreeItem*> build_visible_items() const;
+
+		/** Return all nodes in the model, including collapsed descendants. */
+		Vector<TreeItem*> all_items() const;
+
+		/** Rebuild the row projection and cumulative row metrics when invalidated. */
+		void ensure_projection() const;
+
 		/** Sort one sibling group without changing its stored order. */
 		void sort_siblings(Vector<TreeItem*>& siblings) const;
 
 		/** Compare two items using the active column and sort direction. */
 		int32_t compare_items(TreeItem* left, TreeItem* right) const;
+
+		/** Measure text with the TreeGrid's shared row font. */
+		Size measure_text_size_q6(const String& value) const;
+
+		/** Return the width reserved for row expander icons. */
+		Dim expander_slot_width_q6() const;
+
+		/** Return the width reserved for an item's icon. */
+		Dim icon_slot_width_q6(TreeItem* item) const;
+
+		/** Resolve the icon to display for an item. */
+		String resolved_icon(const TreeItem* item) const;
+
+		/** Return the row height for an item. */
+		Dim row_height_q6(TreeItem* item) const;
+
+		/** Paint one data node into its visible row. */
+		void paint_item(TreeItem* item, const Area& area, const Region& region);
+
+		/** Find the visible item under a pointer position. */
+		TreeItem* item_at(const Point& position) const;
+
+		/** Return the screen-space area for a projected row. */
+		Area item_area(const TreeItem* item) const;
+		/** Return the screen-space area using a known projection index. */
+		Area item_area(const TreeItem* item, uint32_t projection_index) const;
 		
 		/** Remove an item and its descendant subtree. */
 		void remove_subtree(TreeItem* item);
@@ -219,6 +263,15 @@ namespace berialdraw
 		
 		/** Draw aligned text clipped to the given region. */
 		void draw_text(const Region& region, const String& text, const Area& area, uint32_t color, Align align);
+
+		/** Handle clicks on a data row. */
+		void on_item_click(TreeItem* item, const ClickEvent& event);
+
+		/** Invalidate row metrics when shared font metrics change. */
+		void on_text_metrics_changed() override;
+
+		/** Invalidate row metrics when shared item icon styles change. */
+		void on_tree_item_metrics_changed() override;
 	
 		/** Column configuration and current display width. */
 		struct Column
@@ -237,6 +290,14 @@ namespace berialdraw
 			SortFunction sort_function;
 			/** Whether the user can resize this column. */
 			bool resizable;
+		};
+
+		/** A model node and its index in the current visible projection. */
+		struct VisibleRow
+		{
+			VisibleRow(TreeItem* node, uint32_t index) : item(node), projection_index(index) {}
+			TreeItem* item;
+			uint32_t projection_index;
 		};
 
 		/** Columns in display order. */
@@ -260,6 +321,25 @@ namespace berialdraw
 		
 		/** Item queued to be scrolled into view after layout. */
 		TreeItem* m_pending_scroll_item = nullptr;
+
+		/** Cached expanded rows, row offsets, and heights. */
+		mutable Vector<TreeItem*> m_projection_items;
+		mutable Vector<uint64_t> m_projection_offsets;
+		mutable Vector<Dim> m_projection_heights;
+		mutable uint64_t m_projection_height = 0;
+		mutable bool m_projection_dirty = true;
+		Vector<VisibleRow> m_placed_items;
+		mutable Dim m_cached_expander_slot_width_q6 = 0;
+		mutable Font* m_cached_expander_font = nullptr;
+		mutable String m_cached_expanded_icon;
+		mutable String m_cached_collapsed_icon;
+		mutable bool m_expander_slot_cache_valid = false;
+		mutable Font* m_cached_node_icon_font = nullptr;
+		mutable Dim m_cached_folder_icon_width_q6 = 0;
+		mutable Dim m_cached_folder_icon_height_q6 = 0;
+		mutable Dim m_cached_leaf_icon_width_q6 = 0;
+		mutable Dim m_cached_leaf_icon_height_q6 = 0;
+		mutable bool m_node_icon_metrics_valid = false;
 		
 		/** Active column resize operation and its starting geometry. */
 		int32_t m_resize_column = -1;

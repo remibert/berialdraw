@@ -47,6 +47,16 @@ void TreeGrid::test1()
 	child->cell(type_column, "file");
 	assert(child->cell(type_column) == "file");
 	assert(child->cell(hierarchy_column_id).size() == 0);
+	assert(tree->visible_items().size() == 5);
+	child->hidden(true);
+	assert(tree->visible_items().size() == 4);
+	child->hidden(false);
+	assert(tree->visible_items().size() == 5);
+	tree->show_icons(true);
+	assert(tree->m_projection_dirty);
+	tree->show_icons(false);
+	tree->visible_items();
+
 	assert(tree->move_column(type_column, 0));
 	assert(tree->column_id(0) == type_column);
 	assert(tree->column_id(1) == id_column);
@@ -326,10 +336,10 @@ void TreeGrid::test4()
 	uint64_t name_column = tree->add_column("Name", 100, 80, 140);
 	tree->add_column("Type", 120, 0, 180);
 	tree->hierarchy_column(name_column);
+	tree->font_size(30);
+	tree->collapsed_icon("MMMMMMMMMMMMMMMM");
 
 	TreeItem* root = tree->append("root");
-	root->font_size(30);
-	root->collapsed_icon("MMMMMMMMMMMMMMMM");
 	TreeItem* disabled_parent = root->append_child("disabled");
 	disabled_parent->enabled(false);
 	TreeItem* enabled_child = root->append_child("enabled");
@@ -341,7 +351,8 @@ void TreeGrid::test4()
 	}
 
 	UIManager::desktop()->dispatch("$(ui.tests)/out/tree_grid4_1.svg");
-	assert(root->expander_slot_width_q6() > (100 << 6));
+	assert(tree->m_placed_items.size() < tree->visible_items().size());
+	assert(tree->expander_slot_width_q6() > (100 << 6));
 
 	Point min_position;
 	Point max_position;
@@ -351,34 +362,39 @@ void TreeGrid::test4()
 
 	Region region(tree->foreclip());
 	Point root_position;
-	root_position.set_q6(root->foreclip().x_q6() + (20 << 6),
-		root->foreclip().y_q6() + (root->foreclip().height_q6() >> 1));
+	Area root_area = tree->item_area(root);
+	root_position.set_q6(root_area.x_q6() + (20 << 6),
+		root_area.y_q6() + (root_area.height_q6() >> 1));
 	Point child_position;
-	child_position.set_q6(enabled_child->foreclip().x_q6() + (20 << 6),
-		enabled_child->foreclip().y_q6() + (enabled_child->foreclip().height_q6() >> 1));
-	assert(tree->hovered(region, root_position) == root);
-	assert(tree->hovered(region, child_position) == enabled_child);
+	Area child_area = tree->item_area(enabled_child);
+	child_position.set_q6(child_area.x_q6() + (20 << 6),
+		child_area.y_q6() + (child_area.height_q6() >> 1));
+	assert(tree->hovered(region, root_position) == tree);
+	assert(tree->item_at(root_position) == root);
+	assert(tree->hovered(region, child_position) == tree);
+	assert(tree->item_at(child_position) == enabled_child);
 
 	Point indicator_position;
-	indicator_position.set_q6(root->foreclip().x_q6() + (5 << 6),
-		root->foreclip().y_q6() + (root->foreclip().height_q6() >> 1));
-	ClickEvent indicator_click(indicator_position, root);
-	root->on_click(root, indicator_click);
+	indicator_position.set_q6(root_area.x_q6() + (5 << 6),
+		root_area.y_q6() + (root_area.height_q6() >> 1));
+	ClickEvent indicator_click(indicator_position, tree);
+	tree->on_click(tree, indicator_click);
 	assert(!root->expanded());
-	root->on_click(root, indicator_click);
+	tree->on_click(tree, indicator_click);
 	assert(root->expanded());
 
 	Point item_position;
-	item_position.set_q6(leaf->foreclip().x_q6() + (60 << 6),
-		leaf->foreclip().y_q6() + (leaf->foreclip().height_q6() >> 1));
-	ClickEvent item_click(item_position, leaf);
+	Area leaf_area = tree->item_area(leaf);
+	item_position.set_q6(leaf_area.x_q6() + (60 << 6),
+		leaf_area.y_q6() + (leaf_area.height_q6() >> 1));
+	ClickEvent item_click(item_position, tree);
 	tree->selection_mode(ListSelectionMode::LIST_MULTI_SELECTION);
-	leaf->on_click(leaf, item_click);
+	tree->on_click(tree, item_click);
 	assert(leaf->selected());
-	leaf->on_click(leaf, item_click);
+	tree->on_click(tree, item_click);
 	assert(!leaf->selected());
 	tree->selection_mode(ListSelectionMode::LIST_SINGLE_SELECTION);
-	leaf->on_click(leaf, item_click);
+	tree->on_click(tree, item_click);
 	assert(tree->selected_item() == leaf);
 
 	Coord header_x = tree->m_foreclip.x_q6() + (Coord)tree->padding().left_q6() +
@@ -424,6 +440,43 @@ void TreeGrid::test4()
 	tree->on_key(tree, down);
 	assert(tree->m_focused_item == enabled_child);
 
+	auto focused_index = [tree]()
+	{
+		Vector<TreeItem*> visible = tree->visible_items();
+		int32_t result = -1;
+		for (uint32_t index = 0; index < visible.size(); index++)
+		{
+			if (visible[(int32_t)index] == tree->m_focused_item)
+			{
+				result = (int32_t)index;
+				break;
+			}
+		}
+		return result;
+	};
+	int32_t page_start_index = focused_index();
+	KeyEvent page_down((wchar_t)ReservedKey::KEY_PAGE_DOWN, KeyEvent::KEY_DOWN);
+	tree->on_key(tree, page_down);
+	assert(focused_index() > page_start_index);
+	int32_t page_down_index = focused_index();
+	KeyEvent page_up((wchar_t)ReservedKey::KEY_PAGE_UP, KeyEvent::KEY_DOWN);
+	tree->on_key(tree, page_up);
+	assert(focused_index() < page_down_index);
+
+	KeyEvent home((wchar_t)ReservedKey::KEY_HOME, KeyEvent::KEY_DOWN);
+	tree->on_key(tree, home);
+	assert(tree->m_focused_item == root);
+	KeyEvent end((wchar_t)ReservedKey::KEY_END, KeyEvent::KEY_DOWN);
+	tree->on_key(tree, end);
+	assert(tree->m_focused_item == last);
+	assert(tree->selected_item() == last);
+	int32_t end_index = focused_index();
+	tree->on_key(tree, page_up);
+	int32_t page_up_from_end_index = focused_index();
+	assert(page_up_from_end_index < end_index);
+	tree->on_key(tree, page_down);
+	assert(focused_index() > page_up_from_end_index);
+
 	root->expanded(false);
 	tree->m_focused_item = root;
 	KeyEvent right((wchar_t)ReservedKey::KEY_RIGHT, KeyEvent::KEY_DOWN);
@@ -461,9 +514,10 @@ void TreeGrid::test4()
 
 	UIManager::desktop()->dispatch("$(ui.tests)/out/tree_grid4.svg");
 
-	root->icon("$<'path':'.0,0;.256,0;.256,256;.0,0;~;','size':{'width':50,'height':50},'align':'center'>");
-	assert(root->content_size().height_q6() >= (50 << 6));
-	assert(root->icon_slot_width_q6() == (50 << 6));
+	tree->show_icons(true);
+	tree->folder_open_icon("$<'path':'.0,0;.256,0;.256,256;.0,0;~;','size':{'width':50,'height':50},'align':'center'>");
+	assert(tree->row_height_q6(root) >= (50 << 6));
+	assert(tree->icon_slot_width_q6(root) == (50 << 6));
 
 	uint64_t last_column_id = tree->column_id(tree->column_count() - 1);
 	Coord last_boundary = header_x;
@@ -549,6 +603,15 @@ void TreeGrid::test4()
 	bool in_layout = false;
 	tree->place(layout_area, in_layout);
 	assert(tree->m_pending_scroll_item == nullptr);
+	bool last_item_placed = false;
+	for (uint32_t index = 0; index < tree->m_placed_items.size(); index++)
+	{
+		if (tree->m_placed_items[(int32_t)index].item == last)
+		{
+			last_item_placed = true;
+		}
+	}
+	assert(last_item_placed);
 	UIManager::notifier()->dispatch();
 	assert(tree->scroll_position().y_q6() > 0);
 }

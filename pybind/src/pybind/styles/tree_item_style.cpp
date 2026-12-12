@@ -6,6 +6,9 @@ void bind_tree_item_style(pybind11::module_& m)
 		.def_property("show_icons",
 			[](const berialdraw::TreeItemStyle& self) { return self.show_icons(); },
 			[](berialdraw::TreeItemStyle& self, bool value) { self.show_icons(value); })
+		.def_property("row_text_color",
+			[](const berialdraw::TreeItemStyle& self) { return self.row_text_color(); },
+			[](berialdraw::TreeItemStyle& self, uint32_t value) { self.row_text_color(value); })
 		.def_property("folder_open_icon",
 			[](const berialdraw::TreeItemStyle& self)
 			{

@@ -24,6 +24,9 @@ void bind_tree_grid_style(pybind11::module_& m)
 		.def_property("header_text_padding",
 			[](const berialdraw::TreeGridStyle& self) { return self.header_text_padding(); },
 			[](berialdraw::TreeGridStyle& self, const berialdraw::Margin& value) { self.header_text_padding(value); })
+		.def_property("row_padding",
+			[](const berialdraw::TreeGridStyle& self) { return self.row_padding(); },
+			[](berialdraw::TreeGridStyle& self, const berialdraw::Margin& value) { self.row_padding(value); })
 		.def_property("sort_ascending_icon",
 			[](const berialdraw::TreeGridStyle& self) { return std::string(self.sort_ascending_icon().c_str()); },
 			[](berialdraw::TreeGridStyle& self, const std::string& value)

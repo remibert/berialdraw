@@ -303,8 +303,8 @@ void ScrollableContent::place(const Area & area, bool in_layout)
 	// Set the scroll area to calculate the position of all widgets in the scrolled content
 	Area scroll_area(scroll_position, scroll_size);
 
-	// Place all children in scrolled area
-	Widget::place(scroll_area, false);
+	// Place children in scrolled area
+	place_scroll_children(scroll_area);
 
 	// Recompute content size after flow layouts have placed their children.
 	Size updated_scroll_size(m_scroll_size);
@@ -325,12 +325,24 @@ void ScrollableContent::place(const Area & area, bool in_layout)
 
 		updated_scroll_position.move(m_contentclip.position());
 		Area updated_scroll_area(updated_scroll_position, updated_scroll_size);
-		Widget::place(updated_scroll_area, false);
+		place_scroll_children(updated_scroll_area);
 	}
 
 	// Restore viewport
 	m_backclip = backclip;
 	m_foreclip = foreclip;
+}
+
+// Place all children in the scrollable content area
+void ScrollableContent::place_scroll_children(const Area& area)
+{
+	Widget::place(area, false);
+}
+
+// Paint all children in the scrollable content area
+void ScrollableContent::paint_scroll_children(const Region& region)
+{
+	Widget::paint(region);
 }
 
 /** Paint on screen memory the content of this widget */
@@ -380,7 +392,7 @@ void ScrollableContent::paint(const Region & parent_region)
 			UIManager::renderer()->region(scroll_region);
 			paint_content_overlay(scroll_region);
 			UIManager::renderer()->region(scroll_region);
-			Widget::paint(scroll_region);
+			paint_scroll_children(scroll_region);
 		}
 
 		// Paint scroll bar
@@ -586,7 +598,7 @@ void ScrollableContent::paint_scrollbar_thumb_internal(bool is_vertical, const S
 		{
 			scroll_pos = content_scroll_range;
 		}
-		thumb_position = (scroll_pos * available_track) / content_scroll_range;
+		thumb_position = (Dim)(((uint64_t)scroll_pos * available_track) / content_scroll_range);
 	}
 
 	// Build scrollbar area

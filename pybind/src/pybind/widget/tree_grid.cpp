@@ -25,7 +25,6 @@ namespace
 		std::string label;
 		std::vector<std::string> cells;
 		std::vector<TreeGridDataRow> children;
-		bool show_icons = false;
 	};
 
 	void validate_fields(const pybind11::dict& values, const std::unordered_set<std::string>& allowed_fields,
@@ -141,17 +140,6 @@ namespace
 			}
 		}
 
-		pybind11::str show_icons_key("show_icons");
-		if (row.contains(show_icons_key))
-		{
-			pybind11::object show_icons = pybind11::reinterpret_borrow<pybind11::object>(row[show_icons_key]);
-			if (!pybind11::isinstance<pybind11::bool_>(show_icons))
-			{
-				throw pybind11::type_error(context + ".show_icons must be a boolean");
-			}
-			result.show_icons = pybind11::cast<bool>(show_icons);
-		}
-
 		pybind11::str children_key("children");
 		if (row.contains(children_key))
 		{
@@ -185,7 +173,8 @@ void bind_tree_grid(pybind11::module_& m)
 		.value("NUMBER_COMMA", berialdraw::TreeGrid::SortMode::NUMBER_COMMA)
 		.value("NUMBER_DOT", berialdraw::TreeGrid::SortMode::NUMBER_DOT);
 
-	pybind11::class_<berialdraw::TreeGrid, berialdraw::ScrollableContent, berialdraw::TextStyle, berialdraw::TreeGridStyle,
+	pybind11::class_<berialdraw::TreeGrid, berialdraw::ScrollableContent, berialdraw::TextStyle,
+		berialdraw::TreeGridStyle, berialdraw::TreeItemStyle,
 		std::unique_ptr<berialdraw::TreeGrid, pybind11::nodelete>>(m, "TreeGrid")
 		.def(pybind11::init<berialdraw::Widget*>(),
 			pybind11::return_value_policy::reference_internal,
@@ -324,9 +313,9 @@ void bind_tree_grid(pybind11::module_& m)
 					validate_fields(column_data, allowed_column_fields, context);
 					TreeGridDataColumn column;
 					column.key = required_string(column_data, "key", context);
-					if (column.key.empty() || column.key == "children" || column.key == "show_icons")
+					if (column.key.empty() || column.key == "children")
 					{
-						throw pybind11::value_error(context + ".key must be non-empty and cannot be 'children' or 'show_icons'");
+						throw pybind11::value_error(context + ".key must be non-empty and cannot be 'children'");
 					}
 					column.title = required_string(column_data, "title", context);
 					column.has_width = optional_width(column_data, "width", context, column.width);
@@ -359,7 +348,7 @@ void bind_tree_grid(pybind11::module_& m)
 					throw pybind11::value_error("data.hierarchy must match a column key");
 				}
 
-				std::unordered_set<std::string> allowed_row_fields = { "children", "show_icons" };
+				std::unordered_set<std::string> allowed_row_fields = { "children" };
 				for (const TreeGridDataColumn& column : columns)
 				{
 					allowed_row_fields.insert(column.key);
@@ -399,7 +388,6 @@ void bind_tree_grid(pybind11::module_& m)
 					{
 						throw std::runtime_error("Failed to create a TreeGrid item");
 					}
-					item->show_icons(row.show_icons);
 					for (size_t index = 0; index < columns.size(); index++)
 					{
 						if (index != hierarchy_index->second)

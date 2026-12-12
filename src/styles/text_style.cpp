@@ -67,6 +67,7 @@ void TextStyle::set(const TextStyle & other)
 		{
 			on_text_changed(previous_text);
 		}
+		on_text_metrics_changed();
 	}
 }
 
@@ -74,6 +75,11 @@ void TextStyle::set(const TextStyle & other)
 void TextStyle::on_text_changed(const String & previous_text)
 {
 	(void)previous_text;
+}
+
+// Notify derived widgets when font metrics change
+void TextStyle::on_text_metrics_changed()
+{
 }
 
 Style * TextStyle::create()
@@ -107,6 +113,7 @@ void TextStyle::font_familly(const char * font_familly_)
 	UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
 	m_font_modified = 1;
 	m_font_familly = font_familly_;
+	on_text_metrics_changed();
 }
 
 /** Set the font size */
@@ -115,6 +122,7 @@ void TextStyle::font_size(const Size & font_size_)
 	UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
 	m_font_modified = 1;
 	m_font_size = font_size_;
+	on_text_metrics_changed();
 }
 
 /** Set the font size with width and height */
@@ -130,6 +138,7 @@ void TextStyle::font_size(Dim w, Dim h)
 	{
 		m_font_size.set(w,h);
 	}
+	on_text_metrics_changed();
 }
 
 /** Set the font size with a precision of 64th of a pixel */
@@ -138,10 +147,11 @@ void TextStyle::font_size_q6(Dim w, Dim h)
 	UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
 	m_font_modified = 1;
 	m_font_size.set_q6(w,h);
+	on_text_metrics_changed();
 }
 
 /** Select font */
-void TextStyle::select_font()
+void TextStyle::select_font() const
 {
 	if(m_font.get())
 	{

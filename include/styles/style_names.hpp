@@ -133,6 +133,7 @@ namespace berialdraw
 		static constexpr char TREEGRID_HEADER_HEIGHT[] = "header_height";
 		static constexpr char TREEGRID_CELL_SPACING[] = "cell_spacing";
 		static constexpr char TREEGRID_HEADER_TEXT_PADDING[] = "header_text_padding";
+		static constexpr char TREEGRID_ROW_PADDING[] = "row_padding";
 		static constexpr char TREEGRID_SORT_ASCENDING_ICON[] = "sort_ascending_icon";
 		static constexpr char TREEGRID_SORT_DESCENDING_ICON[] = "sort_descending_icon";
 		static constexpr char TREEGRID_HEADER_COLOR[] = "header_color";
@@ -157,6 +158,7 @@ namespace berialdraw
 		// TreeItem style
 		static constexpr char TREEITEM_SELECTED_COLOR[] = "selected_color";
 		static constexpr char TREEITEM_SELECTED_TEXT_COLOR[] = "selected_text_color";
+		static constexpr char TREEITEM_ROW_TEXT_COLOR[] = "row_text_color";
 		static constexpr char TREEITEM_HOVER_COLOR[] = "hover_color";
 		static constexpr char TREEITEM_HOVER_TEXT_COLOR[] = "hover_text_color";
 		static constexpr char TREEITEM_DISABLED_COLOR[] = "disabled_color";
@@ -177,6 +179,8 @@ namespace berialdraw
 		static constexpr char TREEITEM_TEXT[] = "text";
 		static constexpr char TREEITEM_EXPANDED[] = "expanded";
 		static constexpr char TREEITEM_SELECTED[] = "selected";
+		static constexpr char TREEITEM_ENABLED[] = "enabled";
+		static constexpr char TREEITEM_HIDDEN[] = "hidden";
 
 		// Calendar style
 		static constexpr char CALENDAR_DATE_YEAR[] = "year";

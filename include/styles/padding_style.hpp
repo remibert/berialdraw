@@ -54,6 +54,9 @@ namespace berialdraw
 
 	protected:
 /// @cond DOXYGEN_IGNORE
+		/** Notify derived widgets when their content padding changes. */
+		virtual void on_padding_changed();
+
 		Margin m_padding = {0,0,0,0};
 /// @endcond 
 	};

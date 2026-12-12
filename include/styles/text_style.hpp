@@ -58,7 +58,7 @@ namespace berialdraw
 		}
 
 		/** Select font */
-		void select_font();
+		void select_font() const;
 
 
 		/** Get the text value */
@@ -85,19 +85,22 @@ namespace berialdraw
 
 	protected:
 /// @cond DOXYGEN_IGNORE
+		/** Notify derived widgets when font metrics change. */
+		virtual void on_text_metrics_changed();
+
 		/** Notify derived text widgets when their content changes. */
 		virtual void on_text_changed(const String & previous_text);
 
 		uint32_t m_text_color   = 0xFF000000;
 		String  m_font_familly;
 		Size    m_font_size = {0,10};
-		FontPtr m_font;
+		mutable FontPtr m_font;
 		String  m_text;
 		Size    m_text_size = {0,0};
 
 		Margin m_padding = {0,0,0,0};
 		Align m_text_align;
-		unsigned int m_font_modified:1;
+		mutable unsigned int m_font_modified:1;
 		unsigned int m_text_modified:1;
 		unsigned int m_edit_modified:1;
 /// @endcond 

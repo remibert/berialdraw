@@ -6,10 +6,16 @@ TreeItemStyle::TreeItemStyle()
 {
 }
 
+// Notify derived widgets when node icon metrics change
+void TreeItemStyle::on_tree_item_metrics_changed()
+{
+}
+
 void TreeItemStyle::serialize(JsonIterator& it)
 {
 	it[StyleNames::TREEITEM_SELECTED_COLOR] = (int64_t)m_selected_color;
 	it[StyleNames::TREEITEM_SELECTED_TEXT_COLOR] = (int64_t)m_selected_text_color;
+	it[StyleNames::TREEITEM_ROW_TEXT_COLOR] = (int64_t)m_row_text_color;
 	it[StyleNames::TREEITEM_HOVER_COLOR] = (int64_t)m_hover_color;
 	it[StyleNames::TREEITEM_HOVER_TEXT_COLOR] = (int64_t)m_hover_text_color;
 	it[StyleNames::TREEITEM_DISABLED_COLOR] = (int64_t)m_disabled_color;
@@ -29,6 +35,7 @@ void TreeItemStyle::unserialize(JsonIterator& it)
 {
 	m_selected_color = (uint32_t)(it[StyleNames::TREEITEM_SELECTED_COLOR] | (int64_t)m_selected_color);
 	m_selected_text_color = (uint32_t)(it[StyleNames::TREEITEM_SELECTED_TEXT_COLOR] | (int64_t)m_selected_text_color);
+	m_row_text_color = (uint32_t)(it[StyleNames::TREEITEM_ROW_TEXT_COLOR] | (int64_t)m_row_text_color);
 	m_hover_color = (uint32_t)(it[StyleNames::TREEITEM_HOVER_COLOR] | (int64_t)m_hover_color);
 	m_hover_text_color = (uint32_t)(it[StyleNames::TREEITEM_HOVER_TEXT_COLOR] | (int64_t)m_hover_text_color);
 	m_disabled_color = (uint32_t)(it[StyleNames::TREEITEM_DISABLED_COLOR] | (int64_t)m_disabled_color);
@@ -56,6 +63,7 @@ void TreeItemStyle::set(const TreeItemStyle& other)
 	{
 		m_selected_color = other.m_selected_color;
 		m_selected_text_color = other.m_selected_text_color;
+		m_row_text_color = other.m_row_text_color;
 		m_hover_color = other.m_hover_color;
 		m_hover_text_color = other.m_hover_text_color;
 		m_disabled_color = other.m_disabled_color;
@@ -69,6 +77,7 @@ void TreeItemStyle::set(const TreeItemStyle& other)
 		m_folder_open_icon = other.m_folder_open_icon;
 		m_folder_closed_icon = other.m_folder_closed_icon;
 		m_leaf_icon = other.m_leaf_icon;
+		on_tree_item_metrics_changed();
 	}
 }
 
@@ -87,6 +96,13 @@ void TreeItemStyle::selected_text_color(uint32_t color)
 {
 	UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
 	m_selected_text_color = color;
+}
+
+// Set the default row text color
+void TreeItemStyle::row_text_color(uint32_t color)
+{
+	UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
+	m_row_text_color = color;
 }
 
 void TreeItemStyle::hover_color(uint32_t color)
@@ -147,22 +163,26 @@ void TreeItemStyle::show_icons(bool value)
 {
 	UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
 	m_show_icons = value;
+	on_tree_item_metrics_changed();
 }
 
 void TreeItemStyle::folder_open_icon(const String& icon)
 {
 	UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
 	m_folder_open_icon = icon;
+	on_tree_item_metrics_changed();
 }
 
 void TreeItemStyle::folder_closed_icon(const String& icon)
 {
 	UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
 	m_folder_closed_icon = icon;
+	on_tree_item_metrics_changed();
 }
 
 void TreeItemStyle::leaf_icon(const String& icon)
 {
 	UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
 	m_leaf_icon = icon;
+	on_tree_item_metrics_changed();
 }

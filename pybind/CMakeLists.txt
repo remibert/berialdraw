@@ -227,3 +227,14 @@ if(APPLE AND USE_COCOA_DEVICE)
 		MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_BINARY_DIR}/Info.plist
 	)
 endif()
+
+if(APPLE)
+	find_program(CODESIGN_EXECUTABLE codesign)
+	if(CODESIGN_EXECUTABLE)
+		add_custom_command(TARGET ${BD_PY11_LIB} POST_BUILD
+			COMMAND ${CODESIGN_EXECUTABLE} --force --sign - --timestamp=none "$<TARGET_FILE:${BD_PY11_LIB}>"
+			COMMENT "Ad-hoc signing pyberialdraw for macOS"
+			VERBATIM
+		)
+	endif()
+endif()

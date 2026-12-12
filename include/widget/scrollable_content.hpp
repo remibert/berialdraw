@@ -72,6 +72,12 @@ namespace berialdraw
 		/** Place all widget in area */
 		virtual void place(const Area& area, bool in_layout) override;
 
+		/** Place children in the scrollable content area. */
+		virtual void place_scroll_children(const Area& area);
+
+		/** Paint children in the scrollable content area. */
+		virtual void paint_scroll_children(const Region& region);
+
 		/** Return a fixed top inset that is excluded from the scrolling viewport. */
 		virtual Dim scroll_viewport_inset_top_q6() const { return 0; }
 

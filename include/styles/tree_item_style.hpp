@@ -31,6 +31,10 @@ namespace berialdraw
 		uint32_t selected_text_color() const { return m_selected_text_color; }
 		/** Set the selected row text color. */
 		void selected_text_color(uint32_t color);
+		/** Return the default row text color. */
+		uint32_t row_text_color() const { return m_row_text_color; }
+		/** Set the default row text color. */
+		void row_text_color(uint32_t color);
 		/** Return the hovered row background color. */
 		uint32_t hover_color() const { return m_hover_color; }
 		/** Set the hovered row background color. */
@@ -88,8 +92,12 @@ namespace berialdraw
 
 	protected:
 		/// @cond DOXYGEN_IGNORE
+		/** Notify derived widgets when node icons can change row metrics. */
+		virtual void on_tree_item_metrics_changed();
+
 		uint32_t m_selected_color = Color::TREE_ITEM_SELECTED_COLOR;
 		uint32_t m_selected_text_color = Color::TREE_ITEM_SELECTED_TEXT_COLOR;
+		uint32_t m_row_text_color = Color::TREE_ITEM_TEXT_COLOR;
 		uint32_t m_hover_color = Color::TREE_ITEM_HOVER_COLOR;
 		uint32_t m_hover_text_color = Color::TREE_ITEM_HOVER_TEXT_COLOR;
 		uint32_t m_disabled_color = Color::TREE_ITEM_DISABLED_COLOR;

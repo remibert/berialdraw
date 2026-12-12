@@ -52,6 +52,10 @@ namespace berialdraw
 		const Margin& header_text_padding() const { return m_header_text_padding; }
 		/** Set the padding around column-header text. */
 		void header_text_padding(const Margin& padding);
+		/** Return the padding around each TreeGrid row cell. */
+		const Margin& row_padding() const { return m_row_padding; }
+		/** Set the padding around each TreeGrid row cell. */
+		void row_padding(const Margin& padding);
 		/** Return the icon displayed for ascending column sorting. */
 		const String& sort_ascending_icon() const { return m_sort_ascending_icon; }
 		/** Set the icon displayed for ascending column sorting. */
@@ -95,6 +99,7 @@ namespace berialdraw
 		Dim m_header_height = 28 << 6;
 		Dim m_cell_spacing = 6 << 6;
 		Margin m_header_text_padding = Margin(0, 8, 0, 8);
+		Margin m_row_padding = Margin(0, 3, 0, 3);
 		String m_sort_ascending_icon = "$<'path':'.810,683;.213,683;.213,683;.512,214;.512,214;.810,683;~;','size':{'width':20,'height':20},'align':'center'>";
 		String m_sort_descending_icon = "$<'path':'.214,341;.811,341;.811,341;.512,810;.512,810;.214,341;~;','size':{'width':20,'height':20},'align':'center'>";
 		uint32_t m_header_color = Color::TREEGRID_HEADER_COLOR;

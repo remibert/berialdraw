@@ -431,6 +431,7 @@ TreeGrid::TreeGrid(Widget* parent):
 {
 	UIManager::styles()->apply(this, (TextStyle*)this);
 	UIManager::styles()->apply(this, (TreeGridStyle*)this);
+	UIManager::styles()->apply(StyleNames::TYPE_TREE_ITEM, (TreeItemStyle*)this);
 	UIManager::styles()->apply(this, (PaddingStyle*)this);
 	scroll_direction(SCROLL_ALL_DIRECTIONS);
 	focusable(true);
@@ -441,6 +442,12 @@ TreeGrid::TreeGrid(Widget* parent):
 
 TreeGrid::~TreeGrid()
 {
+	m_placed_items.clear();
+	while (!m_roots.empty())
+	{
+		remove_subtree(m_roots[(int32_t)m_roots.size() - 1]);
+		m_roots.remove((int32_t)m_roots.size() - 1);
+	}
 }
 
 uint64_t TreeGrid::add_column(const String& title, uint32_t width, uint32_t min_width, uint32_t max_width, bool resizable)
@@ -463,15 +470,10 @@ uint64_t TreeGrid::add_column(const String& title, uint32_t width, uint32_t min_
 	column.width = TableLayout::clamp_width(column.width, column.min_width, column.max_width);
 	column.resizable = resizable;
 	m_columns.push_back(column);
-	Widget* child = m_children;
-	while (child)
+	Vector<TreeItem*> items = all_items();
+	for (uint32_t index = 0; index < items.size(); index++)
 	{
-		TreeItem* item = dynamic_cast<TreeItem*>(child);
-		if (item)
-		{
-			item->m_cells.resize(m_columns.size());
-		}
-		child = child->next();
+		items[(int32_t)index]->m_cells.resize(m_columns.size());
 	}
 	UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
 	return result;
@@ -519,7 +521,7 @@ bool TreeGrid::sort_mode(uint64_t id, SortMode mode)
 		Column& column = m_columns[index];
 		column.sort_mode = mode;
 		column.sort_function = SortFunction();
-		UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
+		invalidate_projection();
 		result = true;
 	}
 	return result;
@@ -545,7 +547,7 @@ bool TreeGrid::sort_function(uint64_t id, SortFunction comparator)
 	if (index >= 0)
 	{
 		m_columns[index].sort_function = comparator;
-		UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
+		invalidate_projection();
 		result = true;
 	}
 	return result;
@@ -558,7 +560,7 @@ bool TreeGrid::hierarchy_column(uint64_t id)
 	{
 		m_hierarchy_column = id;
 		result = true;
-		UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
+		invalidate_projection();
 	}
 	return result;
 }
@@ -605,7 +607,7 @@ void TreeGrid::column_width(uint64_t id, uint32_t width)
 void TreeGrid::auto_size_columns()
 {
 	select_font();
-	Widget* child = m_children;
+	Vector<TreeItem*> items = all_items();
 	for (uint32_t column_index = 0; column_index < m_columns.size(); column_index++)
 	{
 		Column& column = m_columns[(int32_t)column_index];
@@ -620,14 +622,13 @@ void TreeGrid::auto_size_columns()
 			required_width_q6 += box.content_size().width_q6();
 		}
 
-		child = m_children;
-		while (child)
+		for (uint32_t item_index = 0; item_index < items.size(); item_index++)
 		{
-			TreeItem* item = dynamic_cast<TreeItem*>(child);
-			if (item)
+			TreeItem* item = items[(int32_t)item_index];
+			if (!item->hidden())
 			{
 				String value = column.id == m_hierarchy_column ? item->text() : item->cell(column.id);
-				Size text_size = item->measure_text_size_q6(value);
+				Size text_size = measure_text_size_q6(value);
 				uint64_t item_width_q6 = text_size.width_q6();
 				if (column.id == m_hierarchy_column)
 				{
@@ -639,11 +640,11 @@ void TreeGrid::auto_size_columns()
 						ancestor = ancestor->m_parent_item;
 					}
 
-					Dim icon_width = item->icon_slot_width_q6();
-					if (item->m_icon.size() == 0 && item->show_icons() && item->has_children())
+					Dim icon_width = icon_slot_width_q6(item);
+					if (TreeItemStyle::show_icons() && item->has_children())
 					{
-						Size icon_size = item->measure_text_size_q6(item->folder_open_icon());
-						Dim alternate_width = item->measure_text_size_q6(item->folder_closed_icon()).width_q6();
+						Size icon_size = measure_text_size_q6(folder_open_icon());
+						Dim alternate_width = measure_text_size_q6(folder_closed_icon()).width_q6();
 						if (alternate_width > icon_size.width_q6())
 						{
 							icon_size.width_q6(alternate_width);
@@ -655,17 +656,16 @@ void TreeGrid::auto_size_columns()
 					}
 
 					item_width_q6 += (uint64_t)depth * (indentation() << 6);
-					item_width_q6 += item->expander_slot_width_q6();
+					item_width_q6 += expander_slot_width_q6();
 					item_width_q6 += icon_width;
 					item_width_q6 += cell_spacing() << 6;
 				}
-				item_width_q6 += item->padding().left_q6() + item->padding().right_q6();
+				item_width_q6 += row_padding().left_q6() + row_padding().right_q6();
 				if (item_width_q6 > required_width_q6)
 				{
 					required_width_q6 = item_width_q6;
 				}
 			}
-			child = child->next();
 		}
 
 		uint64_t required_width = (required_width_q6 + 63) >> 6;
@@ -711,8 +711,41 @@ void TreeGrid::toggle_sort(uint64_t id)
 			m_sort_column_id = 0;
 			m_sort_direction = SortDirection::NONE;
 		}
+		invalidate_projection();
+	}
+}
+
+// Mark the flattened row projection and row metrics for rebuild
+void TreeGrid::invalidate_projection()
+{
+	bool was_clean = !m_projection_dirty;
+	m_projection_dirty = true;
+	if (was_clean)
+	{
 		UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
 	}
+}
+
+// Return every model node in preorder, including hidden and collapsed descendants
+Vector<TreeItem*> TreeGrid::all_items() const
+{
+	Vector<TreeItem*> result;
+	Vector<TreeItem*> pending;
+	for (int32_t index = (int32_t)m_roots.size() - 1; index >= 0; index--)
+	{
+		pending.push_back(m_roots[index]);
+	}
+	while (!pending.empty())
+	{
+		TreeItem* item = pending[(int32_t)pending.size() - 1];
+		pending.remove((int32_t)pending.size() - 1);
+		result.push_back(item);
+		for (int32_t index = (int32_t)item->m_children_items.size() - 1; index >= 0; index--)
+		{
+			pending.push_back(item->m_children_items[index]);
+		}
+	}
+	return result;
 }
 
 TreeItem* TreeGrid::append(const String& value)
@@ -727,7 +760,7 @@ TreeItem* TreeGrid::insert(TreeItem* parent_item, int index, const String& value
 	Vector<TreeItem*>* siblings = parent_item ? &parent_item->m_children_items : &m_roots;
 	if (m_hierarchy_column != 0 && valid_parent && index >= 0 && index <= (int)siblings->size())
 	{
-		result = new TreeItem(this, this, m_next_node_id++);
+		result = new TreeItem(this, m_next_node_id++);
 		result->text(value);
 		result->m_parent_item = parent_item;
 		result->m_cells.resize(m_columns.size());
@@ -739,7 +772,7 @@ TreeItem* TreeGrid::insert(TreeItem* parent_item, int index, const String& value
 		{
 			siblings->insert(index, result);
 		}
-		UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
+		invalidate_projection();
 	}
 	return result;
 }
@@ -756,17 +789,7 @@ TreeItem* TreeGrid::root_at(int index) const
 
 bool TreeGrid::contains(const TreeItem* item) const
 {
-	bool result = false;
-	if (item && item->m_owner == this)
-	{
-		Widget* child = m_children;
-		while (child && !result)
-		{
-			result = child == item;
-			child = child->next();
-		}
-	}
-	return result;
+	return item && item->m_owner == this;
 }
 
 bool TreeGrid::is_logically_visible(const TreeItem* item) const
@@ -820,6 +843,13 @@ void TreeGrid::append_visible(TreeItem* item, Vector<TreeItem*>& items) const
 // Return visible items in prefix/display order
 Vector<TreeItem*> TreeGrid::visible_items() const
 {
+	ensure_projection();
+	return m_projection_items;
+}
+
+// Build the flattened expanded-row projection
+Vector<TreeItem*> TreeGrid::build_visible_items() const
+{
 	Vector<TreeItem*> result;
 	Vector<TreeItem*> roots;
 	for (uint32_t index = 0; index < m_roots.size(); index++)
@@ -836,6 +866,26 @@ Vector<TreeItem*> TreeGrid::visible_items() const
 		append_visible(roots[(int32_t)index], result);
 	}
 	return result;
+}
+
+// Rebuild the row projection and cumulative row metrics when invalidated
+void TreeGrid::ensure_projection() const
+{
+	if (m_projection_dirty)
+	{
+		m_projection_items = build_visible_items();
+		m_projection_offsets.resize(m_projection_items.size());
+		m_projection_heights.resize(m_projection_items.size());
+		m_projection_height = 0;
+		for (uint32_t index = 0; index < m_projection_items.size(); index++)
+		{
+			m_projection_offsets[(int32_t)index] = m_projection_height;
+			Dim height = row_height_q6(m_projection_items[(int32_t)index]);
+			m_projection_heights[(int32_t)index] = height;
+			m_projection_height += height;
+		}
+		m_projection_dirty = false;
+	}
 }
 
 // Sort one sibling group without changing its stored order
@@ -917,6 +967,308 @@ int32_t TreeGrid::compare_items(TreeItem* left, TreeItem* right) const
 	return result;
 }
 
+// Measure text with the TreeGrid's shared row font
+Size TreeGrid::measure_text_size_q6(const String& value) const
+{
+	Size result;
+	select_font();
+	if (m_font.get() && value.size() > 0)
+	{
+		TextBox box;
+		Area measure_area(0, 0, 0, 0, false);
+		String text(value);
+		box.parse(measure_area, *m_font, text, UINT32_MAX, UINT32_MAX, UINT32_MAX, Align::ALIGN_LEFT);
+		result = box.content_size();
+	}
+	return result;
+}
+
+// Return the width reserved for row expander icons
+Dim TreeGrid::expander_slot_width_q6() const
+{
+	Dim configured_width = expander_width() << 6;
+	select_font();
+	Font* selected_font = m_font.get();
+	Dim result = configured_width;
+	if (m_expander_slot_cache_valid &&
+		m_cached_expander_font == selected_font &&
+		m_cached_expanded_icon == expanded_icon() &&
+		m_cached_collapsed_icon == collapsed_icon())
+	{
+		result = m_cached_expander_slot_width_q6;
+	}
+	else
+	{
+		if (selected_font)
+		{
+			Dim expanded_width = measure_text_size_q6(expanded_icon()).width_q6();
+			Dim collapsed_width = measure_text_size_q6(collapsed_icon()).width_q6();
+			if (expanded_width > result)
+			{
+				result = expanded_width;
+			}
+			if (collapsed_width > result)
+			{
+				result = collapsed_width;
+			}
+		}
+		m_cached_expander_slot_width_q6 = result;
+		m_cached_expander_font = selected_font;
+		m_cached_expanded_icon = expanded_icon();
+		m_cached_collapsed_icon = collapsed_icon();
+		m_expander_slot_cache_valid = true;
+	}
+	return result;
+}
+
+// Resolve the icon to display for an item
+String TreeGrid::resolved_icon(const TreeItem* item) const
+{
+	String result;
+	if (item && TreeItemStyle::show_icons())
+	{
+		if (item->has_children())
+		{
+			result = item->expanded() ? folder_open_icon() : folder_closed_icon();
+		}
+		else
+		{
+			result = leaf_icon();
+		}
+	}
+	return result;
+}
+
+// Return the width reserved for an item's icon
+Dim TreeGrid::icon_slot_width_q6(TreeItem* item) const
+{
+	Dim result = 0;
+	if (item && TreeItemStyle::show_icons())
+	{
+		select_font();
+		Font* selected_font = m_font.get();
+		if (!m_node_icon_metrics_valid || m_cached_node_icon_font != selected_font)
+		{
+			Size open_folder = measure_text_size_q6(folder_open_icon());
+			Size closed_folder = measure_text_size_q6(folder_closed_icon());
+			Size leaf = measure_text_size_q6(leaf_icon());
+			m_cached_folder_icon_width_q6 = open_folder.width_q6() > closed_folder.width_q6() ?
+				open_folder.width_q6() : closed_folder.width_q6();
+			m_cached_folder_icon_height_q6 = open_folder.height_q6() > closed_folder.height_q6() ?
+				open_folder.height_q6() : closed_folder.height_q6();
+			m_cached_leaf_icon_width_q6 = leaf.width_q6();
+			m_cached_leaf_icon_height_q6 = leaf.height_q6();
+			m_cached_node_icon_font = selected_font;
+			m_node_icon_metrics_valid = true;
+		}
+		result = item->has_children() ? m_cached_folder_icon_width_q6 : m_cached_leaf_icon_width_q6;
+	}
+	return result;
+}
+
+// Return the row height for an item
+Dim TreeGrid::row_height_q6(TreeItem* item) const
+{
+	Dim result = row_height() << 6;
+	if (item && TreeItemStyle::show_icons())
+	{
+		icon_slot_width_q6(item);
+		Dim icon_height = item->has_children() ? m_cached_folder_icon_height_q6 : m_cached_leaf_icon_height_q6;
+		if (icon_height > result)
+		{
+			result = icon_height;
+		}
+	}
+	uint64_t padded_height = (uint64_t)result + row_padding().top_q6() + row_padding().bottom_q6();
+	return (Dim)(padded_height > UINT32_MAX ? UINT32_MAX : padded_height);
+}
+
+// Return the screen-space area for a projected row
+Area TreeGrid::item_area(const TreeItem* item) const
+{
+	Area result;
+	if (item)
+	{
+		for (uint32_t index = 0; index < m_placed_items.size(); index++)
+		{
+			const VisibleRow& row = m_placed_items[(int32_t)index];
+			if (row.item == item)
+			{
+				result = item_area(item, row.projection_index);
+				break;
+			}
+		}
+	}
+	return result;
+}
+
+Area TreeGrid::item_area(const TreeItem*, uint32_t projection_index) const
+{
+	Area result;
+	if (projection_index < m_projection_items.size())
+	{
+		Coord x = m_contentclip.x_q6() - scroll_position().x_q6();
+		int64_t y = (int64_t)m_contentclip.y_q6() - scroll_position().y_q6() +
+			(int64_t)m_projection_offsets[(int32_t)projection_index];
+		uint64_t width = TableLayout::total_width(m_columns);
+		Coord row_y = (Coord)(y > INT32_MAX ? INT32_MAX : (y < INT32_MIN ? INT32_MIN : y));
+		Dim row_width = (Dim)(width > UINT32_MAX ? UINT32_MAX : width);
+		result = Area(x, row_y, row_width,
+			m_projection_heights[(int32_t)projection_index], false);
+	}
+	return result;
+}
+
+// Find the visible item under a pointer position
+TreeItem* TreeGrid::item_at(const Point& position) const
+{
+	TreeItem* result = nullptr;
+	for (uint32_t index = 0; index < m_placed_items.size() && !result; index++)
+	{
+		const VisibleRow& row = m_placed_items[(int32_t)index];
+		TreeItem* item = row.item;
+		Area area = item_area(item, row.projection_index);
+		int64_t right = (int64_t)area.x_q6() + area.width_q6();
+		int64_t bottom = (int64_t)area.y_q6() + area.height_q6();
+		if (!item->hidden() && position.x_q6() >= area.x_q6() &&
+			position.x_q6() < right && position.y_q6() >= area.y_q6() &&
+			position.y_q6() < bottom)
+		{
+			result = item;
+		}
+	}
+	return result;
+}
+
+// Invalidate cached row metrics when shared font metrics change
+void TreeGrid::on_text_metrics_changed()
+{
+	TextStyle::on_text_metrics_changed();
+	m_expander_slot_cache_valid = false;
+	m_node_icon_metrics_valid = false;
+	invalidate_projection();
+}
+
+// Invalidate cached row metrics when shared item icon styles change
+void TreeGrid::on_tree_item_metrics_changed()
+{
+	TreeItemStyle::on_tree_item_metrics_changed();
+	m_expander_slot_cache_valid = false;
+	m_node_icon_metrics_valid = false;
+	invalidate_projection();
+}
+
+// Paint one data node into its visible row
+void TreeGrid::paint_item(TreeItem* item, const Area& area, const Region& parent_region)
+{
+	if (item && !item->hidden())
+	{
+		Region region(parent_region);
+		region.intersect(area);
+		if (region.is_inside(area.position(), area.size()) != Overlap::OUT)
+		{
+			UIManager::renderer()->region(region);
+			uint32_t depth = 0;
+			TreeItem* ancestor = item->m_parent_item;
+			while (ancestor)
+			{
+				depth++;
+				ancestor = ancestor->m_parent_item;
+			}
+
+			Coord origin_x = area.x_q6();
+			Dim expander_width = expander_slot_width_q6();
+			Dim icon_width = icon_slot_width_q6(item);
+			for (uint32_t index = 0; index < m_columns.size(); index++)
+			{
+				const Column& column = m_columns[(int32_t)index];
+				Coord x = TableLayout::column_start(m_columns, index, origin_x, 0);
+				Area cell(x, area.y_q6(), column.width, area.height_q6(), false);
+				Area content(cell);
+				const Margin& cell_padding = row_padding();
+				uint64_t horizontal_padding = cell_padding.left_q6() + cell_padding.right_q6();
+				if (horizontal_padding >= content.width_q6() ||
+					cell_padding.left_q6() > INT32_MAX)
+				{
+					content.size().width_q6(0);
+				}
+				else
+				{
+					content.position().move_q6((Coord)cell_padding.left_q6(), 0);
+					content.size().decrease_q6((Dim)horizontal_padding, 0);
+				}
+				uint64_t vertical_padding = cell_padding.top_q6() + cell_padding.bottom_q6();
+				if (vertical_padding >= content.height_q6() || cell_padding.top_q6() > INT32_MAX)
+				{
+					content.size().height_q6(0);
+				}
+				else
+				{
+					content.position().move_q6(0, (Coord)cell_padding.top_q6());
+					content.size().decrease_q6(0, (Dim)vertical_padding);
+				}
+
+				String value;
+				if (column.id == m_hierarchy_column)
+				{
+					value = item->text();
+					Coord indent = (Coord)((uint64_t)depth * (indentation() << 6));
+					if (item->has_children())
+					{
+						Area mark_area(content);
+						mark_area.position().move_q6(indent, 0);
+						mark_area.size().width_q6(expander_width);
+						String mark = item->expanded() ? expanded_icon() : collapsed_icon();
+						Region mark_region(region);
+						mark_region.intersect(content);
+						mark_region.intersect(mark_area);
+						uint32_t mark_color = item->selected() ?
+							expander_selected_color() : expander_color();
+						draw_text(mark_region, mark, mark_area,
+							stated_color(mark_color, focused()), Align::ALIGN_DEFAULT);
+					}
+					if (icon_width > 0)
+					{
+						Area icon_area(content);
+						icon_area.position().move_q6(indent + (Coord)expander_width, 0);
+						icon_area.size().width_q6(icon_width);
+						Region icon_region(region);
+						icon_region.intersect(content);
+						icon_region.intersect(icon_area);
+						uint32_t icon_color = item->selected() ?
+							expander_selected_color() : expander_color();
+						draw_text(icon_region, resolved_icon(item), icon_area,
+							stated_color(icon_color, focused()), Align::ALIGN_DEFAULT);
+					}
+					Dim inset = (Dim)indent + expander_width + icon_width + (cell_spacing() << 6);
+					if (inset >= content.width_q6())
+					{
+						content.size().width_q6(0);
+					}
+					else
+					{
+						content.position().move_q6((Coord)inset, 0);
+						content.size().decrease_q6(inset, 0);
+					}
+				}
+				else
+				{
+					value = item->cell(column.id);
+				}
+
+				uint32_t text_color = (!enabled() || !item->enabled()) ?
+					stated_color(disabled_text_color(), focused()) :
+					(item->selected() ? stated_color(selected_text_color(), focused()) :
+					(m_hovered_item == item ? stated_color(hover_text_color(), focused()) :
+					stated_color(row_text_color(), focused())));
+				Region cell_region(region);
+				cell_region.intersect(content);
+				draw_text(cell_region, value, content, text_color, Align::ALIGN_LEFT);
+			}
+		}
+	}
+}
+
 Vector<TreeItem*> TreeGrid::selected_items() const
 {
 	Vector<TreeItem*> result;
@@ -995,20 +1347,18 @@ void TreeGrid::select_internal(TreeItem* item, bool selected)
 		Vector<uint64_t> previous = selection_ids();
 		if (selected && selection_mode() == ListSelectionMode::LIST_SINGLE_SELECTION)
 		{
-			Widget* child = m_children;
-			while (child)
+			Vector<TreeItem*> items = all_items();
+			for (uint32_t index = 0; index < items.size(); index++)
 			{
-				TreeItem* candidate = dynamic_cast<TreeItem*>(child);
-				if (candidate && candidate != item && candidate->m_selected)
+				TreeItem* candidate = items[(int32_t)index];
+				if (candidate != item && candidate->m_selected)
 				{
 					candidate->m_selected = false;
-					UIManager::invalidator()->dirty(candidate, Invalidator::REDRAW);
 				}
-				child = child->next();
 			}
 		}
 		item->m_selected = selected;
-		UIManager::invalidator()->dirty(item, Invalidator::REDRAW);
+		UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
 		publish_selection_change(previous);
 	}
 }
@@ -1026,18 +1376,22 @@ void TreeGrid::unselect(TreeItem* item)
 void TreeGrid::clear_selection()
 {
 	Vector<uint64_t> previous = selection_ids();
-	Widget* child = m_children;
-	while (child)
+	Vector<TreeItem*> items = all_items();
+	bool changed = false;
+	for (uint32_t index = 0; index < items.size(); index++)
 	{
-		TreeItem* item = dynamic_cast<TreeItem*>(child);
-		if (item && item->m_selected)
+		TreeItem* item = items[(int32_t)index];
+		if (item->m_selected)
 		{
 			item->m_selected = false;
-			UIManager::invalidator()->dirty(item, Invalidator::REDRAW);
+			changed = true;
 		}
-		child = child->next();
 	}
 	publish_selection_change(previous);
+	if (changed)
+	{
+		UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
+	}
 }
 
 void TreeGrid::remove_subtree(TreeItem* item)
@@ -1070,6 +1424,7 @@ void TreeGrid::remove(TreeItem* item)
 	if (contains(item))
 	{
 		Vector<uint64_t> previous = selection_ids();
+		m_placed_items.clear();
 		bool focused_in_subtree = false;
 		TreeItem* current = m_focused_item;
 		while (current)
@@ -1118,13 +1473,14 @@ void TreeGrid::remove(TreeItem* item)
 		}
 		remove_subtree(item);
 		publish_selection_change(previous);
-		UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
+		invalidate_projection();
 	}
 }
 
 void TreeGrid::clear()
 {
 	Vector<uint64_t> previous = selection_ids();
+	m_placed_items.clear();
 	while (!m_roots.empty())
 	{
 		remove_subtree(m_roots[(int32_t)m_roots.size() - 1]);
@@ -1134,34 +1490,24 @@ void TreeGrid::clear()
 	m_hovered_item = nullptr;
 	m_pending_scroll_item = nullptr;
 	publish_selection_change(previous);
-	UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
+	invalidate_projection();
 }
 
 void TreeGrid::expand_all()
 {
-	Widget* child = m_children;
-	while (child)
+	Vector<TreeItem*> items = all_items();
+	for (uint32_t index = 0; index < items.size(); index++)
 	{
-		TreeItem* item = dynamic_cast<TreeItem*>(child);
-		if (item)
-		{
-			item->expanded(true);
-		}
-		child = child->next();
+		items[(int32_t)index]->expanded(true);
 	}
 }
 
 void TreeGrid::collapse_all()
 {
-	Widget* child = m_children;
-	while (child)
+	Vector<TreeItem*> items = all_items();
+	for (uint32_t index = 0; index < items.size(); index++)
 	{
-		TreeItem* item = dynamic_cast<TreeItem*>(child);
-		if (item)
-		{
-			item->expanded(false);
-		}
-		child = child->next();
+		items[(int32_t)index]->expanded(false);
 	}
 }
 
@@ -1176,23 +1522,27 @@ void TreeGrid::scroll_to(TreeItem* item)
 
 Size TreeGrid::content_size()
 {
+	ensure_projection();
 	uint64_t width = TableLayout::total_width(m_columns);
-	uint64_t height = header_total_height_q6();
-	Vector<TreeItem*> items = visible_items();
-	for (uint32_t index = 0; index < items.size(); index++)
-	{
-		height += items[(int32_t)index]->row_height_q6();
-	}
-	Size result = ScrollableContent::content_size();
+	uint64_t height = (uint64_t)header_total_height_q6() + m_projection_height;
+	Size result;
 	if (m_size.is_width_undefined())
 	{
 		uint64_t desired = width + padding().left_q6() + padding().right_q6() + ((uint64_t)thickness_q6() << 1);
 		result.width_q6((Dim)(desired > UINT32_MAX ? UINT32_MAX : desired));
 	}
+	else
+	{
+		result.width_q6(m_size.width_q6());
+	}
 	if (m_size.is_height_undefined())
 	{
 		uint64_t desired = height + padding().top_q6() + padding().bottom_q6() + ((uint64_t)thickness_q6() << 1);
 		result.height_q6((Dim)(desired > UINT32_MAX ? UINT32_MAX : desired));
+	}
+	else
+	{
+		result.height_q6(m_size.height_q6());
 	}
 	return result;
 }
@@ -1209,6 +1559,7 @@ void TreeGrid::serialize(JsonIterator& it)
 	ScrollableContent::serialize(it);
 	TextStyle::serialize(it);
 	TreeGridStyle::serialize(it);
+	TreeItemStyle::serialize(it);
 	PaddingStyle::serialize(it);
 	JsonIterator columns = it[StyleNames::TREEGRID_COLUMNS];
 	for (uint32_t index = 0; index < m_columns.size(); index++)
@@ -1245,6 +1596,7 @@ void TreeGrid::unserialize(JsonIterator& it)
 	ScrollableContent::unserialize(it);
 	TextStyle::unserialize(it);
 	TreeGridStyle::unserialize(it);
+	TreeItemStyle::unserialize(it);
 	PaddingStyle::unserialize(it);
 	JsonIterator columns = it[StyleNames::TREEGRID_COLUMNS];
 	for (int32_t index = 0; index < columns.count(); index++)
@@ -1309,27 +1661,27 @@ void TreeGrid::paint_content_overlay(const Region& parent_region)
 {
 	Region viewport(parent_region);
 	UIManager::renderer()->region(viewport);
-	Vector<TreeItem*> items = visible_items();
 	Dim thickness = grid_thickness() << 6;
-	Coord origin_x = m_contentclip.x_q6() - scroll_position().x_q6();
-	for (uint32_t row = 0; row < items.size(); row++)
+	for (uint32_t row = 0; row < m_placed_items.size(); row++)
 	{
-		TreeItem* item = items[(int32_t)row];
-		const Area& row_clip = item->foreclip();
+		const VisibleRow& visible_row = m_placed_items[(int32_t)row];
+		TreeItem* item = visible_row.item;
+		Area row_clip = item_area(item, visible_row.projection_index);
 		Region row_region(viewport);
 		row_region.intersect(row_clip);
 		if (row_region.is_inside(row_clip.position(), row_clip.size()) != Overlap::OUT)
 		{
-			uint32_t background = !item->enabled() ? item->stated_color(item->disabled_color(), focused()) :
-				(item->selected() ? item->stated_color(item->selected_color(), focused()) :
-				(m_hovered_item == item ? item->stated_color(item->hover_color(), focused()) :
-				stated_color((row % 2 == 0) ? m_alternating_row_color1 : m_alternating_row_color2, focused())));
+			uint32_t row_color = (!enabled() || !item->enabled()) ? disabled_color() :
+				(item->selected() ? selected_color() :
+				(m_hovered_item == item ? hover_color() :
+				(visible_row.projection_index % 2 == 0 ? m_alternating_row_color1 : m_alternating_row_color2)));
+			uint32_t background = stated_color(row_color, focused());
 			UIManager::renderer()->region(row_region);
 			RectRenderer::paint_rect(row_clip, background);
 
 			if (grid_visible() && thickness > 0)
 			{
-				Coord x = origin_x;
+				Coord x = row_clip.x_q6();
 				for (uint32_t column = 0; column + 1 < m_columns.size(); column++)
 				{
 					x += (Coord)m_columns[(int32_t)column].width;
@@ -1353,33 +1705,27 @@ void TreeGrid::paint_content_overlay(const Region& parent_region)
 
 void TreeGrid::space_occupied(Point& min_position, Point& max_position)
 {
-	Vector<TreeItem*> items = visible_items();
-	for (uint32_t index = 0; index < items.size(); index++)
+	ensure_projection();
+	uint64_t width = TableLayout::total_width(m_columns);
+	uint64_t height = m_projection_height;
+	Coord max_x = (Coord)(width > INT32_MAX ? INT32_MAX : width);
+	Coord max_y = (Coord)(height > INT32_MAX ? INT32_MAX : height);
+	if (max_x > max_position.x_q6())
 	{
-		TreeItem* item = items[(int32_t)index];
-		Point position = item->position();
-		Size size = item->content_size();
-		if (position.x_q6() + (Coord)size.width_q6() > max_position.x_q6())
-		{
-			max_position.x_q6(position.x_q6() + (Coord)size.width_q6());
-		}
-		if (position.y_q6() + (Coord)size.height_q6() > max_position.y_q6())
-		{
-			max_position.y_q6(position.y_q6() + (Coord)size.height_q6());
-		}
+		max_position.x_q6(max_x);
+	}
+	if (max_y > max_position.y_q6())
+	{
+		max_position.y_q6(max_y);
 	}
 }
 
 void TreeGrid::place(const Area& area, bool in_layout)
 {
-	Vector<TreeItem*> items = visible_items();
+	ensure_projection();
 	uint64_t total_width = TableLayout::total_width(m_columns);
 	Dim width_q6 = (Dim)(total_width > UINT32_MAX ? UINT32_MAX : total_width);
-	uint64_t total_height = 0;
-	for (uint32_t index = 0; index < items.size(); index++)
-	{
-		total_height += items[(int32_t)index]->row_height_q6();
-	}
+	uint64_t total_height = m_projection_height;
 	Dim height_q6 = (Dim)(total_height > UINT32_MAX ? UINT32_MAX : total_height);
 	Size expected_scroll_size(width_q6, height_q6, false);
 	const Size& current_scroll_size = scroll_size();
@@ -1389,44 +1735,99 @@ void TreeGrid::place(const Area& area, bool in_layout)
 		scroll_size(expected_scroll_size);
 	}
 
-	Widget* child = m_children;
-	while (child)
-	{
-		TreeItem* item = dynamic_cast<TreeItem*>(child);
-		if (item)
-		{
-			item->m_visible = false;
-			item->size_q6(0, 0);
-		}
-		child = child->next();
-	}
-
-	Coord y = 0;
-	for (uint32_t index = 0; index < items.size(); index++)
-	{
-		TreeItem* item = items[(int32_t)index];
-		item->m_visible = true;
-		item->m_visible_index = index;
-		item->position_q6(0, y);
-		Dim row_height = item->row_height_q6();
-		item->size_q6(width_q6, row_height);
-		y += (Coord)row_height;
-	}
 	ScrollableContent::place(area, in_layout);
 	if (m_pending_scroll_item && is_logically_visible(m_pending_scroll_item))
 	{
-		const Area& target = m_pending_scroll_item->foreclip();
-		Coord shift_y = calc_shift_focus(target.y_q6(), target.height_q6(),
-			m_contentclip.y_q6(), m_contentclip.height_q6());
-		if (shift_y != 0)
+		int32_t target_index = -1;
+		for (uint32_t index = 0; index < m_projection_items.size() && target_index < 0; index++)
 		{
-			Point position(m_scroll_position);
-			position.move_q6(0, shift_y);
-			scroll_position(position);
-			ScrollableContent::place(area, in_layout);
+			if (m_projection_items[(int32_t)index] == m_pending_scroll_item)
+			{
+				target_index = (int32_t)index;
+			}
+		}
+		if (target_index >= 0)
+		{
+			int64_t target_y = (int64_t)m_contentclip.y_q6() - m_scroll_position.y_q6() +
+				(int64_t)m_projection_offsets[target_index];
+			Coord target_position = (Coord)(target_y > INT32_MAX ? INT32_MAX :
+				(target_y < INT32_MIN ? INT32_MIN : target_y));
+			Coord shift_y = calc_shift_focus(target_position, m_projection_heights[target_index],
+				m_contentclip.y_q6(), m_contentclip.height_q6());
+			if (shift_y != 0)
+			{
+				Point position(m_scroll_position);
+				position.move_q6(0, shift_y);
+				scroll_position(position);
+				ScrollableContent::place(area, in_layout);
+			}
 		}
 		m_pending_scroll_item = nullptr;
 	}
+}
+
+// Place only rows intersecting the scroll viewport and its overscan
+void TreeGrid::place_scroll_children(const Area& area)
+{
+	ScrollableContent::place_scroll_children(area);
+	m_placed_items.clear();
+
+	if (!m_projection_items.empty() && m_contentclip.height_q6() > 0)
+	{
+		int64_t viewport_top = m_scroll_position.y_q6();
+		if (viewport_top < 0)
+		{
+			viewport_top = 0;
+		}
+		uint64_t viewport_bottom = (uint64_t)viewport_top + m_contentclip.height_q6();
+		uint32_t low = 0;
+		uint32_t high = m_projection_items.size();
+		while (low < high)
+		{
+			uint32_t middle = low + (high - low) / 2;
+			uint64_t row_end = m_projection_offsets[(int32_t)middle] +
+				m_projection_heights[(int32_t)middle];
+			if (row_end <= (uint64_t)viewport_top)
+			{
+				low = middle + 1;
+			}
+			else
+			{
+				high = middle;
+			}
+		}
+
+		uint32_t first = low > 0 ? low - 1 : 0;
+		uint32_t end = first;
+		while (end < m_projection_items.size() &&
+			m_projection_offsets[(int32_t)end] < viewport_bottom)
+		{
+			end++;
+		}
+		if (end < m_projection_items.size())
+		{
+			end++;
+		}
+
+		for (uint32_t index = first; index < end; index++)
+		{
+			TreeItem* item = m_projection_items[(int32_t)index];
+			m_placed_items.push_back(VisibleRow(item, index));
+		}
+	}
+}
+
+// Paint only rows currently placed in the viewport
+void TreeGrid::paint_scroll_children(const Region& region)
+{
+	for (uint32_t index = 0; index < m_placed_items.size(); index++)
+	{
+		const VisibleRow& visible_row = m_placed_items[(int32_t)index];
+		TreeItem* item = visible_row.item;
+		Area area = item_area(item, visible_row.projection_index);
+		paint_item(item, area, region);
+	}
+	ScrollableContent::paint_scroll_children(region);
 }
 
 void TreeGrid::draw_text(const Region& region, const String& value, const Area& area, uint32_t color, Align align)
@@ -1542,6 +1943,7 @@ Widget* TreeGrid::hovered(const Region& parent_region, const Point& position)
 	Region region(parent_region);
 	region.intersect(m_foreclip);
 	Widget* result = nullptr;
+	TreeItem* hovered_item = nullptr;
 	if (region.is_inside(position) != Overlap::OUT)
 	{
 		result = this;
@@ -1549,26 +1951,64 @@ Widget* TreeGrid::hovered(const Region& parent_region, const Point& position)
 		header.size().height_q6(header_total_height_q6());
 		if (position.y_q6() >= header.y_q6() + (Coord)header.height_q6())
 		{
-			Vector<TreeItem*> items = visible_items();
-			for (uint32_t index = 0; index < items.size(); index++)
+			hovered_item = item_at(position);
+		}
+	}
+	if (hovered_item != m_hovered_item)
+	{
+		UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
+		m_hovered_item = hovered_item;
+	}
+	return result;
+}
+
+// Handle a pointer click on one data row
+void TreeGrid::on_item_click(TreeItem* item, const ClickEvent& event)
+{
+	if (item && enabled() && item->enabled() && is_logically_visible(item))
+	{
+		m_focused_item = item;
+		focus_to(this);
+		bool expander_clicked = false;
+		if (item->has_children())
+		{
+			uint32_t depth = 0;
+			TreeItem* ancestor = item->m_parent_item;
+			while (ancestor)
 			{
-				Widget* hovered_item = items[(int32_t)index]->hovered(region, position);
-				if (hovered_item)
+				depth++;
+				ancestor = ancestor->m_parent_item;
+			}
+			for (uint32_t index = 0; index < m_columns.size(); index++)
+			{
+				if (m_columns[(int32_t)index].id == m_hierarchy_column)
 				{
-					result = hovered_item;
+					Area area = item_area(item);
+					Coord cell_x = TableLayout::column_start(m_columns, index, area.x_q6(), 0);
+					Coord indent = (Coord)((uint64_t)depth * (indentation() << 6));
+					Coord x = event.position().x_q6() - cell_x - indent -
+						(Coord)row_padding().left_q6();
+					if (x >= 0 && x <= (Coord)expander_slot_width_q6())
+					{
+						item->toggle();
+						expander_clicked = true;
+					}
 					break;
 				}
 			}
 		}
+		if (!expander_clicked)
+		{
+			if (selection_mode() == ListSelectionMode::LIST_MULTI_SELECTION)
+			{
+				item->selected(!item->selected());
+			}
+			else if (selection_mode() == ListSelectionMode::LIST_SINGLE_SELECTION)
+			{
+				select(item);
+			}
+		}
 	}
-	TreeItem* hovered_item = dynamic_cast<TreeItem*>(result);
-	if (hovered_item != m_hovered_item)
-	{
-		if (m_hovered_item) { UIManager::invalidator()->dirty(m_hovered_item, Invalidator::REDRAW); }
-		if (hovered_item) { UIManager::invalidator()->dirty(hovered_item, Invalidator::REDRAW); }
-		m_hovered_item = hovered_item;
-	}
-	return result;
 }
 
 // Handle pointer clicks on rows and column headers
@@ -1591,6 +2031,10 @@ void TreeGrid::on_click(Widget*, const ClickEvent& event)
 				UIManager::notifier()->push_event(new TreeColumnHeaderEvent(column.id, this));
 			}
 		}
+	}
+	else
+	{
+		on_item_click(item_at(event.position()), event);
 	}
 }
 
@@ -1748,6 +2192,7 @@ void TreeGrid::on_touch(Widget*, const TouchEvent& event)
 	}
 }
 
+// Navigate visible items with keyboard input
 void TreeGrid::on_key(Widget*, const KeyEvent& event)
 {
 	if (focused() && event.state() == KeyEvent::KEY_DOWN)
@@ -1764,14 +2209,74 @@ void TreeGrid::on_key(Widget*, const KeyEvent& event)
 		}
 		wchar_t key = event.key();
 		if (key == (wchar_t)ReservedKey::KEY_DOWN || key == (wchar_t)ReservedKey::KEY_UP ||
-			key == (wchar_t)ReservedKey::KEY_HOME || key == (wchar_t)ReservedKey::KEY_END)
+			key == (wchar_t)ReservedKey::KEY_HOME || key == (wchar_t)ReservedKey::KEY_END ||
+			key == (wchar_t)ReservedKey::KEY_PAGE_UP || key == (wchar_t)ReservedKey::KEY_PAGE_DOWN)
 		{
-			int32_t direction = (key == (wchar_t)ReservedKey::KEY_UP || key == (wchar_t)ReservedKey::KEY_END) ? -1 : 1;
+			int32_t direction = (key == (wchar_t)ReservedKey::KEY_UP ||
+				key == (wchar_t)ReservedKey::KEY_END ||
+				key == (wchar_t)ReservedKey::KEY_PAGE_UP) ? -1 : 1;
 			int32_t candidate = index;
-			if (key == (wchar_t)ReservedKey::KEY_HOME) { candidate = 0; direction = 1; }
-			else if (key == (wchar_t)ReservedKey::KEY_END) { candidate = (int32_t)items.size() - 1; direction = -1; }
-			else if (candidate < 0) { candidate = direction > 0 ? 0 : (int32_t)items.size() - 1; }
-			else { candidate += direction; }
+			if (key == (wchar_t)ReservedKey::KEY_HOME)
+			{
+				candidate = 0;
+				direction = 1;
+			}
+			else if (key == (wchar_t)ReservedKey::KEY_END)
+			{
+				candidate = (int32_t)items.size() - 1;
+				direction = -1;
+			}
+			else if (candidate < 0)
+			{
+				candidate = direction > 0 ? 0 : (int32_t)items.size() - 1;
+			}
+			else if (key == (wchar_t)ReservedKey::KEY_PAGE_UP ||
+				key == (wchar_t)ReservedKey::KEY_PAGE_DOWN)
+			{
+				ensure_projection();
+				uint64_t page_distance = m_contentclip.height_q6();
+				if (page_distance == 0)
+				{
+					page_distance = m_projection_heights[(int32_t)index];
+				}
+				uint64_t current_offset = m_projection_offsets[(int32_t)index];
+				uint64_t target_offset = current_offset;
+				if (direction > 0)
+				{
+					target_offset = current_offset > UINT64_MAX - page_distance ?
+						UINT64_MAX : current_offset + page_distance;
+				}
+				else
+				{
+					target_offset = current_offset > page_distance ?
+						current_offset - page_distance : 0;
+				}
+
+				uint32_t low = 0;
+				uint32_t high = m_projection_offsets.size();
+				while (low < high)
+				{
+					uint32_t middle = low + (high - low) / 2;
+					if (m_projection_offsets[(int32_t)middle] <= target_offset)
+					{
+						low = middle + 1;
+					}
+					else
+					{
+						high = middle;
+					}
+				}
+				candidate = low > 0 ? (int32_t)low - 1 : 0;
+				if (candidate == index && candidate + direction >= 0 &&
+					candidate + direction < (int32_t)items.size())
+				{
+					candidate += direction;
+				}
+			}
+			else
+			{
+				candidate += direction;
+			}
 			while (candidate >= 0 && candidate < (int32_t)items.size() && !items[candidate]->enabled())
 			{
 				candidate += direction;

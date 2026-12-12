@@ -2,29 +2,23 @@
 
 using namespace berialdraw;
 
-TreeItem::TreeItem(Widget* parent, TreeGrid* owner, uint64_t id):
-	Widget(StyleNames::TYPE_TREE_ITEM, parent, sizeof(TreeItem)),
+// Create a data node owned by its TreeGrid
+TreeItem::TreeItem(TreeGrid* owner, uint64_t id):
 	m_owner(owner),
 	m_node_id(id),
-	m_icon_slot_cache_valid(false),
-	m_expander_slot_cache_valid(false),
 	m_expanded(true),
 	m_selected(false),
-	m_visible(true)
+	m_enabled(true),
+	m_hidden(false)
 {
-	UIManager::styles()->apply(this, (CommonStyle*)this);
-	UIManager::styles()->apply(this, (WidgetStyle*)this);
-	UIManager::styles()->apply(this, (PaddingStyle*)this);
-	UIManager::styles()->apply(this, (TextStyle*)this);
-	UIManager::styles()->apply(this, (TreeItemStyle*)this);
-	focusable(false);
-	bind(this, &TreeItem::on_click);
 }
 
+// Destroy this data node
 TreeItem::~TreeItem()
 {
 }
 
+// Append a child item with the specified label
 TreeItem* TreeItem::append_child(const String& value)
 {
 	TreeItem* result = nullptr;
@@ -35,6 +29,7 @@ TreeItem* TreeItem::append_child(const String& value)
 	return result;
 }
 
+// Insert a child item at a zero-based position
 TreeItem* TreeItem::insert_child(int index, const String& value)
 {
 	TreeItem* result = nullptr;
@@ -43,6 +38,31 @@ TreeItem* TreeItem::insert_child(int index, const String& value)
 		result = m_owner->insert(this, index, value);
 	}
 	return result;
+}
+
+// Set the hierarchy label
+void TreeItem::text(const String& value)
+{
+	if (!(m_text == value))
+	{
+		m_text = value;
+		if (m_owner && m_owner->m_sort_direction != TreeGrid::SortDirection::NONE &&
+			m_owner->m_sort_column_id == m_owner->hierarchy_column())
+		{
+			m_owner->invalidate_projection();
+		}
+	}
+}
+
+// Set the hierarchy label using printf-style formatting
+void TreeItem::text(const char* format, ...)
+{
+	String value;
+	va_list arguments;
+	va_start(arguments, format);
+	value.vprint(format, arguments);
+	va_end(arguments);
+	text(value);
 }
 
 // Return a data-cell value by its stable column identifier
@@ -73,34 +93,24 @@ void TreeItem::cell(uint64_t column_id, const String& value)
 		if (column >= 0)
 		{
 			uint32_t cell_index = m_owner->m_columns[column].cell_index;
-			if (cell_index < m_cells.size())
+			if (cell_index < m_cells.size() && !(m_cells[(int32_t)cell_index] == value))
 			{
 				m_cells[(int32_t)cell_index] = value;
 				if (m_owner->m_sort_direction != TreeGrid::SortDirection::NONE &&
 					m_owner->m_sort_column_id == column_id)
 				{
-					UIManager::invalidator()->dirty(m_owner, Invalidator::GEOMETRY);
+					m_owner->invalidate_projection();
 				}
 				else
 				{
-					UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
+					UIManager::invalidator()->dirty(m_owner, Invalidator::REDRAW);
 				}
 			}
 		}
 	}
 }
 
-// Invalidate sorted row order when the hierarchy label changes
-void TreeItem::on_text_changed(const String& previous_text)
-{
-	TextStyle::on_text_changed(previous_text);
-	if (m_owner && m_owner->m_sort_direction != TreeGrid::SortDirection::NONE &&
-		m_owner->m_sort_column_id == m_owner->hierarchy_column())
-	{
-		UIManager::invalidator()->dirty(m_owner, Invalidator::GEOMETRY);
-	}
-}
-
+// Expand or collapse this item's descendants
 void TreeItem::expanded(bool value)
 {
 	if (m_expanded != value)
@@ -116,37 +126,41 @@ void TreeItem::expanded(bool value)
 			Vector<TreeItem*> pending = m_children_items;
 			while (!pending.empty())
 			{
-				TreeItem* hidden = pending[(int32_t)pending.size() - 1];
+				TreeItem* hidden_item = pending[(int32_t)pending.size() - 1];
 				pending.remove((int32_t)pending.size() - 1);
-				if (hidden->m_selected)
+				if (hidden_item->m_selected)
 				{
-					hidden->m_selected = false;
-					UIManager::invalidator()->dirty(hidden, Invalidator::REDRAW);
+					hidden_item->m_selected = false;
 				}
-				if (m_owner->m_focused_item == hidden)
+				if (m_owner->m_focused_item == hidden_item)
 				{
 					m_owner->m_focused_item = this;
 				}
-				for (uint32_t index = 0; index < hidden->m_children_items.size(); index++)
+				for (uint32_t index = 0; index < hidden_item->m_children_items.size(); index++)
 				{
-					pending.push_back(hidden->m_children_items[(int32_t)index]);
+					pending.push_back(hidden_item->m_children_items[(int32_t)index]);
 				}
 			}
 			m_owner->publish_selection_change(previous);
 		}
-		UIManager::invalidator()->dirty(m_owner, Invalidator::GEOMETRY);
-		if (m_owner && !m_owner->m_deserializing)
+		if (m_owner)
 		{
-			UIManager::notifier()->push_event(new TreeExpansionEvent(m_node_id, m_expanded, m_owner));
+			m_owner->invalidate_projection();
+			if (!m_owner->m_deserializing)
+			{
+				UIManager::notifier()->push_event(new TreeExpansionEvent(m_node_id, m_expanded, m_owner));
+			}
 		}
 	}
 }
 
+// Toggle this item's expansion state
 void TreeItem::toggle()
 {
 	expanded(!m_expanded);
 }
 
+// Select or unselect this item using the owning TreeGrid's selection rules
 void TreeItem::selected(bool value)
 {
 	if (m_owner)
@@ -162,26 +176,42 @@ void TreeItem::selected(bool value)
 	}
 }
 
-StyleCascadeMode TreeItem::style_cascade_mode() const
+// Enable or disable interaction with this item
+void TreeItem::enabled(bool value)
 {
-	return StyleCascadeMode::NONE;
+	if (m_enabled != value)
+	{
+		m_enabled = value;
+		if (m_owner)
+		{
+			UIManager::invalidator()->dirty(m_owner, Invalidator::REDRAW);
+		}
+	}
 }
 
-void TreeItem::serialize(JsonIterator& it)
+// Hide or show this item and its descendants
+void TreeItem::hidden(bool value)
 {
+	if (m_hidden != value)
+	{
+		m_hidden = value;
+		if (m_owner)
+		{
+			m_owner->invalidate_projection();
+		}
+	}
+}
+
+// Serialize this node's data and recursive children
+void TreeItem::serialize(JsonIterator& it) const
+{
+	it[StyleNames::WIDGET_TYPE] = StyleNames::TYPE_TREE_ITEM;
 	it[StyleNames::TREEITEM_NODE_ID] = (int64_t)m_node_id;
-	it[StyleNames::TREEITEM_TEXT] = text();
+	it[StyleNames::TREEITEM_TEXT] = m_text;
 	it[StyleNames::TREEITEM_EXPANDED] = m_expanded;
 	it[StyleNames::TREEITEM_SELECTED] = m_selected;
-	CommonStyle::serialize(it);
-	WidgetStyle::serialize(it);
-	TextStyle::serialize(it);
-	TreeItemStyle::serialize(it);
-	PaddingStyle::serialize(it);
-	if (m_icon.size() > 0)
-	{
-		it[StyleNames::TREEITEM_ICON] = m_icon;
-	}
+	it[StyleNames::TREEITEM_ENABLED] = m_enabled;
+	it[StyleNames::TREEITEM_HIDDEN] = m_hidden;
 	JsonIterator cells = it[StyleNames::TREEITEM_CELLS];
 	if (m_owner)
 	{
@@ -198,18 +228,14 @@ void TreeItem::serialize(JsonIterator& it)
 	}
 }
 
+// Restore this node's data and recursively recreate its children
 void TreeItem::unserialize(JsonIterator& it)
 {
-	CommonStyle::unserialize(it);
-	WidgetStyle::unserialize(it);
-	text(it[StyleNames::TREEITEM_TEXT] | "");
+	m_text = it[StyleNames::TREEITEM_TEXT] | "";
 	m_expanded = it[StyleNames::TREEITEM_EXPANDED] | true;
 	m_selected = it[StyleNames::TREEITEM_SELECTED] | false;
-	TextStyle::unserialize(it);
-	TreeItemStyle::unserialize(it);
-	PaddingStyle::unserialize(it);
-	m_icon = it[StyleNames::TREEITEM_ICON] | "";
-	m_icon_slot_cache_valid = false;
+	m_enabled = it[StyleNames::TREEITEM_ENABLED] | true;
+	m_hidden = it[StyleNames::TREEITEM_HIDDEN] | false;
 	long long serialized_id = it[StyleNames::TREEITEM_NODE_ID] | (long long)m_node_id;
 	if (serialized_id > 0)
 	{
@@ -238,335 +264,14 @@ void TreeItem::unserialize(JsonIterator& it)
 			}
 		}
 	}
-	UIManager::invalidator()->dirty(this, Invalidator::ALL);
+	invalidate_layout();
 }
 
-Size TreeItem::content_size()
+// Invalidate cached row metrics after changing data or layout-affecting state
+void TreeItem::invalidate_layout()
 {
-	Size result;
-	if (m_owner && m_visible && !hidden())
+	if (m_owner)
 	{
-		uint64_t width = 0;
-		for (size_t index = 0; index < m_owner->column_count(); index++)
-		{
-			width += (uint64_t)m_owner->column_width(m_owner->column_id(index)) << 6;
-		}
-		result.set_q6((Dim)(width > UINT32_MAX ? UINT32_MAX : width), row_height_q6());
-	}
-	return result;
-}
-
-void TreeItem::place(const Area& area, bool in_layout)
-{
-	compute_widget_placement(area, in_layout, 0);
-}
-
-void TreeItem::paint(const Region& parent_region)
-{
-	Region region(parent_region);
-	region.intersect(m_foreclip);
-	if (m_visible && !hidden() && region.is_inside(m_foreclip.position(), m_foreclip.size()) != Overlap::OUT && m_owner)
-	{
-		UIManager::renderer()->region(region);
-		Coord origin = m_foreclip.x_q6();
-		uint32_t item_depth = 0;
-		TreeItem* ancestor = m_parent_item;
-		while (ancestor)
-		{
-			item_depth++;
-			ancestor = ancestor->m_parent_item;
-		}
-		for (size_t index = 0; index < m_owner->column_count(); index++)
-		{
-			uint64_t id = m_owner->column_id(index);
-			Dim width = m_owner->column_width(id) << 6;
-			Coord x = TableLayout::column_start(m_owner->m_columns, index, origin, 0);
-			Area cell_area(x, m_foreclip.y_q6(), width, m_foreclip.height_q6(), false);
-			Area content_area(cell_area);
-			uint64_t left_padding = padding().left_q6();
-			uint64_t horizontal_padding = left_padding + padding().right_q6();
-			if (horizontal_padding >= content_area.width_q6() || left_padding > INT32_MAX)
-			{
-				content_area.size().width_q6(0);
-			}
-			else
-			{
-				content_area.position().move_q6((Coord)left_padding, 0);
-				content_area.size().decrease_q6((Dim)horizontal_padding, 0);
-			}
-			uint64_t top_padding = padding().top_q6();
-			uint64_t vertical_padding = top_padding + padding().bottom_q6();
-			if (vertical_padding >= content_area.height_q6() || top_padding > INT32_MAX)
-			{
-				content_area.size().height_q6(0);
-			}
-			else
-			{
-				content_area.position().move_q6(0, (Coord)top_padding);
-				content_area.size().decrease_q6(0, (Dim)vertical_padding);
-			}
-			String value;
-			if (id == m_owner->hierarchy_column())
-			{
-				value = text();
-				Coord indent = (Coord)(item_depth * (m_owner->indentation() << 6));
-				Dim expander_slot_width = expander_slot_width_q6();
-				if (has_children())
-				{
-					Area mark_area(content_area);
-					mark_area.position().move_q6(indent, 0);
-					mark_area.size().width_q6(expander_slot_width);
-					String icon = expanded() ? expanded_icon() : collapsed_icon();
-					Region mark_region(region);
-					mark_region.intersect(content_area);
-					mark_region.intersect(mark_area);
-					uint32_t icon_color = m_selected ? expander_selected_color() : expander_color();
-					paint_text(mark_region, icon, mark_area, stated_color(icon_color, m_owner->focused()), Align::ALIGN_DEFAULT);
-				}
-				Dim icon_slot_width = icon_slot_width_q6();
-				if (icon_slot_width > 0)
-				{
-					// Node icon, drawn right of the expander slot
-					Area node_icon_area(content_area);
-					node_icon_area.position().move_q6(indent + (Coord)expander_slot_width, 0);
-					node_icon_area.size().width_q6(icon_slot_width);
-					Region node_icon_region(region);
-					node_icon_region.intersect(content_area);
-					node_icon_region.intersect(node_icon_area);
-					uint32_t node_icon_color = m_selected ? expander_selected_color() : expander_color();
-					paint_text(node_icon_region, resolved_icon(), node_icon_area, stated_color(node_icon_color, m_owner->focused()), Align::ALIGN_DEFAULT);
-				}
-				Dim inset = (Dim)indent + expander_slot_width + icon_slot_width + (m_owner->cell_spacing() << 6);
-				if (inset >= content_area.width_q6())
-				{
-					content_area.size().width_q6(0);
-				}
-				else
-				{
-					content_area.position().move_q6((Coord)inset, 0);
-					content_area.size().decrease_q6(inset, 0);
-				}
-			}
-			else
-			{
-				value = cell(id);
-			}
-			uint32_t color = !enabled() ? stated_color(disabled_text_color(), m_owner->focused()) :
-				(m_selected ? stated_color(selected_text_color(), m_owner->focused()) :
-				(m_owner->m_hovered_item == this ? stated_color(hover_text_color(), m_owner->focused()) :
-				stated_color(text_color(), m_owner->focused())));
-			Region cell_region(region);
-			cell_region.intersect(content_area);
-			paint_text(cell_region, value, content_area, color, Align::ALIGN_LEFT);
-		}
-	}
-}
-
-Widget* TreeItem::hovered(const Region& parent_region, const Point& position)
-{
-	Region region(parent_region);
-	region.intersect(m_foreclip);
-	return m_visible && !hidden() && region.is_inside(position) != Overlap::OUT ? this : nullptr;
-}
-
-void TreeItem::paint_text(Region& region, const String& value, const Area& area, uint32_t color, Align align)
-{
-	if (value.size() > 0 && area.is_not_empty())
-	{
-		select_font();
-		if (m_font.get())
-		{
-			TextBox box;
-			String text_value(value);
-			Area text_area(area);
-			box.parse(text_area, *m_font, text_value, UINT32_MAX, UINT32_MAX, UINT32_MAX, align);
-			UIManager::renderer()->region(region);
-			Point text_position(text_area.position());
-			if (m_owner && area.height_q6() > (m_owner->row_height() << 6))
-			{
-				Dim content_height = box.content_size().height_q6();
-				if (content_height < area.height_q6())
-				{
-					text_position.move_q6(0, (Coord)((area.height_q6() - content_height) / 2));
-				}
-			}
-			box.paint(*m_font, text_value, text_position, area, color);
-		}
-	}
-}
-
-Dim TreeItem::expander_slot_width_q6()
-{
-	Dim configured_width = expander_width() << 6;
-	select_font();
-	Font* selected_font = m_font.get();
-	Dim result = configured_width;
-	if (m_expander_slot_cache_valid &&
-		m_cached_expander_width_q6 == configured_width &&
-		m_cached_expander_font == selected_font &&
-		m_cached_expanded_icon == expanded_icon() &&
-		m_cached_collapsed_icon == collapsed_icon())
-	{
-		result = m_cached_expander_slot_width_q6;
-	}
-	else
-	{
-		if (selected_font)
-		{
-			TextBox box;
-			Area measure_area(0, 0, 0, 0, false);
-			String icon(expanded_icon());
-			box.parse(measure_area, *selected_font, icon, UINT32_MAX, UINT32_MAX, UINT32_MAX, Align::ALIGN_LEFT);
-			Dim expanded_width = box.content_size().width_q6();
-			if (expanded_width > result)
-			{
-				result = expanded_width;
-			}
-			icon = collapsed_icon();
-			box.parse(measure_area, *selected_font, icon, UINT32_MAX, UINT32_MAX, UINT32_MAX, Align::ALIGN_LEFT);
-			Dim collapsed_width = box.content_size().width_q6();
-			if (collapsed_width > result)
-			{
-				result = collapsed_width;
-			}
-		}
-		m_cached_expander_slot_width_q6 = result;
-		m_cached_expander_width_q6 = configured_width;
-		m_cached_expander_font = selected_font;
-		m_cached_expanded_icon = expanded_icon();
-		m_cached_collapsed_icon = collapsed_icon();
-		m_expander_slot_cache_valid = true;
-	}
-	return result;
-}
-
-// Set the item-specific icon
-void TreeItem::icon(const String& value)
-{
-	if (!(m_icon == value))
-	{
-		m_icon = value;
-		m_icon_slot_cache_valid = false;
-		UIManager::invalidator()->dirty(m_owner ? (Widget*)m_owner : (Widget*)this, Invalidator::GEOMETRY);
-	}
-}
-
-// Return the icon to display: item icon, else style icon by node state, else empty
-String TreeItem::resolved_icon() const
-{
-	String result;
-	if (m_icon.size() > 0)
-	{
-		result = m_icon;
-	}
-	else if (show_icons())
-	{
-		if (has_children())
-		{
-			result = m_expanded ? folder_open_icon() : folder_closed_icon();
-		}
-		else
-		{
-			result = leaf_icon();
-		}
-	}
-	return result;
-}
-
-// Measure a rich text in Q6 pixels
-Size TreeItem::measure_text_size_q6(const String& value)
-{
-	Size result;
-	select_font();
-	if (m_font.get() && value.size() > 0)
-	{
-		TextBox box;
-		Area measure_area(0, 0, 0, 0, false);
-		String text_value(value);
-		box.parse(measure_area, *m_font, text_value, UINT32_MAX, UINT32_MAX, UINT32_MAX, Align::ALIGN_LEFT);
-		result = box.content_size();
-	}
-	return result;
-}
-
-// Return the width reserved for the currently displayed icon
-Dim TreeItem::icon_slot_width_q6()
-{
-	select_font();
-	Font* selected_font = m_font.get();
-	String icon = resolved_icon();
-	String key = icon;
-	if (!m_icon_slot_cache_valid || m_cached_icon_font != selected_font || !(m_cached_icon_key == key))
-	{
-		Size result = measure_text_size_q6(icon);
-		m_cached_icon_slot_width_q6 = result.width_q6();
-		m_cached_icon_height_q6 = result.height_q6();
-		m_cached_icon_font = selected_font;
-		m_cached_icon_key = key;
-		m_icon_slot_cache_valid = true;
-	}
-	return m_cached_icon_slot_width_q6;
-}
-
-// Return the row height, respecting both the configured minimum and rich-text icon size
-Dim TreeItem::row_height_q6()
-{
-	Dim result = m_owner ? (m_owner->row_height() << 6) : 0;
-	icon_slot_width_q6();
-	if (m_cached_icon_height_q6 > result)
-	{
-		result = m_cached_icon_height_q6;
-	}
-	uint64_t padded_height = (uint64_t)result + padding().top_q6() + padding().bottom_q6();
-	result = (Dim)(padded_height > UINT32_MAX ? UINT32_MAX : padded_height);
-	return result;
-}
-
-// Handle click on the item
-void TreeItem::on_click(Widget*, const ClickEvent& event)
-{
-	if (m_owner && m_visible && enabled())
-	{
-		m_owner->m_focused_item = this;
-		m_owner->focus_to(m_owner);
-		Coord x = event.position().x_q6() - m_foreclip.x_q6();
-		Coord hierarchy_x = 0;
-		bool indicator_clicked = false;
-		uint32_t item_depth = 0;
-		TreeItem* ancestor = m_parent_item;
-		while (ancestor)
-		{
-			item_depth++;
-			ancestor = ancestor->m_parent_item;
-		}
-		for (size_t index = 0; index < m_owner->column_count(); index++)
-		{
-			uint64_t id = m_owner->column_id(index);
-			if (id == m_owner->hierarchy_column())
-			{
-				Coord indent = (Coord)(item_depth * (m_owner->indentation() << 6));
-				if (x >= hierarchy_x + indent && x <= hierarchy_x + indent + (Coord)expander_slot_width_q6() && has_children())
-				{
-					toggle();
-					indicator_clicked = true;
-				}
-				else
-				{
-					indicator_clicked = false;
-				}
-			}
-			hierarchy_x += (Coord)(m_owner->column_width(id) << 6);
-		}
-		if (!indicator_clicked)
-		{
-			if (m_owner->selection_mode() == ListSelectionMode::LIST_MULTI_SELECTION)
-			{
-				selected(!selected());
-			}
-			else if (m_owner->selection_mode() == ListSelectionMode::LIST_SINGLE_SELECTION)
-			{
-				m_owner->select(this);
-			}
-		}
+		m_owner->invalidate_projection();
 	}
 }

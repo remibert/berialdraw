@@ -185,6 +185,9 @@ namespace berialdraw
 		const char* property_name() const override { return "common"; }
 
 	protected:
+		/** Notify derived widgets when their hidden state changes. */
+		virtual void on_hidden_changed();
+
 		Dim reduce(Dim  dimension, Dim reduction);
 
 		Coord get_position(Coord position, Coord size, Coord marge_begin, Coord marge_end, Coord area, Align align);

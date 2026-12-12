@@ -277,7 +277,6 @@ void Json::serialize(TextStream & out, int32_t indent)
 void Json::throw_error(TextStream & content)
 {
 	JsonUnserializeError err;
-	uint32_t offset_parse = 0;
 	wchar_t character;
 	err.m_line = 1;
 	err.m_column = 1;

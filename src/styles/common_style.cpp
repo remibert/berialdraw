@@ -63,6 +63,7 @@ void CommonStyle::set(const CommonStyle & other)
 {
 	if (this != &other)
 	{
+		bool hidden_changed = m_hidden != other.m_hidden;
 		m_color      = other.m_color;
 		m_margin     = other.m_margin;
 		m_angle      = other.m_angle;
@@ -75,6 +76,10 @@ void CommonStyle::set(const CommonStyle & other)
 		m_saturation = other.m_saturation;
 		m_hidden     = other.m_hidden;
 		UIManager::invalidator()->dirty(this, Invalidator::ALL);
+		if (hidden_changed)
+		{
+			on_hidden_changed();
+		}
 	}
 }
 
@@ -474,6 +479,7 @@ void CommonStyle::borders(uint16_t side)
 void CommonStyle::hidden(bool v)
 {
 	UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
+	bool changed = m_hidden != (unsigned int)v;
 	if (v)
 	{
 		m_hidden = 1;
@@ -482,6 +488,15 @@ void CommonStyle::hidden(bool v)
 	{
 		m_hidden = 0;
 	}
+	if (changed)
+	{
+		on_hidden_changed();
+	}
+}
+
+// Notify derived widgets when their hidden state changes
+void CommonStyle::on_hidden_changed()
+{
 }
 
 
