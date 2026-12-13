@@ -16,6 +16,7 @@ namespace berialdraw
 		UIManager::colors()->appearance("light");
 		UIManager::colors()->palette(Color::PALETTE_LIME);
 
+		// test_samples();
 		test_widget();
 		test_samples();
 #endif
@@ -121,6 +122,21 @@ namespace berialdraw
 
 			String canvas_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_canvas_%d.svg'},"
+				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+
+			String pie_chart_test = 
+				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_pie_chart_%d.svg'},"
+				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+
+			String line_chart_test = 
+				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_line_chart_%d.svg'},"
+				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+
+			String bar_chart_test = 
+				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_bar_chart_%d.svg'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
 				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
 
@@ -608,6 +624,11 @@ namespace berialdraw
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
 				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
 
+			String tab_view_test = 
+				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_tab_view_%d.svg'},"
+				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+
 			String picture_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_picture_%d.svg'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
@@ -783,6 +804,7 @@ namespace berialdraw
 				;
 
 				script += icon_list_test;
+				script += focus_on("BarChart")    + enter_test + bar_chart_test  + exit_test;
 				script += focus_on("Button")      + enter_test + button_test     + exit_test;
 				script += focus_on("Canvas")      + enter_test + canvas_test     + exit_test;
 				script += focus_on("Calendar")    + enter_test + calendar_test   + exit_test;
@@ -791,11 +813,13 @@ namespace berialdraw
 				script += focus_on("Edit")        + enter_test + edit_test       + exit_test;
 				script += focus_on("Grid")        + enter_test + grid_test       + exit_test;
 				script += focus_on("Icon")        + enter_test + icon_test       + exit_test;
+				script += focus_on("LineChart")   + enter_test + line_chart_test + exit_test;
 				script += focus_on("List")        + enter_test + list_test       + exit_test;
 				script += focus_on("Keyboard")    + enter_test + keyboard_test   + exit_test;
 				script += focus_on("Label")       + enter_test + label_test      + exit_test;
 				script += focus_on("Pane")        + enter_test + pane_test       + exit_test;
 				script += focus_on("Picture")     + enter_test + picture_test    + exit_test;
+				script += focus_on("PieChart")    + enter_test + pie_chart_test  + exit_test;
 				script += focus_on("Popup")       + enter_test + popup_test      + exit_test;
 				script += focus_on("ProgressBar") + enter_test + progress_test   + exit_test;
 				script += focus_on("Row")         + enter_test + row_test        + exit_test;
@@ -805,6 +829,7 @@ namespace berialdraw
 				script += focus_on("Window")      + enter_test + window_test     + exit_test;
 				script += focus_on("Speedometer") + enter_test + speed_test      + exit_test;
 				script += focus_on("TableView")   + enter_test + table_view_test + exit_test;
+				script += focus_on("TabView")     + enter_test + tab_view_test   + exit_test;
 				script += focus_on("TreeGrid")    + enter_test + tree_grid_test  + exit_test;
 				script += focus_on("Theme")       + enter_test + palette_test    + exit_test;
 

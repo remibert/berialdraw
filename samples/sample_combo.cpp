@@ -107,7 +107,7 @@ void sample_combo(Widget * widget, const ClickEvent & evt)
 	(void)widget;                                                      // The menu widget is not needed by this sample.
 	(void)evt;                                                         // The menu click details are not needed.
 	SampleCombo sample;                                                // Create the date-selection dialog.
-	sample.title("Date selection");                                    // Set the dialog title.
+	sample.title("Combo sample");                                    // Set the dialog title.
 	sample.add_back_button("Back");                                    // Add a button to return to the samples menu.
 	sample.exec();                                                     // Run the dialog.
 }

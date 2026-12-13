@@ -5598,7 +5598,7 @@
 		"$(ui.tests)/out/sample_combo_1.svg" : 
 		{
 			"scale_1" : 3981199690,
-			"scale_2" : 3641479709
+			"scale_2" : 3709919257
 		},
 		"$(ui.tests)/out/tab_view3_1.svg" : 
 		{
@@ -6048,5 +6048,21 @@
 		"$(ui.tests)/out/sample_tree_grid_6.svg" : 
 		{
 			"scale_2" : 4093430031
+		},
+		"$(ui.tests)/out/sample_bar_chart_1.svg" : 
+		{
+			"scale_2" : 2051931111
+		},
+		"$(ui.tests)/out/sample_line_chart_1.svg" : 
+		{
+			"scale_2" : 3956454807
+		},
+		"$(ui.tests)/out/sample_pie_chart_1.svg" : 
+		{
+			"scale_2" : 4047797321
+		},
+		"$(ui.tests)/out/sample_tab_view_1.svg" : 
+		{
+			"scale_2" : 3694742592
 		}
 	}

@@ -11,7 +11,7 @@ Features:
 - Includes a tool to automate user interface unit tests
 - Provides the ability to reskin widgets by json file
 
-**Berialdraw is incomplete and still under development, but it works on Windows, OSX and probably any OS that supports SDL.**
+**Berialdraw is incomplete and still under development, but it works on Windows, OSX and Linux.**
 
 Git clone :
 git clone --recurse-submodules https://github.com/remibert/berialdraw.git  -c core.autocrlf=false -c core.eol=native
@@ -28,17 +28,28 @@ Click on the image to see the source code that produces this screen, example cod
 [<img src="test/snapshot/ref/sample_icon_1.svg"      width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_icon.cpp)
 [<img src="test/snapshot/ref/sample_keyboard_1.svg"  width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_keyboard.cpp)
 [<img src="test/snapshot/ref/sample_label_1.svg"     width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_label.cpp)
+[<img src="test/snapshot/ref/sample_list_1.svg"      width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_list.cpp)
 [<img src="test/snapshot/ref/sample_pane_1.svg"      width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_pane.cpp)
+[<img src="test/snapshot/ref/sample_picture_1.svg"   width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_picture.cpp)
+[<img src="test/snapshot/ref/sample_popup_1.svg"     width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_popup.cpp)
 [<img src="test/snapshot/ref/sample_progress_1.svg"  width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_progress_bar.cpp)
 [<img src="test/snapshot/ref/sample_slider_1.svg"    width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_slider.cpp)
 [<img src="test/snapshot/ref/sample_switch_2.svg"    width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_switch.cpp)
+[<img src="test/snapshot/ref/sample_tab_view_1.svg"  width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_tab_view.cpp)
+[<img src="test/snapshot/ref/sample_table_view_1.svg" width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_tableview.cpp)
+[<img src="test/snapshot/ref/sample_tree_grid_1.svg" width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_treegrid.cpp)
 [<img src="test/snapshot/ref/sample_window_1.svg"    width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_window.cpp)
+[<img src="test/snapshot/ref/sample_calendar_1.svg"  width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_calendar.cpp)
+[<img src="test/snapshot/ref/sample_combo_1.svg"     width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_combo.cpp)
 
 
 Example drawing
 
 [<img src="test/snapshot/ref/sample_speed_2.svg"     width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_speedometer.cpp)
 [<img src="test/snapshot/ref/sample_canvas_1.svg"    width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_canvas.cpp)
+[<img src="test/snapshot/ref/sample_line_chart_1.svg"         width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_chart.cpp)
+[<img src="test/snapshot/ref/sample_bar_chart_1.svg"          width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_chart.cpp)
+[<img src="test/snapshot/ref/sample_pie_chart_1.svg"          width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_chart.cpp)
 
 <img src="test/snapshot/ref/polyline0_26.svg"       width="200" height="200" style="margin-right: 10px;box-shadow: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">
 <img src="test/snapshot/ref/rect2.svg"              width="200" height="200" style="margin-right: 10px;box-shadow: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">

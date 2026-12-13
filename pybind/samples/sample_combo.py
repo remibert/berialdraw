@@ -72,6 +72,6 @@ class SampleCombo(Dialog):
 def sample_combo(_widget, _event):
     """Sample function to show Combo widget"""
     sample = SampleCombo()                                        # Create the date-selection dialog
-    sample.title("Date selection")                               # Set the dialog title
+    sample.title("Combo sample")                               # Set the dialog title
     sample.add_back_button("Back")                               # Add a button to return to the menu
     sample.exec()                                                 # Run the dialog
