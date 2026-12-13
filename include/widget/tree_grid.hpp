@@ -223,8 +223,8 @@ namespace berialdraw
 		/** Measure text with the TreeGrid's shared row font. */
 		Size measure_text_size_q6(const String& value) const;
 
-		/** Return the width reserved for row expander icons. */
-		Dim expander_slot_width_q6() const;
+		/** Return the active marker width for an item, or the widest marker width without an item. */
+		Dim expander_slot_width_q6(const TreeItem* item = nullptr) const;
 
 		/** Return the width reserved for an item's icon. */
 		Dim icon_slot_width_q6(TreeItem* item) const;
@@ -329,14 +329,17 @@ namespace berialdraw
 		mutable uint64_t m_projection_height = 0;
 		mutable bool m_projection_dirty = true;
 		Vector<VisibleRow> m_placed_items;
-		mutable Dim m_cached_expander_slot_width_q6 = 0;
+		mutable Dim m_cached_expanded_expander_width_q6 = 0;
+		mutable Dim m_cached_collapsed_expander_width_q6 = 0;
 		mutable Font* m_cached_expander_font = nullptr;
 		mutable String m_cached_expanded_icon;
 		mutable String m_cached_collapsed_icon;
 		mutable bool m_expander_slot_cache_valid = false;
 		mutable Font* m_cached_node_icon_font = nullptr;
-		mutable Dim m_cached_folder_icon_width_q6 = 0;
-		mutable Dim m_cached_folder_icon_height_q6 = 0;
+		mutable Dim m_cached_folder_open_icon_width_q6 = 0;
+		mutable Dim m_cached_folder_open_icon_height_q6 = 0;
+		mutable Dim m_cached_folder_closed_icon_width_q6 = 0;
+		mutable Dim m_cached_folder_closed_icon_height_q6 = 0;
 		mutable Dim m_cached_leaf_icon_width_q6 = 0;
 		mutable Dim m_cached_leaf_icon_height_q6 = 0;
 		mutable bool m_node_icon_metrics_valid = false;

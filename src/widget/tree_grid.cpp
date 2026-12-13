@@ -641,22 +641,9 @@ void TreeGrid::auto_size_columns()
 					}
 
 					Dim icon_width = icon_slot_width_q6(item);
-					if (TreeItemStyle::show_icons() && item->has_children())
-					{
-						Size icon_size = measure_text_size_q6(folder_open_icon());
-						Dim alternate_width = measure_text_size_q6(folder_closed_icon()).width_q6();
-						if (alternate_width > icon_size.width_q6())
-						{
-							icon_size.width_q6(alternate_width);
-						}
-						if (icon_size.width_q6() > icon_width)
-						{
-							icon_width = icon_size.width_q6();
-						}
-					}
 
 					item_width_q6 += (uint64_t)depth * (indentation() << 6);
-					item_width_q6 += expander_slot_width_q6();
+					item_width_q6 += expander_slot_width_q6(item);
 					item_width_q6 += icon_width;
 					item_width_q6 += cell_spacing() << 6;
 				}
@@ -984,35 +971,38 @@ Size TreeGrid::measure_text_size_q6(const String& value) const
 }
 
 // Return the width reserved for row expander icons
-Dim TreeGrid::expander_slot_width_q6() const
+Dim TreeGrid::expander_slot_width_q6(const TreeItem* item) const
 {
-	Dim configured_width = expander_width() << 6;
 	select_font();
 	Font* selected_font = m_font.get();
-	Dim result = configured_width;
+	Dim result = 0;
 	if (m_expander_slot_cache_valid &&
 		m_cached_expander_font == selected_font &&
 		m_cached_expanded_icon == expanded_icon() &&
 		m_cached_collapsed_icon == collapsed_icon())
 	{
-		result = m_cached_expander_slot_width_q6;
+		result = item && item->has_children() && !item->expanded() ?
+			m_cached_collapsed_expander_width_q6 : m_cached_expanded_expander_width_q6;
+		if (!item && m_cached_collapsed_expander_width_q6 > result)
+		{
+			result = m_cached_collapsed_expander_width_q6;
+		}
 	}
 	else
 	{
+		m_cached_expanded_expander_width_q6 = 0;
+		m_cached_collapsed_expander_width_q6 = 0;
 		if (selected_font)
 		{
-			Dim expanded_width = measure_text_size_q6(expanded_icon()).width_q6();
-			Dim collapsed_width = measure_text_size_q6(collapsed_icon()).width_q6();
-			if (expanded_width > result)
-			{
-				result = expanded_width;
-			}
-			if (collapsed_width > result)
-			{
-				result = collapsed_width;
-			}
+			m_cached_expanded_expander_width_q6 = measure_text_size_q6(expanded_icon()).width_q6();
+			m_cached_collapsed_expander_width_q6 = measure_text_size_q6(collapsed_icon()).width_q6();
 		}
-		m_cached_expander_slot_width_q6 = result;
+		result = item && item->has_children() && !item->expanded() ?
+			m_cached_collapsed_expander_width_q6 : m_cached_expanded_expander_width_q6;
+		if (!item && m_cached_collapsed_expander_width_q6 > result)
+		{
+			result = m_cached_collapsed_expander_width_q6;
+		}
 		m_cached_expander_font = selected_font;
 		m_cached_expanded_icon = expanded_icon();
 		m_cached_collapsed_icon = collapsed_icon();
@@ -1052,16 +1042,18 @@ Dim TreeGrid::icon_slot_width_q6(TreeItem* item) const
 			Size open_folder = measure_text_size_q6(folder_open_icon());
 			Size closed_folder = measure_text_size_q6(folder_closed_icon());
 			Size leaf = measure_text_size_q6(leaf_icon());
-			m_cached_folder_icon_width_q6 = open_folder.width_q6() > closed_folder.width_q6() ?
-				open_folder.width_q6() : closed_folder.width_q6();
-			m_cached_folder_icon_height_q6 = open_folder.height_q6() > closed_folder.height_q6() ?
-				open_folder.height_q6() : closed_folder.height_q6();
+			m_cached_folder_open_icon_width_q6 = open_folder.width_q6();
+			m_cached_folder_open_icon_height_q6 = open_folder.height_q6();
+			m_cached_folder_closed_icon_width_q6 = closed_folder.width_q6();
+			m_cached_folder_closed_icon_height_q6 = closed_folder.height_q6();
 			m_cached_leaf_icon_width_q6 = leaf.width_q6();
 			m_cached_leaf_icon_height_q6 = leaf.height_q6();
 			m_cached_node_icon_font = selected_font;
 			m_node_icon_metrics_valid = true;
 		}
-		result = item->has_children() ? m_cached_folder_icon_width_q6 : m_cached_leaf_icon_width_q6;
+		result = item->has_children() ?
+			(item->expanded() ? m_cached_folder_open_icon_width_q6 : m_cached_folder_closed_icon_width_q6) :
+			m_cached_leaf_icon_width_q6;
 	}
 	return result;
 }
@@ -1073,7 +1065,9 @@ Dim TreeGrid::row_height_q6(TreeItem* item) const
 	if (item && TreeItemStyle::show_icons())
 	{
 		icon_slot_width_q6(item);
-		Dim icon_height = item->has_children() ? m_cached_folder_icon_height_q6 : m_cached_leaf_icon_height_q6;
+		Dim icon_height = item->has_children() ?
+			(item->expanded() ? m_cached_folder_open_icon_height_q6 : m_cached_folder_closed_icon_height_q6) :
+			m_cached_leaf_icon_height_q6;
 		if (icon_height > result)
 		{
 			result = icon_height;
@@ -1177,7 +1171,7 @@ void TreeGrid::paint_item(TreeItem* item, const Area& area, const Region& parent
 			}
 
 			Coord origin_x = area.x_q6();
-			Dim expander_width = expander_slot_width_q6();
+			Dim expander_width = expander_slot_width_q6(item);
 			Dim icon_width = icon_slot_width_q6(item);
 			for (uint32_t index = 0; index < m_columns.size(); index++)
 			{
@@ -1988,7 +1982,7 @@ void TreeGrid::on_item_click(TreeItem* item, const ClickEvent& event)
 					Coord indent = (Coord)((uint64_t)depth * (indentation() << 6));
 					Coord x = event.position().x_q6() - cell_x - indent -
 						(Coord)row_padding().left_q6();
-					if (x >= 0 && x <= (Coord)expander_slot_width_q6())
+					if (x >= 0 && x <= (Coord)expander_slot_width_q6(item))
 					{
 						item->toggle();
 						expander_clicked = true;

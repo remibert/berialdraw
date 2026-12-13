@@ -59,10 +59,6 @@ namespace berialdraw
 		uint32_t expander_selected_color() const { return m_expander_selected_color; }
 		/** Set the expander icon color when this row is selected. */
 		void expander_selected_color(uint32_t color);
-		/** Return the minimum expander slot width in pixels; wider icons expand the slot automatically. */
-		Dim expander_width() const { return m_expander_width >> 6; }
-		/** Set the minimum expander slot width in pixels. */
-		void expander_width(Dim pixels);
 		/** Return the icon displayed for an expanded item. */
 		const String& expanded_icon() const { return m_expanded_icon; }
 		/** Set the icon displayed for an expanded item. */
@@ -104,7 +100,6 @@ namespace berialdraw
 		uint32_t m_disabled_text_color = Color::TREE_ITEM_DISABLED_TEXT_COLOR;
 		uint32_t m_expander_color = Color::TREE_ITEM_EXPANDER_COLOR;
 		uint32_t m_expander_selected_color = Color::TREE_ITEM_EXPANDER_SELECTED_COLOR;
-		Dim m_expander_width = 10 << 6;
 		String m_expanded_icon = "v";
 		String m_collapsed_icon = ">";
 		bool m_show_icons = false;

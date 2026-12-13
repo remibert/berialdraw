@@ -8,6 +8,11 @@
 
 using namespace berialdraw;
 
+namespace
+{
+	constexpr CGFloat BUFFER_PIXELS_PER_POINT = 2.0;
+}
+
 // macOS Key Code Constants (from Carbon/HIToolbox)
 // These are the virtual key codes used by NSEvent.keyCode
 namespace MacOSKeyCode {
@@ -70,7 +75,6 @@ public:
 	Dim           m_width;
 	Dim           m_height;
 	uint8_t*      m_buffer;
-	CGFloat       m_scale_factor;
 	WindowMode    m_window_mode = WindowMode::FIXED;
 	WindowState   m_window_state = WindowState::NORMAL;
 	String        m_title;
@@ -80,6 +84,8 @@ public:
 	~DeviceCocoaImpl();
 	bool initialize_app();
 	void open_window();
+	void create_window();
+	void create_window_on_main_thread();
 	void close_window();
 	void clear();
 	bool dispatch(bool blocking);
@@ -103,7 +109,6 @@ public:
 @property (nonatomic, assign) uint8_t* buffer;
 @property (nonatomic, assign) Dim bufferWidth;
 @property (nonatomic, assign) Dim bufferHeight;
-@property (nonatomic, assign) CGFloat scaleFactor;
 @property (nonatomic, assign) BOOL mouseDown;
 @property (nonatomic, assign) BOOL appStarted;
 @property (nonatomic, assign) CGFloat scrollWheelRemainder;
@@ -130,7 +135,6 @@ public:
 	self = [super initWithFrame:frameRect];
 	if (self)
 	{
-		self.scaleFactor = 1.0;
 		self.buffer = nullptr;
 		self.bufferWidth = 0;
 		self.bufferHeight = 0;
@@ -147,7 +151,7 @@ public:
 		// Create tracking area with __strong attribute to manage ownership properly under ARC
 		__strong NSTrackingArea *trackingArea = [[NSTrackingArea alloc] initWithRect:NSZeroRect
 																	options:options
-																		owner:self
+																	owner:self
 																	userInfo:nil];
 		[self addTrackingArea:trackingArea];
 		 // ARC will automatically release trackingArea when it goes out of scope
@@ -366,7 +370,7 @@ public:
 	// Convert event location to view coordinates
 	NSPoint location = [self convertPoint:event.locationInWindow fromView:nil];
 	location.y = self.bounds.size.height - location.y;
-    
+
 	// Calculate scaling factors for coordinate conversion
 	float scaleX = (float)self.bufferWidth / self.bounds.size.width;
 	float scaleY = (float)self.bufferHeight / self.bounds.size.height;
@@ -403,7 +407,8 @@ public:
 	
 	// Create a global event monitor for mouse moved events
 	self.globalEventMonitor = [NSEvent addGlobalMonitorForEventsMatchingMask:NSEventMaskMouseMoved | NSEventMaskLeftMouseDragged
-		handler:^(NSEvent *event) {
+		handler:^(NSEvent *event) 
+		{
 			@autoreleasepool
 			{
 				if (self.mouseDown && self.device && UIManager::notifier())
@@ -619,27 +624,27 @@ public:
 {
 	KeyEvent::Modifier modifier = KeyEvent::MODIFIER_NONE;
 	NSEventModifierFlags flags = event.modifierFlags;
-    
+
 	if (flags & NSEventModifierFlagShift)
 	{
 		modifier = (KeyEvent::Modifier)(modifier | KeyEvent::MODIFIER_SHIFT);
 	}
-    
+
 	if (flags & NSEventModifierFlagControl)
 	{
 		modifier = (KeyEvent::Modifier)(modifier | KeyEvent::MODIFIER_CONTROL);
 	}
-    
+
 	if (flags & NSEventModifierFlagOption)
 	{
 		modifier = (KeyEvent::Modifier)(modifier | KeyEvent::MODIFIER_ALT);
 	}
-    
+
 	if (flags & NSEventModifierFlagCommand)
 	{
 		modifier = (KeyEvent::Modifier)(modifier | KeyEvent::MODIFIER_CONTROL);
 	}
-    
+
 	return modifier;
 }
 
@@ -701,7 +706,6 @@ berialdraw::DeviceCocoaImpl::DeviceCocoaImpl(const char* title, Dim width, Dim h
 	, m_width(width)
 	, m_height(height)
 	, m_buffer(nullptr)
-	, m_scale_factor(1.0)
 	, m_title(title)
 	, m_app_initialized(false)
 {
@@ -769,9 +773,7 @@ bool berialdraw::DeviceCocoaImpl::initialize_app()
 // Create and configure the window on the main thread
 NSWindowStyleMask berialdraw::DeviceCocoaImpl::window_style_mask() const
 {
-	NSWindowStyleMask result = NSWindowStyleMaskTitled |
-		NSWindowStyleMaskClosable |
-		NSWindowStyleMaskMiniaturizable;
+	NSWindowStyleMask result = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable;
 	if (m_window_mode == WindowMode::RESIZABLE)
 	{
 		result |= NSWindowStyleMaskResizable;
@@ -785,149 +787,106 @@ void berialdraw::DeviceCocoaImpl::open_window()
 
 	if (m_app_initialized)
 	{
-		// Allocate and clear buffer with proper ARM64 alignment
+		// Allocate and clear buffer with proper ARM64 alignment.
 		size_t buffer_size = m_width * m_height * 3;
-		// Ensure 16-byte alignment for ARM64 SIMD operations
-		posix_memalign((void**)&m_buffer, 16, ((buffer_size + 15) / 16) * 16);
-		memset(m_buffer, 0xff, buffer_size);
-        
-		if ([NSThread isMainThread])
+		size_t aligned_buffer_size = (buffer_size + 15) & ~(size_t)15;
+		if (posix_memalign((void**)&m_buffer, 16, aligned_buffer_size) == 0)
 		{
-			// Get display scale factor with safety check for ARM64
-			m_scale_factor = [[NSScreen mainScreen] backingScaleFactor];
-			if (m_scale_factor <= 0.0 || !isfinite(m_scale_factor))
-			{
-				NSLog(@"Warning: Invalid scale factor %.2f, using 1.0", m_scale_factor);
-				m_scale_factor = 1.0; // Fallback for ARM64 edge cases
-			}
-
-			// Ensure minimum window size to avoid division issues
-			CGFloat display_width = fmax(m_width / m_scale_factor, 100.0);
-			CGFloat display_height = fmax(m_height / m_scale_factor, 100.0);
-			NSRect frame = NSMakeRect(100, 100, display_width, display_height);
-
-			// Create window with title bar, close, and minimize buttons
-			m_window = [[NSWindow alloc] initWithContentRect:frame
-												styleMask:window_style_mask()
-													backing:NSBackingStoreBuffered
-													defer:NO];
-
-			if (m_window)
-			{
-				[m_window setTitle:[NSString stringWithUTF8String:m_title.c_str()]];
-				
-				// Position window in top-left corner respecting menu bar and dock
-				NSRect screenFrame = [[NSScreen mainScreen] visibleFrame];
-				CGFloat x = screenFrame.origin.x;
-				CGFloat y = NSMaxY(screenFrame) - display_height;
-				[m_window setFrameOrigin:NSMakePoint(x, y)];
-
-				// Create and configure the view
-				BerialView* view = [[BerialView alloc] initWithFrame:frame];
-				[view setDevice:this];
-				m_view = (__bridge void*)view;
-
-				[m_window setContentView:view];
-				[m_window setDelegate:view];
-
-				// CRITICAL: Force window visibility on ARM64/M1
-				[m_window makeKeyAndOrderFront:nil];
-				[m_window orderFrontRegardless];
-				[NSApp activateIgnoringOtherApps:YES];
-
-				// Update scale factor from window with validation
-				CGFloat window_scale = [m_window backingScaleFactor];
-				if (window_scale > 0.0 && isfinite(window_scale)) {
-					m_scale_factor = window_scale;
-				}
-				[view setScaleFactor:m_scale_factor];
-			}
-			else
-			{
-				NSLog(@"Failed to create NSWindow");
-			}
+			memset(m_buffer, 0xff, buffer_size);
+			create_window();
 		}
 		else
 		{
-			// Use async dispatch instead of sync to avoid deadlocks on ARM64
-			__block BOOL window_created = NO;
-			__block NSException* creation_exception = nil;
-
-			dispatch_async(dispatch_get_main_queue(), ^{
-				@autoreleasepool {
-				@try {
-					m_scale_factor = [[NSScreen mainScreen] backingScaleFactor];
-					if (m_scale_factor <= 0.0 || !isfinite(m_scale_factor)) {
-						NSLog(@"Warning: Invalid scale factor %.2f, using 1.0", m_scale_factor);
-						m_scale_factor = 1.0;
-					}
-                
-					CGFloat display_width = fmax(m_width / m_scale_factor, 100.0);
-					CGFloat display_height = fmax(m_height / m_scale_factor, 100.0);
-					NSRect frame = NSMakeRect(0, 0, display_width, display_height);
-
-					m_window = [[NSWindow alloc] initWithContentRect:frame
-																styleMask:window_style_mask()
-															backing:NSBackingStoreBuffered
-																defer:NO];
-
-					if (m_window)
-					{
-						[m_window setTitle:[NSString stringWithUTF8String:m_title.c_str()]];
-						
-						// Position window in top-left corner respecting menu bar and dock
-						NSRect screenFrame = [[NSScreen mainScreen] visibleFrame];
-						CGFloat x = screenFrame.origin.x;
-						CGFloat y = NSMaxY(screenFrame) - display_height;
-						[m_window setFrameOrigin:NSMakePoint(x, y)];
-
-						BerialView* view = [[BerialView alloc] initWithFrame:frame];
-						[view setDevice:this];
-						m_view = (__bridge void*)view;
-
-						[m_window setContentView:view];
-						[m_window setDelegate:view];
-
-						// CRITICAL: Force window visibility on ARM64/M1
-						[m_window makeKeyAndOrderFront:nil];
-						[m_window orderFrontRegardless];
-						[NSApp activateIgnoringOtherApps:YES];
-
-						CGFloat window_scale = [m_window backingScaleFactor];
-						if (window_scale > 0.0 && isfinite(window_scale)) {
-							m_scale_factor = window_scale;
-						}
-						[view setScaleFactor:m_scale_factor];
-					}
-					window_created = YES;
-				}
-				@catch (NSException *exception) {
-					creation_exception = exception;
-					window_created = YES; // Set to YES to exit the wait loop
-				}
-				} // @autoreleasepool
-			});
-
-			// Wait for completion with timeout to avoid infinite blocking on ARM64
-			int timeout_count = 0;
-			while (!window_created && timeout_count < 100) {
-				sleep_us(10000); // 10ms
-				timeout_count++;
-			}
-
-			if (creation_exception)
-			{
-				NSLog(@"Exception during window creation: %@", creation_exception);
-			}
-
-			if (timeout_count >= 100)
-			{
-				NSLog(@"Timeout waiting for window creation on ARM64");
-			}
+			NSLog(@"Failed to allocate window buffer");
 		}
 	}
 
 	MemoryLeakTracer::resume();
+}
+
+// Create the Cocoa window on the main thread, dispatching asynchronously when needed.
+void berialdraw::DeviceCocoaImpl::create_window()
+{
+	if ([NSThread isMainThread])
+	{
+		create_window_on_main_thread();
+	}
+	else
+	{
+		__block BOOL window_created = NO;
+		__block NSException* creation_exception = nil;
+
+		dispatch_async(dispatch_get_main_queue(), ^{
+			@autoreleasepool
+			{
+				@try
+				{
+					create_window_on_main_thread();
+					window_created = YES;
+				}
+				@catch (NSException *exception)
+				{
+					creation_exception = exception;
+					window_created = YES;
+				}
+			}
+		});
+
+		// Wait for completion with timeout to avoid an infinite blocking loop.
+		int timeout_count = 0;
+		while (!window_created && timeout_count < 100)
+		{
+			sleep_us(10000);
+			timeout_count++;
+		}
+
+		if (creation_exception)
+		{
+			NSLog(@"Exception during window creation: %@", creation_exception);
+		}
+		if (timeout_count >= 100)
+		{
+			NSLog(@"Timeout waiting for window creation on the main thread");
+		}
+	}
+}
+
+// Create the Cocoa window using a fixed buffer-to-point ratio.
+void berialdraw::DeviceCocoaImpl::create_window_on_main_thread()
+{
+	// Keep the initial visual size while using the display's backing resolution.
+	CGFloat display_width = fmax(m_width / BUFFER_PIXELS_PER_POINT, 100.0);
+	CGFloat display_height = fmax(m_height / BUFFER_PIXELS_PER_POINT, 100.0);
+	NSRect frame = NSMakeRect(0, 0, display_width, display_height);
+	m_window = [[NSWindow alloc] initWithContentRect:frame
+											styleMask:window_style_mask()
+											backing:NSBackingStoreBuffered
+											defer:NO];
+
+	if (m_window)
+	{
+		[m_window setTitle:[NSString stringWithUTF8String:m_title.c_str()]];
+
+		// Position the window at the top-left of the primary screen's visible area.
+		NSRect screenFrame = [[NSScreen mainScreen] visibleFrame];
+		CGFloat x = screenFrame.origin.x;
+		CGFloat y = NSMaxY(screenFrame) - display_height;
+		[m_window setFrameOrigin:NSMakePoint(x, y)];
+
+		BerialView* view = [[BerialView alloc] initWithFrame:frame];
+		[view setDevice:this];
+		m_view = (__bridge void*)view;
+
+		[m_window setContentView:view];
+		[m_window setDelegate:view];
+		[m_window makeKeyAndOrderFront:nil];
+		[m_window orderFrontRegardless];
+		[NSApp activateIgnoringOtherApps:YES];
+	}
+	else
+	{
+		NSLog(@"Failed to create NSWindow");
+	}
 }
 
 // Close and cleanup the window
@@ -996,7 +955,8 @@ bool berialdraw::DeviceCocoaImpl::dispatch(bool blocking)
 	bool result = false;
 
 	// Set appStarted to YES on the view (Objective-C)
-	if (m_view) {
+	if (m_view)
+	{
 		BerialView* view = (__bridge BerialView*)m_view;
 		view.appStarted = YES;
 	}
@@ -1026,9 +986,9 @@ bool berialdraw::DeviceCocoaImpl::dispatch(bool blocking)
 			{
 				NSEvent* event = [NSApp nextEventMatchingMask:NSEventMaskAny
 										untilDate:[NSDate distantPast]  // Non-blocking
-											inMode:NSDefaultRunLoopMode
+										inMode:NSDefaultRunLoopMode
 										dequeue:YES];
-            
+
 				if (event)
 				{
 					count++;
@@ -1063,7 +1023,7 @@ bool berialdraw::DeviceCocoaImpl::dispatch(bool blocking)
 		{
 			sleep_us(1000); // 1ms pause to avoid busy-waiting
 		}
-        
+
 		// Return whether the application loop should continue
 		if (UIManager::desktop())
 		{
@@ -1206,13 +1166,8 @@ void berialdraw::DeviceCocoaImpl::resize_from_window()
 	{
 		BerialView* view = (__bridge BerialView*)m_view;
 		NSRect bounds = [view bounds];
-		CGFloat scale_factor = [m_window backingScaleFactor];
-		if (scale_factor <= 0.0 || !isfinite(scale_factor))
-		{
-			scale_factor = 1.0;
-		}
-		Dim width = (Dim)(bounds.size.width * scale_factor + 0.5);
-		Dim height = (Dim)(bounds.size.height * scale_factor + 0.5);
+		Dim width = (Dim)(bounds.size.width * BUFFER_PIXELS_PER_POINT + 0.5);
+		Dim height = (Dim)(bounds.size.height * BUFFER_PIXELS_PER_POINT + 0.5);
 		if (width > 0 && height > 0 && (width != m_width || height != m_height))
 		{
 			size_t buffer_size = (size_t)width * (size_t)height * 3;
@@ -1225,9 +1180,7 @@ void berialdraw::DeviceCocoaImpl::resize_from_window()
 				m_buffer = buffer;
 				m_width = width;
 				m_height = height;
-				m_scale_factor = scale_factor;
 				m_dirty = true;
-				[view setScaleFactor:scale_factor];
 				[view updateBuffer:m_buffer width:m_width height:m_height];
 				if (UIManager::is_initialized())
 				{
@@ -1247,16 +1200,19 @@ berialdraw::Size berialdraw::DeviceCocoaImpl::size() const
 // Get window position
 berialdraw::Point berialdraw::DeviceCocoaImpl::position() const
 {
-	if (!m_window) {
+	if (!m_window)
+	{
 		return berialdraw::Point(0, 0, true);
 	}
 	
 	@autoreleasepool
 	{
 		NSRect frame = [m_window frame];
+
 		// Cocoa coordinates: origin at bottom-left, need to convert
 		NSScreen* screen = [m_window screen];
-		if (!screen) {
+		if (!screen)
+		{
 			screen = [NSScreen mainScreen];
 		}
 		
@@ -1276,11 +1232,13 @@ void berialdraw::DeviceCocoaImpl::position(Coord x, Coord y)
 	@autoreleasepool
 	{
 		NSScreen* screen = [m_window screen];
-		if (!screen) {
+		if (!screen)
+		{
 			screen = [NSScreen mainScreen];
 		}
 		
 		NSRect screenFrame = [screen frame];
+
 		// Convert from standard coordinates (origin at top-left) to Cocoa (origin at bottom-left)
 		CGFloat cocoa_y = screenFrame.size.height - (y + m_height);
 		

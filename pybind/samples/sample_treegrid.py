@@ -20,8 +20,8 @@ class SampleTreeGrid(Dialog):
 		file_sizes = ["12 KB", "28 KB", "4 KB", "36 KB", "8 KB"]
 		dates = ["2026-03-01", "2026-03-05", "2026-03-09", "2026-03-12", "2026-03-16"]
 
-		folder_count = 1000
-		files_per_folder = 50
+		folder_count = 20
+		files_per_folder = 20
 		started_at = perf_counter()
 		tree_data = {
 			"hierarchy": "name",

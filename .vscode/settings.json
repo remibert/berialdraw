@@ -5,6 +5,7 @@
 	"cmake.parallelJobs": 8,
 	"cmake.configureArgs": ["-DUSE_COCOA_DEVICE=ON"],
 	"cmake.configureSettings": {},
+	"debug.console.collapseIdenticalLines": false,
 
 	"files.associations": 
 	{
@@ -78,5 +79,5 @@
 
 	"window.zoomLevel": 1.2, // Ecran verticaux
 	// "window.zoomLevel": -1,
-	"window.zoomLevel": -0.2, // macbk
+	// "window.zoomLevel": -0.2, // macbk
 }

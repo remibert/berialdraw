@@ -160,10 +160,10 @@ void TreeGrid::test1()
 	tree->toggle_sort(hierarchy_column_id);
 	sorted_items = tree->visible_items();
 	assert(sorted_items[0] == root);
-	assert(sorted_items[1] == other_root);
-	assert(sorted_items[2] == first_child);
-	assert(sorted_items[3] == child);
-	assert(sorted_items[4] == second_child);
+	assert(sorted_items[1] == first_child);
+	assert(sorted_items[2] == child);
+	assert(sorted_items[3] == second_child);
+	assert(sorted_items[4] == other_root);
 
 	tree->selection_mode(ListSelectionMode::LIST_SINGLE_SELECTION);
 	tree->select(root);
@@ -353,6 +353,7 @@ void TreeGrid::test4()
 	UIManager::desktop()->dispatch("$(ui.tests)/out/tree_grid4_1.svg");
 	assert(tree->m_placed_items.size() < tree->visible_items().size());
 	assert(tree->expander_slot_width_q6() > (100 << 6));
+	assert(tree->expander_slot_width_q6(root) < (100 << 6));
 
 	Point min_position;
 	Point max_position;
@@ -516,8 +517,11 @@ void TreeGrid::test4()
 
 	tree->show_icons(true);
 	tree->folder_open_icon("$<'path':'.0,0;.256,0;.256,256;.0,0;~;','size':{'width':50,'height':50},'align':'center'>");
-	assert(tree->row_height_q6(root) >= (50 << 6));
+	assert(tree->icon_slot_width_q6(root) < (50 << 6));
+	root->expanded(true);
 	assert(tree->icon_slot_width_q6(root) == (50 << 6));
+	assert(tree->row_height_q6(root) >= (50 << 6));
+	root->expanded(false);
 
 	uint64_t last_column_id = tree->column_id(tree->column_count() - 1);
 	Coord last_boundary = header_x;

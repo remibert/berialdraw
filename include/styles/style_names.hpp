@@ -165,7 +165,6 @@ namespace berialdraw
 		static constexpr char TREEITEM_DISABLED_TEXT_COLOR[] = "disabled_text_color";
 		static constexpr char TREEITEM_EXPANDER_COLOR[] = "expander_color";
 		static constexpr char TREEITEM_EXPANDER_SELECTED_COLOR[] = "expander_selected_color";
-		static constexpr char TREEITEM_EXPANDER_WIDTH[] = "expander_width";
 		static constexpr char TREEITEM_EXPANDED_ICON[] = "expanded_icon";
 		static constexpr char TREEITEM_COLLAPSED_ICON[] = "collapsed_icon";
 		static constexpr char TREEITEM_SHOW_ICONS[] = "show_icons";

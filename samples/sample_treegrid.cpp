@@ -21,8 +21,8 @@ public:
 		const char* file_sizes[] = { "12 KB", "28 KB", "4 KB", "36 KB", "8 KB" };
 		const char* dates[] = { "2026-03-01", "2026-03-05", "2026-03-09", "2026-03-12", "2026-03-16" };
 
-		const uint32_t folder_count = 1000;
-		const uint32_t files_per_folder = 50;
+		const uint32_t folder_count = 20;
+		const uint32_t files_per_folder = 20;
 		uint32_t file_index = 0;
 		Chronometer chrono;
 
@@ -44,10 +44,7 @@ public:
 				file_index++;
 			}
 		}
-		printf("TreeGrid data creation: %s\n", chrono.elapsed().c_str());
-		Chronometer sizing_chrono;
 		m_tree->auto_size_columns(); // Fits columns to their content within configured limits
-		printf("TreeGrid column sizing: %s\n", sizing_chrono.elapsed().c_str());
 	}
 
 protected:

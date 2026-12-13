@@ -16,8 +16,6 @@ namespace berialdraw
 		UIManager::colors()->appearance("light");
 		UIManager::colors()->palette(Color::PALETTE_LIME);
 
-		TreeGrid::test();
-
 		test_widget();
 		test_samples();
 #endif
@@ -26,58 +24,63 @@ namespace berialdraw
 	void test_widget()
 	{
 #if defined(_DEBUG) && defined(ALL_TESTS)
-		// Widget
-		Button::test();
-		Calendar::test();
-		Canvas::test();
-		Checkbox::test();
-		Column::test();
-		Combo::test();
-		Edit::test();
-		Grid::test();
-		Icon::test();
-		Label::test();
-		Keyboard::test();
-		List::test();
-		Pane::test();
-		Popup::test();
-		Picture::test();
-		ProgressBar::test();
-		Radio::test();
-		Row::test();
-		ScrollView::test();
-		Slider::test();
-		Switch::test();
-		Timer::test();
-		TableView::test();
-		TreeGrid::test();
-		TabView::test();
-		Widget::test();
-		Window::test();
+		static bool done = false;
+		if (done == false)
+		{
+			MemoryLeakLog
+			// Widget
+			Button::test();
+			Calendar::test();
+			Canvas::test();
+			Checkbox::test();
+			Column::test();
+			Combo::test();
+			Edit::test();
+			Grid::test();
+			Icon::test();
+			Label::test();
+			Keyboard::test();
+			List::test();
+			Pane::test();
+			Popup::test();
+			Picture::test();
+			ProgressBar::test();
+			Radio::test();
+			Row::test();
+			ScrollView::test();
+			Slider::test();
+			Switch::test();
+			Timer::test();
+			TableView::test();
+			TreeGrid::test();
+			TabView::test();
+			Widget::test();
+			Window::test();
 
-		// Shape
-		BarChart::test();
-		Colors::test();
-		Compass::test();
-		Font::test();
-		Image::test();
-		GridShape::test();
-		Line::test();
-		Linear::test();
-		LineChart::test();
-		Marker::test();
-		Outline::test();
-		Pie::test();
-		PieChart::test();
-		Polygon::test();
-		PolyLines::test();
-		Rect::test();
-		Region::test();
-		Sketch::test();
-		Styles::test();
-		Text::test();
+			// Shape
+			BarChart::test();
+			Colors::test();
+			Compass::test();
+			Font::test();
+			Image::test();
+			GridShape::test();
+			Line::test();
+			Linear::test();
+			LineChart::test();
+			Marker::test();
+			Outline::test();
+			Pie::test();
+			PieChart::test();
+			Polygon::test();
+			PolyLines::test();
+			Rect::test();
+			Region::test();
+			Sketch::test();
+			Styles::test();
+			Text::test();
 
-		tools_test2();
+			tools_test2();
+		}
 #endif
 	}
 	void test_samples()
@@ -682,7 +685,103 @@ namespace berialdraw
 				"{'type':'touch','x':336,'y':214,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
 				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
-	
+					
+
+			String tree_grid_test = 
+				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_tree_grid_%d.svg'},"
+				"{'type':'touch','x':159,'y':202,'state':'down'},"
+				"{'type':'touch','x':159,'y':202,'state':'up'},"
+				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				"{'type':'key','key':8595,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':8595,'state':'down','modifier':'ctrl' ,'character':' '},"
+				"{'type':'key','key':8595,'state':'down','modifier':'ctrl' ,'character':' '},"
+				"{'type':'key','key':8595,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':8595,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':8595,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':8595,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':8595,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':8595,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':8595,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':8595,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':8595,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':8595,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':8595,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':8595,'state':'up'  ,'modifier':''     ,'character':' '},"
+				"{'type':'key','key':8595,'state':'down','modifier':'ctrl' ,'character':' '},"
+				"{'type':'key','key':8595,'state':'down','modifier':'ctrl' ,'character':' '},"
+				"{'type':'key','key':8595,'state':'down','modifier':'alt'  ,'character':' '},"
+				"{'type':'key','key':8595,'state':'up'  ,'modifier':'alt'  ,'character':' '},"
+				"{'type':'key','key':9196,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':9196,'state':'up'  ,'modifier':''     ,'character':' '},"
+				"{'type':'key','key':9195,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':9195,'state':'up'  ,'modifier':''     ,'character':' '},"
+
+				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				"{'type':'touch','x': 22,'y':303,'state':'down'},"
+				"{'type':'touch','x': 22,'y':303,'state':'up'},"
+				"{'type':'touch','x':247,'y': 65,'state':'down'},"
+				"{'type':'touch','x':225,'y': 65,'state':'move'},"
+				"{'type':'touch','x':207,'y': 61,'state':'move'},"
+				"{'type':'touch','x':190,'y': 57,'state':'move'},"
+				"{'type':'touch','x':174,'y': 54,'state':'move'},"
+				"{'type':'touch','x':156,'y': 54,'state':'move'},"
+				"{'type':'touch','x':140,'y': 56,'state':'move'},"
+				"{'type':'touch','x':124,'y': 58,'state':'move'},"
+				"{'type':'touch','x':115,'y': 59,'state':'move'},"
+				"{'type':'touch','x':106,'y': 59,'state':'move'},"
+				"{'type':'touch','x':101,'y': 60,'state':'move'},"
+				"{'type':'touch','x': 99,'y': 61,'state':'move'},"
+				"{'type':'touch','x': 97,'y': 61,'state':'move'},"
+				"{'type':'touch','x': 93,'y': 62,'state':'move'},"
+				"{'type':'touch','x': 88,'y': 62,'state':'move'},"
+				"{'type':'touch','x': 86,'y': 62,'state':'move'},"
+				"{'type':'touch','x': 84,'y': 62,'state':'up'},"
+				"{'type':'touch','x':102,'y': 62,'state':'move'},"
+				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+
+				"{'type':'touch','x':212,'y': 66,'state':'down'},"
+				"{'type':'touch','x':245,'y': 61,'state':'move'},"
+				"{'type':'touch','x':286,'y': 56,'state':'move'},"
+				"{'type':'touch','x':315,'y': 55,'state':'move'},"
+				"{'type':'touch','x':334,'y': 55,'state':'move'},"
+				"{'type':'touch','x':350,'y': 57,'state':'move'},"
+				"{'type':'touch','x':359,'y': 59,'state':'move'},"
+				"{'type':'touch','x':362,'y': 59,'state':'move'},"
+				"{'type':'touch','x':364,'y': 60,'state':'move'},"
+				"{'type':'touch','x':366,'y': 61,'state':'move'},"
+				"{'type':'touch','x':370,'y': 61,'state':'move'},"
+				"{'type':'touch','x':374,'y': 62,'state':'move'},"
+				"{'type':'touch','x':376,'y': 63,'state':'move'},"
+				"{'type':'touch','x':377,'y': 64,'state':'move'},"
+				"{'type':'touch','x':378,'y': 66,'state':'up'},"
+				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+
+				"{'type':'touch','x':366,'y': 68,'state':'move'},"
+				"{'type':'touch','x':176,'y': 71,'state':'down'},"
+				"{'type':'touch','x':176,'y': 71,'state':'up'},"
+				"{'type':'touch','x':176,'y': 71,'state':'down'},"
+				"{'type':'touch','x':176,'y': 71,'state':'up'},"
+				"{'type':'touch','x': 70,'y': 60,'state':'down'},"
+				"{'type':'touch','x': 70,'y': 60,'state':'up'},"
+				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+
+				"{'type':'touch','x': 70,'y': 60,'state':'down'},"
+				"{'type':'touch','x': 70,'y': 60,'state':'up'},"
+				"{'type':'touch','x': 72,'y': 59,'state':'down'},"
+				"{'type':'touch','x': 72,'y': 59,'state':'up'},"
+				"{'type':'touch','x': 55,'y': 61,'state':'down'},"
+				"{'type':'touch','x': 55,'y': 61,'state':'up'},"
+				"{'type':'touch','x': 55,'y': 61,'state':'down'},"
+				"{'type':'touch','x': 55,'y': 61,'state':'up'},"
+				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				;
+
 				script += icon_list_test;
 				script += focus_on("Button")      + enter_test + button_test     + exit_test;
 				script += focus_on("Canvas")      + enter_test + canvas_test     + exit_test;
@@ -706,6 +805,7 @@ namespace berialdraw
 				script += focus_on("Window")      + enter_test + window_test     + exit_test;
 				script += focus_on("Speedometer") + enter_test + speed_test      + exit_test;
 				script += focus_on("TableView")   + enter_test + table_view_test + exit_test;
+				script += focus_on("TreeGrid")    + enter_test + tree_grid_test  + exit_test;
 				script += focus_on("Theme")       + enter_test + palette_test    + exit_test;
 
 				// Exit all
@@ -722,13 +822,13 @@ namespace berialdraw
 
 	void test_unitary()
 	{
+#if defined(_DEBUG) && defined(ALL_TESTS)
 		static bool done = false;
 
 		if (done == false)
 		{
 			MemoryLeakLog
 			done = true;
-#if defined(_DEBUG) && defined(ALL_TESTS)
 			File::test();
 			Directory::test();
 			MaskValidator::test();
@@ -738,7 +838,7 @@ namespace berialdraw
 			TextStream::test();
 			Json::test();
 			WidgetStyle::test();
-#endif
 		}
+#endif
 	}
 }

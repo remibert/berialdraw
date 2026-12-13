@@ -991,7 +991,7 @@
 		},
 		"$(ui.tests)/out/button10_2.svg" : 
 		{
-			"scale_2" : 1003186956,
+			"scale_2" : 3945286288,
 			"scale_1" : 1442561197
 		},
 		"$(ui.tests)/out/button9_1.svg" : 
@@ -6003,15 +6003,15 @@
 		},
 		"$(ui.tests)/out/tree_grid4_1.svg" : 
 		{
-			"scale_2" : 10218928
+			"scale_2" : 337586658
 		},
 		"$(ui.tests)/out/tree_grid4_2.svg" : 
 		{
-			"scale_2" : 1744507378
+			"scale_2" : 2601440075
 		},
 		"$(ui.tests)/out/tree_grid4.svg" : 
 		{
-			"scale_2" : 555643539
+			"scale_2" : 1114780168
 		},
 		"$(ui.tests)/out/tree_grid3.svg" : 
 		{
@@ -6019,10 +6019,34 @@
 		},
 		"$(ui.tests)/out/tree_grid2.svg" : 
 		{
-			"scale_2" : 954619347
+			"scale_2" : 2497469883
 		},
 		"$(ui.tests)/out/tree_grid1.svg" : 
 		{
-			"scale_2" : 2180759418
+			"scale_2" : 27580135
+		},
+		"$(ui.tests)/out/sample_tree_grid_1.svg" : 
+		{
+			"scale_2" : 2246447467
+		},
+		"$(ui.tests)/out/sample_tree_grid_2.svg" : 
+		{
+			"scale_2" : 2624006728
+		},
+		"$(ui.tests)/out/sample_tree_grid_3.svg" : 
+		{
+			"scale_2" : 1635429778
+		},
+		"$(ui.tests)/out/sample_tree_grid_4.svg" : 
+		{
+			"scale_2" : 2942551854
+		},
+		"$(ui.tests)/out/sample_tree_grid_5.svg" : 
+		{
+			"scale_2" : 3891630487
+		},
+		"$(ui.tests)/out/sample_tree_grid_6.svg" : 
+		{
+			"scale_2" : 4093430031
 		}
 	}
