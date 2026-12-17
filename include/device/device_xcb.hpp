@@ -37,6 +37,12 @@ namespace berialdraw
 
 		virtual void window_state(WindowState state) override;
 
+		using Device::title;
+
+		/** Set the window title
+		@param t new window title */
+		virtual void title(const String & t) override;
+
 		/** Resize the window
 		@param width The new width of the window
 		@param height The new height of the window */
@@ -101,7 +107,6 @@ namespace berialdraw
 		uint8_t*      m_buffer;         /**< RGB buffer */
 		bool          m_mouse_down;     /**< Track mouse button state */
 		bool          m_running;        /**< Running flag */
-		String        m_title;          /**< Window title */
 		WindowMode    m_window_mode = WindowMode::FIXED;
 		WindowState   m_window_state = WindowState::NORMAL;
 /// @endcond

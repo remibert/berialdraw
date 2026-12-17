@@ -823,6 +823,29 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
+    <BerialDrawPythonVersion Condition="'$(BerialDrawPythonVersion)' == ''">3.14</BerialDrawPythonVersion>
+    <PythonNuGetVersion Condition="'$(BerialDrawPythonVersion)' == '3.10'">3.10.11</PythonNuGetVersion>
+    <PythonNuGetVersion Condition="'$(BerialDrawPythonVersion)' == '3.11'">3.11.9</PythonNuGetVersion>
+    <PythonNuGetVersion Condition="'$(BerialDrawPythonVersion)' == '3.12'">3.12.10</PythonNuGetVersion>
+    <PythonNuGetVersion Condition="'$(BerialDrawPythonVersion)' == '3.13'">3.13.17</PythonNuGetVersion>
+    <PythonNuGetVersion Condition="'$(BerialDrawPythonVersion)' == '3.14'">3.14.11</PythonNuGetVersion>
+    <PythonNuGetVersion Condition="'$(BerialDrawPythonVersion)' == '3.15'">3.15.3</PythonNuGetVersion>
+    <PythonAbiSuffix Condition="'$(BerialDrawPythonVersion)' == '3.10'">cp310-win_amd64</PythonAbiSuffix>
+    <PythonAbiSuffix Condition="'$(BerialDrawPythonVersion)' == '3.11'">cp311-win_amd64</PythonAbiSuffix>
+    <PythonAbiSuffix Condition="'$(BerialDrawPythonVersion)' == '3.12'">cp312-win_amd64</PythonAbiSuffix>
+    <PythonAbiSuffix Condition="'$(BerialDrawPythonVersion)' == '3.13'">cp313-win_amd64</PythonAbiSuffix>
+    <PythonAbiSuffix Condition="'$(BerialDrawPythonVersion)' == '3.14'">cp314-win_amd64</PythonAbiSuffix>
+    <PythonAbiSuffix Condition="'$(BerialDrawPythonVersion)' == '3.15'">cp315-win_amd64</PythonAbiSuffix>
+    <PythonImportLibrary Condition="'$(BerialDrawPythonVersion)' == '3.10'">python310.lib</PythonImportLibrary>
+    <PythonImportLibrary Condition="'$(BerialDrawPythonVersion)' == '3.11'">python311.lib</PythonImportLibrary>
+    <PythonImportLibrary Condition="'$(BerialDrawPythonVersion)' == '3.12'">python312.lib</PythonImportLibrary>
+    <PythonImportLibrary Condition="'$(BerialDrawPythonVersion)' == '3.13'">python313.lib</PythonImportLibrary>
+    <PythonImportLibrary Condition="'$(BerialDrawPythonVersion)' == '3.14'">python314.lib</PythonImportLibrary>
+    <PythonImportLibrary Condition="'$(BerialDrawPythonVersion)' == '3.15'">python315.lib</PythonImportLibrary>
+    <PythonNuGetPackagesRoot>$(LOCALAPPDATA)\BerialDraw\NuGetPackages</PythonNuGetPackagesRoot>
+    <PythonToolsRoot>$(PythonNuGetPackagesRoot)\python.$(PythonNuGetVersion)\tools</PythonToolsRoot>
+  </PropertyGroup>
+  <PropertyGroup>
     <_ProjectFileVersion>10.0.40219.1</_ProjectFileVersion>
     <IgnoreImportLibrary Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</IgnoreImportLibrary>
     <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Release|x64'" />
@@ -836,9 +859,10 @@
     <TargetExt>.pyd</TargetExt>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <OutDir>Z:\tmp\$(ProjectName)\$(Platform)\$(Configuration)\</OutDir>
-    <IntDir>Z:\tmp\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
-    <TargetExt>.pyd</TargetExt>
+    <OutDir Condition="'$(BerialDrawPythonOutputDir)' != ''">$(BerialDrawPythonOutputDir)\</OutDir>
+    <OutDir Condition="'$(BerialDrawPythonOutputDir)' == ''">Z:\tmp\$(ProjectName)\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(LOCALAPPDATA)\BerialDraw\obj\$(ProjectName)\$(Platform)\$(Configuration)\Python$(BerialDrawPythonVersion)\</IntDir>
+    <TargetExt>.$(PythonAbiSuffix).pyd</TargetExt>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Midl>
@@ -846,7 +870,7 @@
       <MkTypLibCompatible>false</MkTypLibCompatible>
     </Midl>
     <ClCompile>
-      <AdditionalIncludeDirectories>..\..\external\pybind11\include;..\..\pybind\inc;..\..\include;C:\Development\Python314\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\external\pybind11\include;..\..\pybind\inc;..\..\include;$(PythonToolsRoot)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <PrecompiledHeader>
@@ -855,10 +879,11 @@
       <DebugInformationFormat>
       </DebugInformationFormat>
       <CallingConvention>Cdecl</CallingConvention>
-      <ProgramDataBaseFileName>$(OutDir)\$(ProjectName).pdb</ProgramDataBaseFileName>
+      <ProgramDataBaseFileName>$(OutDir)$(ProjectName).$(PythonAbiSuffix).pdb</ProgramDataBaseFileName>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
       <Optimization>Full</Optimization>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <WholeProgramOptimization>true</WholeProgramOptimization>
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
       <InlineEachFunctionSeparately>true</InlineEachFunctionSeparately>
@@ -877,15 +902,15 @@
       <LinkLibraryDependencies>true</LinkLibraryDependencies>
     </ProjectReference>
     <Link>
-      <AdditionalLibraryDirectories>C:\Development\Python314\libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>python3.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(PythonToolsRoot)\libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>$(PythonImportLibrary);kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib</AdditionalDependencies>
       <ModuleDefinitionFile>
       </ModuleDefinitionFile>
       <GenerateDebugInformation>false</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <OptimizeReferences>true</OptimizeReferences>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
-      <OutputFile>$(OutDir)$(TargetName).pyd</OutputFile>
+      <OutputFile>$(OutDir)$(TargetName)$(TargetExt)</OutputFile>
       <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
     </Link>
   </ItemDefinitionGroup>
@@ -927,9 +952,13 @@
       <IgnoreSpecificDefaultLibraries>LIBCD;LIBCMT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
       <GenerateMapFile>true</GenerateMapFile>
-      <OutputFile>$(OutDir)$(TargetName).pyd</OutputFile>
+      <OutputFile>$(OutDir)$(TargetName)$(TargetExt)</OutputFile>
     </Link>
   </ItemDefinitionGroup>
+  <Target Name="RestorePythonNuGet" BeforeTargets="PrepareForBuild" Condition="'$(Configuration)' == 'Release'">
+    <Error Condition="'$(PythonNuGetVersion)' == '' or '$(PythonAbiSuffix)' == '' or '$(PythonImportLibrary)' == ''" Text="Unsupported BerialDrawPythonVersion '$(BerialDrawPythonVersion)'. Use 3.14 or 3.15." />
+    <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(ProjectDir)restore-python-nuget.ps1&quot; -PackageVersion &quot;$(PythonNuGetVersion)&quot; -PackagesRoot &quot;$(PythonNuGetPackagesRoot)&quot;" />
+  </Target>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

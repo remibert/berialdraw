@@ -17,6 +17,7 @@ DeviceWin32::DeviceWin32(const char * title, Dim width, Dim height, Coord x, Coo
 	m_height(height)
 {
 	m_buffer = 0;
+	m_title = title;
 	static wchar_t sz_app_name[256];
 	WNDCLASS wndclass;
 	m_instance = GetModuleHandle(NULL);
@@ -112,6 +113,18 @@ DeviceWin32::DeviceWin32(const char * title, Dim width, Dim height, Coord x, Coo
 DeviceWin32::~DeviceWin32()
 {
 	delete[] m_buffer;
+}
+
+// Set the window title
+void DeviceWin32::title(const String & t)
+{
+	Device::title(t);
+	if (m_hwnd)
+	{
+		wchar_t wide_title[256];
+		MultiByteToWideChar(CP_UTF8, 0, m_title.c_str(), -1, wide_title, 256);
+		SetWindowTextW((HWND)m_hwnd, wide_title);
+	}
 }
 
 void DeviceWin32::quit()

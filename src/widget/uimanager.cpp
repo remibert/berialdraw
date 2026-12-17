@@ -231,6 +231,22 @@ Device * UIManager::device()
 	return m_device;
 }
 
+/** Return the window title */
+const String & UIManager::title()
+{
+	static const String empty;
+	return m_device ? m_device->title() : empty;
+}
+
+/** Change the window title */
+void UIManager::title(const String & t)
+{
+	if (m_device)
+	{
+		m_device->title(t);
+	}
+}
+
 /** Return the fonts manager */
 Fonts * UIManager::fonts()
 {

@@ -61,8 +61,9 @@ DeviceXcb::DeviceXcb(const char * title, Dim width, Dim height, Coord x, Coord y
 	, m_buffer(nullptr)
 	, m_mouse_down(false)
 	, m_running(true)
-	, m_title(title)
 {
+	m_title = title;
+
 	// Connect to X server
 	m_connection = xcb_connect(nullptr, nullptr);
 	if (xcb_connection_has_error((xcb_connection_t*)m_connection))
@@ -224,6 +225,25 @@ void DeviceXcb::window_state(WindowState state)
 {
 	m_window_state = state;
 	apply_window_state();
+}
+
+// Set the window title
+void DeviceXcb::title(const String & t)
+{
+	Device::title(t);
+	if (m_connection && m_window)
+	{
+		xcb_connection_t* conn = (xcb_connection_t*)m_connection;
+		xcb_change_property(conn,
+		                    XCB_PROP_MODE_REPLACE,
+		                    m_window,
+		                    XCB_ATOM_WM_NAME,
+		                    XCB_ATOM_STRING,
+		                    8,
+		                    m_title.size(),
+		                    (const char*)m_title);
+		xcb_flush(conn);
+	}
 }
 
 void DeviceXcb::apply_window_mode()

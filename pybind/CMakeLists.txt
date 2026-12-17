@@ -1,18 +1,16 @@
 # CMakeLists.txt for pybind11 Python wrapper
 
-# Python setup for pybind11 (Python 3.14+)
-# Find any Python version 3.14 or higher
-find_package(Python 3.14 COMPONENTS Interpreter Development)
+# Python version targeted by the module (override with -DBD_PYTHON_VERSION=3.12)
+set(BD_PYTHON_VERSION "3.14" CACHE STRING "Python major.minor version used to build pyberialdraw")
 
-# If not found, try to find any Python and check version
-if(NOT Python_FOUND)
-	find_package(Python COMPONENTS Interpreter Development REQUIRED)
-	if(Python_VERSION_MAJOR LESS 3 OR (Python_VERSION_MAJOR EQUAL 3 AND Python_VERSION_MINOR LESS 14))
-		message(WARNING "Python ${Python_VERSION} found, but 3.14+ recommended for best compatibility")
-	endif()
-else()
-	message(STATUS "Found Python ${Python_VERSION}")
+# Optional hint to locate a specific Python installation (e.g. C:/Development/Python312)
+if(BD_PYTHON_ROOT_DIR)
+	set(Python_ROOT_DIR "${BD_PYTHON_ROOT_DIR}")
 endif()
+
+# Look for exactly the requested version
+find_package(Python ${BD_PYTHON_VERSION} EXACT COMPONENTS Interpreter Development REQUIRED)
+message(STATUS "Found Python ${Python_VERSION}")
 
 set(PYTHON_INCLUDE_PATH ${Python_INCLUDE_DIRS})
 set(PYTHON_LIBRARIES ${Python_LIBRARIES})
@@ -205,18 +203,19 @@ endif()
 # Link against the static library (BD_SAMPLE_LIB already depends on BD_LIB)
 target_link_libraries(${BD_PY11_LIB} ${BD_SAMPLE_LIB} ${DEVICE_LIBRARIES} ${PYTHON_LIBRARIES})
 
-# Platform-specific output settings
+# Platform-specific output settings (file name carries the Python ABI tag, e.g. pyberialdraw.cp314-win_amd64.pyd)
+if(Python_SOABI)
+	set(BD_PY_ABI_TAG ".${Python_SOABI}")
+else()
+	set(BD_PY_ABI_TAG "")
+endif()
 if(WIN32)
 	set_target_properties(${BD_PY11_LIB} PROPERTIES 
-		SUFFIX ".pyd"
-		PREFIX "")
-elseif(APPLE)
-	set_target_properties(${BD_PY11_LIB} PROPERTIES 
-		SUFFIX ".so" 
+		SUFFIX "${BD_PY_ABI_TAG}.pyd"
 		PREFIX "")
 else()
 	set_target_properties(${BD_PY11_LIB} PROPERTIES 
-		SUFFIX ".so" 
+		SUFFIX "${BD_PY_ABI_TAG}.so" 
 		PREFIX "")
 endif()
 

@@ -51,6 +51,16 @@ void bind_uimanager(pybind11::module_& m) {
         .def_static("is_initialized", &berialdraw::UIManager::is_initialized)
         
         // Propriétés avec getters/setters pour une API plus Pythonique
+        .def_property_static("title",
+            // Getter
+            [](pybind11::object) -> std::string {
+                return std::string(berialdraw::UIManager::title().c_str());
+            },
+            // Setter
+            [](pybind11::object, const std::string& title) {
+                berialdraw::UIManager::title(berialdraw::String(title.c_str()));
+            }, "Window title")
+
         .def_property_static("style", 
             // Getter
             [](pybind11::object) -> std::string {

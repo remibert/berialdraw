@@ -93,6 +93,14 @@ namespace berialdraw
 		@return Device owned by the UI manager */
 		static Device * device();
 
+		/** Return the window title.
+		@return Current title of the device window */
+		static const String & title();
+
+		/** Change the window title.
+		@param t New title of the device window */
+		static void title(const String & t);
+
 		/** Return the fonts manager.
 		@return Font manager owned by the UI manager */
 		static Fonts * fonts();

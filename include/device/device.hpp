@@ -46,6 +46,14 @@ namespace berialdraw
 		/** Set the initial window state */
 		virtual void window_state(WindowState) {}
 
+		/** Get the window title
+		@return the window title */
+		const String & title() const { return m_title; }
+
+		/** Set the window title
+		@param t new window title */
+		virtual void title(const String & t) { m_title = t; }
+
 		/** Resize the window
 		@param width The new width of the window
 		@param height The new height of the window */
@@ -75,5 +83,8 @@ namespace berialdraw
 
 		/** Refresh the device display */
 		virtual void refresh() = 0;
+
+	protected:
+		String m_title; /**< Window title */
 	};
 }

@@ -93,9 +93,10 @@ public:
 	void blit();
 	void refresh();
 	void size(Dim width, Dim height);
+	void resize_from_window();
 	void window_mode(WindowMode mode);
 	void window_state(WindowState state);
-	void resize_from_window();
+	void title(const String & t);
 	NSWindowStyleMask window_style_mask() const;
 	berialdraw::Size size() const;
 	void position(Coord x, Coord y);
@@ -1160,6 +1161,26 @@ void berialdraw::DeviceCocoaImpl::window_state(WindowState state)
 	}
 }
 
+// Set the window title
+void berialdraw::DeviceCocoaImpl::title(const String & t)
+{
+	m_title = t;
+	if (m_window)
+	{
+		NSString * ns_title = [NSString stringWithUTF8String:m_title.c_str()];
+		if ([NSThread isMainThread])
+		{
+			[m_window setTitle:ns_title];
+		}
+		else
+		{
+			dispatch_async(dispatch_get_main_queue(), ^{
+				[m_window setTitle:ns_title];
+			});
+		}
+	}
+}
+
 void berialdraw::DeviceCocoaImpl::resize_from_window()
 {
 	if (m_window && m_view)
@@ -1255,6 +1276,7 @@ void berialdraw::DeviceCocoaImpl::position(Coord x, Coord y)
 DeviceCocoa::DeviceCocoa(const char* title, Dim width, Dim height, Coord x, Coord y)
 	: m_impl(new DeviceCocoaImpl(title, width, height, x, y))
 {
+	m_title = title;
 }
 
 // Destructor
@@ -1312,6 +1334,13 @@ void DeviceCocoa::window_mode(WindowMode mode)
 void DeviceCocoa::window_state(WindowState state)
 {
 	m_impl->window_state(state);
+}
+
+// Set the window title
+void DeviceCocoa::title(const String & t)
+{
+	Device::title(t);
+	m_impl->title(t);
 }
 
 // Get window position
