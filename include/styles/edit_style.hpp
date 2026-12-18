@@ -64,6 +64,12 @@ namespace berialdraw
 		/** Indicates if characters is hidden for password entry */
 		bool password() const { return m_password; }
 
+		/** Disable the context menu on this edit widget. */
+		bool no_context_menu() const { return m_no_context_menu; }
+
+		/** Set whether the context menu is disabled. */
+		void no_context_menu(bool state);
+
 
 		/** Get the place holder value */
 		const String & place_holder();
@@ -98,6 +104,7 @@ namespace berialdraw
 		uint32_t m_cursor_color   = 0xFF000000;
 		uint32_t m_place_holder_color   = 0xFFC0C4CC;
 		bool     m_password = false;
+		bool     m_no_context_menu = false;
 		String * m_place_holder = 0;
 /// @endcond
 	};

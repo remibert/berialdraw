@@ -1,6 +1,9 @@
 #pragma once
 namespace berialdraw
 {
+	class List;
+	class Popup;
+
 	/** The Edit class allows users to enter and modify text. 
 	It supports features like placeholder text, validation, and event hooks for input changes. */
 	class Edit: public Widget, public TextStyle, public BorderStyle, public EditStyle, public Entry
@@ -47,6 +50,7 @@ namespace berialdraw
 		static void test12();
 		static void test13();
 		static void test14();
+		static void test15();
 #endif
 	protected:
 		friend class Notifier;
@@ -65,6 +69,18 @@ namespace berialdraw
 
 		/** Call back on click */
 		void on_click(Widget * widget, const ClickEvent & evt);
+
+		/** Handle a context-menu request. */
+		void on_touch(Widget * widget, const TouchEvent & evt);
+
+		/** Apply the selected context-menu action. */
+		void on_context_menu_item_click(Widget * widget, const ClickEvent & evt);
+
+		/** Show the default edit context menu at a position. */
+		bool show_context_menu(const Point & position);
+
+		/** Apply an edit key action and notify listeners about text changes. */
+		void apply_edit_action(wchar_t key, KeyEvent::Modifier modifier = KeyEvent::MODIFIER_NONE);
 
 		/** Call back on mouse wheel */
 		void on_wheel(Widget * widget, const ScrollEvent & evt);
@@ -89,6 +105,14 @@ namespace berialdraw
 		TextBox m_text_box;
 		uint32_t m_select_from = UINT32_MAX;
 		bool m_manual_scroll = false;
+		Popup * m_context_menu = nullptr;
+		List * m_context_menu_list = nullptr;
+
+		static constexpr Dim CONTEXT_MENU_CUT_ID = 1;
+		static constexpr Dim CONTEXT_MENU_COPY_ID = 2;
+		static constexpr Dim CONTEXT_MENU_COPY_ALL_ID = 3;
+		static constexpr Dim CONTEXT_MENU_PASTE_ID = 4;
+		static constexpr Dim CONTEXT_MENU_DELETE_ID = 5;
 /// @endcond 
 	};
 }

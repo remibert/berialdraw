@@ -22,6 +22,9 @@ namespace berialdraw
 		/** Send touch notification */
 		void touch(Coord x, Coord y, TouchEvent::TouchState state);
 
+		/** Request a context menu at the specified position. */
+		void context_menu(const Point & position);
+
 		/** Send key notification */
 		void key(wchar_t key, KeyEvent::KeyState state, KeyEvent::Modifier modifier = KeyEvent::MODIFIER_NONE);
 
@@ -76,7 +79,7 @@ namespace berialdraw
 		Each line contains a low-level event (only those triggered by the keyboard and touch panel press).
 		The supported values are:
 		- type: touch, key
-		- state: up, down, move (only for touch)
+		- state: up, down, move, context-menu (for touch)
 		- modifier: alt, shift, control
 		- select: focus the visible focusable widget with an exact matching text value
 		@param snapshot_name Name of the SVG file to generate when the Pause key is pressed. If the key is pressed multiple times, the name should include a %d in it. */

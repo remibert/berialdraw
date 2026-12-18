@@ -61,6 +61,7 @@ namespace berialdraw
 		static constexpr char EDIT_PLACEHOLDER_COLOR[] = "place_holder_color";
 		static constexpr char EDIT_PASSWORD[] = "password";
 		static constexpr char EDIT_PLACEHOLDER[] = "place_holder";
+		static constexpr char EDIT_NO_CONTEXT_MENU[] = "no_context_menu";
 
 		// Icon style
 		static constexpr char ICON_FILENAME[] = "filename";

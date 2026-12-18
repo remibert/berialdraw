@@ -22,6 +22,7 @@ void EditStyle::serialize(JsonIterator & it)
 	it[StyleNames::EDIT_CURSOR_COLOR]   = m_cursor_color;
 	it[StyleNames::EDIT_PLACEHOLDER_COLOR]   = m_place_holder_color;
 	it[StyleNames::EDIT_PASSWORD]      = m_password;
+	it[StyleNames::EDIT_NO_CONTEXT_MENU] = m_no_context_menu;
 	if (m_place_holder)
 	{
 		it[StyleNames::EDIT_PLACEHOLDER] = *m_place_holder;
@@ -37,6 +38,7 @@ void EditStyle::unserialize(JsonIterator & it)
 	m_cursor_color = (int)(it[StyleNames::EDIT_CURSOR_COLOR]  | (int)m_cursor_color);
 	m_place_holder_color = (int)(it[StyleNames::EDIT_PLACEHOLDER_COLOR]  | (int)m_place_holder_color);
 	m_password    = (bool)(it[StyleNames::EDIT_PASSWORD]     | (bool)m_password);
+	m_no_context_menu = (bool)(it[StyleNames::EDIT_NO_CONTEXT_MENU] | (bool)m_no_context_menu);
 
 	delete m_place_holder;
 	if (it[StyleNames::EDIT_PLACEHOLDER].exist())
@@ -66,6 +68,7 @@ void EditStyle::set(const EditStyle & other)
 		m_select_color  = other.m_select_color;
 		m_cursor_color  = other.m_cursor_color;
 		m_password      = other.m_password;
+		m_no_context_menu = other.m_no_context_menu;
 
 		if (other.m_place_holder)
 		{
@@ -131,6 +134,12 @@ void EditStyle::password(bool state)
 {
 	UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
 	m_password = state;
+}
+
+/** Set whether the context menu is disabled. */
+void EditStyle::no_context_menu(bool state)
+{
+	m_no_context_menu = state;
 }
 
 /** Get the place holder value */

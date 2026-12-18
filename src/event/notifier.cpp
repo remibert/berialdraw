@@ -683,6 +683,12 @@ void Notifier::touch(Coord x, Coord y, TouchEvent::TouchState state)
 	push_event(new TouchEvent(position, state));
 }
 
+/** Request a context menu at the specified position. */
+void Notifier::context_menu(const Point & position)
+{
+	push_event(new TouchEvent(position, TouchEvent::TOUCH_CONTEXT_MENU));
+}
+
 /** Send key notification */
 void Notifier::key(wchar_t key, KeyEvent::KeyState state, KeyEvent::Modifier modifier)
 {
@@ -991,6 +997,11 @@ const char * Notifier::next_step_script()
 					else if (state_str == "move")
 					{
 						touch(x, y, TouchEvent::TouchState::TOUCH_MOVE);
+					}
+					else if (state_str == "context-menu")
+					{
+						Point position(x, y);
+						context_menu(position);
 					}
 					else if (state_str == "click")
 					{

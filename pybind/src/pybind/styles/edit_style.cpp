@@ -31,4 +31,7 @@ void bind_edit_style(py::module& m) {
     cls.def_property(berialdraw::StyleNames::EDIT_PASSWORD,
         [](berialdraw::EditStyle& self) -> bool { return self.password(); },
         [](berialdraw::EditStyle& self, bool value) { self.password(value); }, "Password mode");
+    cls.def_property(berialdraw::StyleNames::EDIT_NO_CONTEXT_MENU,
+        [](berialdraw::EditStyle& self) -> bool { return self.no_context_menu(); },
+        [](berialdraw::EditStyle& self, bool value) { self.no_context_menu(value); }, "Disable the context menu");
 }

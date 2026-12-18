@@ -13,7 +13,7 @@ if not exist "%MSBUILD%" (
 rem /p:BerialDrawPythonOutputDir="%OUTPUT_DIR%"
 
 for %%V in (3.14 3.11 3.15 3.10 3.12 3.13) do (
-	"%MSBUILD%" "%PROJECT%" /m /p:Configuration=Release /p:Platform=x64 /p:BerialDrawPythonVersion=%%V 
+	"%MSBUILD%" "%PROJECT%" /t:Rebuild /m /p:Configuration=Release /p:Platform=x64 /p:BerialDrawPythonVersion=%%V
 	if errorlevel 1 exit /b 1
 )
 exit /b %errorlevel%

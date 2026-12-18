@@ -862,7 +862,8 @@
     <OutDir Condition="'$(BerialDrawPythonOutputDir)' != ''">$(BerialDrawPythonOutputDir)\</OutDir>
     <OutDir Condition="'$(BerialDrawPythonOutputDir)' == ''">Z:\tmp\$(ProjectName)\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(LOCALAPPDATA)\BerialDraw\obj\$(ProjectName)\$(Platform)\$(Configuration)\Python$(BerialDrawPythonVersion)\</IntDir>
-    <TargetExt>.$(PythonAbiSuffix).pyd</TargetExt>
+    <TargetName>$(ProjectName).$(PythonAbiSuffix)</TargetName>
+    <TargetExt>.pyd</TargetExt>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Midl>
@@ -883,7 +884,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
       <Optimization>Full</Optimization>
-      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <MultiProcessorCompilation>false</MultiProcessorCompilation>
       <WholeProgramOptimization>true</WholeProgramOptimization>
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
       <InlineEachFunctionSeparately>true</InlineEachFunctionSeparately>

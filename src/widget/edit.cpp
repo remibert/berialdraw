@@ -18,6 +18,7 @@ Edit::Edit(Widget * parent):
 	bind(this, &Edit::on_key);
 	bind(this, &Edit::on_select);
 	bind(this, &Edit::on_click);
+	bind(this, &Edit::on_touch);
 	bind(this, &Edit::on_wheel);
 	m_edited = 1;
 	m_edit_modified = 1;
@@ -25,6 +26,17 @@ Edit::Edit(Widget * parent):
 
 Edit::~Edit()
 {
+	if (m_context_menu)
+	{
+		m_context_menu->close();
+	}
+	if (m_context_menu_list && UIManager::notifier())
+	{
+		for (int index = 0; index < (int)m_context_menu_list->count(); index++)
+		{
+			UIManager::notifier()->remove(m_context_menu_list->at(index));
+		}
+	}
 }
 
 /** Copy all styles of the edit */
@@ -292,14 +304,134 @@ void Edit::on_key(Widget * widget, const KeyEvent & evt)
 		{
 			if (!(evt.key() == (wchar_t)ReservedKey::KEY_ENTER && m_max_lines <= 1))
 			{
-				m_manual_scroll = false;
-				String previous_text = input();
-				m_edit_modified = on_key_down(evt.key(), evt.modifier()) ? 1 : 0;
-				on_text_changed(previous_text);
+				apply_edit_action(evt.key(), evt.modifier());
 				//UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
 			}
 		}
 	}
+}
+
+// Show the default edit context menu at a position.
+bool Edit::show_context_menu(const Point & position)
+{
+	bool result = false;
+	Window * window = dynamic_cast<Window*>(root());
+	if (no_context_menu() == false && window)
+	{
+		if (m_context_menu && m_context_menu->is_open())
+		{
+			m_context_menu->close();
+		}
+
+		if (m_context_menu == nullptr)
+		{
+			m_context_menu = new Popup(window);
+			m_context_menu_list = new List(m_context_menu);
+			m_context_menu_list->extend(Extend::EXTEND_ALL);
+			m_context_menu_list->margin(0);
+			m_context_menu_list->thickness(0);
+			m_context_menu_list->selection_mode(ListSelectionMode::LIST_NO_SELECTION);
+		}
+
+		m_context_menu_list->clear();
+
+		Language * language = UIManager::language();
+		const char * message_ids[] = { "edit_cut", "edit_copy", "edit_copy_all", "edit_paste", "edit_delete" };
+		const Dim action_ids[] =
+		{
+			CONTEXT_MENU_CUT_ID,
+			CONTEXT_MENU_COPY_ID,
+			CONTEXT_MENU_COPY_ALL_ID,
+			CONTEXT_MENU_PASTE_ID,
+			CONTEXT_MENU_DELETE_ID
+		};
+		bool read_only = typing_mode() == Entry::TypingMode::READ_ONLY;
+		Dim action_count = read_only ? 2 : 5;
+		for (Dim index = 0; index < action_count; index++)
+		{
+			Dim action_index = read_only ? index + 1 : index;
+			String label = language ? language->translate(message_ids[action_index]) : String(message_ids[action_index]);
+			ListItem * item = m_context_menu_list->append(label);
+			item->id(action_ids[action_index]);
+			item->bind(this, &Edit::on_context_menu_item_click);
+		}
+		ListItem * last_item = m_context_menu_list->at((int)action_count - 1);
+		last_item->borders((uint16_t)(last_item->borders() & ~(uint16_t)Borders::BOTTOM_BORDER));
+
+		window->focus_to(this);
+		result = m_context_menu->open_at(position);
+	}
+	return result;
+}
+
+// Handle a context-menu request.
+void Edit::on_touch(Widget * widget, const TouchEvent & evt)
+{
+	(void)widget;
+	if (evt.state() == TouchEvent::TOUCH_CONTEXT_MENU)
+	{
+		show_context_menu(evt.position());
+	}
+}
+
+// Apply the selected context-menu action.
+void Edit::on_context_menu_item_click(Widget * widget, const ClickEvent & evt)
+{
+	(void)evt;
+	ListItem * item = dynamic_cast<ListItem*>(widget);
+	wchar_t key = 0;
+	bool copy_all = false;
+	if (item)
+	{
+		switch (item->id())
+		{
+		case CONTEXT_MENU_CUT_ID:
+			key = (wchar_t)ReservedKey::KEY_CUT;
+			break;
+		case CONTEXT_MENU_COPY_ID:
+			key = (wchar_t)ReservedKey::KEY_COPY;
+			break;
+		case CONTEXT_MENU_COPY_ALL_ID:
+			copy_all = true;
+			break;
+		case CONTEXT_MENU_PASTE_ID:
+			key = (wchar_t)ReservedKey::KEY_PASTE;
+			break;
+		case CONTEXT_MENU_DELETE_ID:
+			key = (wchar_t)ReservedKey::KEY_DELETE;
+			break;
+		default:
+			break;
+		}
+	}
+
+	if (m_context_menu)
+	{
+		m_context_menu->close();
+	}
+	Window * window = dynamic_cast<Window*>(root());
+	if (window)
+	{
+		window->focus_to(this);
+	}
+	if (copy_all && UIManager::is_initialized() && UIManager::clipboard())
+	{
+		UIManager::clipboard()->copy_text(input());
+	}
+	else if (key != 0 && (typing_mode() != Entry::TypingMode::READ_ONLY ||
+		key == (wchar_t)ReservedKey::KEY_COPY))
+	{
+		apply_edit_action(key);
+	}
+}
+
+// Apply an edit key action and notify listeners about text changes.
+void Edit::apply_edit_action(wchar_t key, KeyEvent::Modifier modifier)
+{
+	m_manual_scroll = false;
+	String previous_text = input();
+	m_edit_modified = on_key_down(key, modifier) ? 1 : 0;
+	on_text_changed(previous_text);
 }
 
 // Notify listeners when the text value changes.

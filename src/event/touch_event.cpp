@@ -40,5 +40,18 @@ uint32_t TouchEvent::type_id()
 /** To string */
 void TouchEvent::to_string(String & str) const
 {
-	str.print("{'type':'touch','x':%3d,'y':%3d,'state':'%s'},",m_position.x(), m_position.y(), (m_state == TOUCH_UP ? "up" : (m_state == TOUCH_DOWN ? "down" : "move")));
+	const char * state = "move";
+	if (m_state == TOUCH_UP)
+	{
+		state = "up";
+	}
+	else if (m_state == TOUCH_DOWN)
+	{
+		state = "down";
+	}
+	else if (m_state == TOUCH_CONTEXT_MENU)
+	{
+		state = "context-menu";
+	}
+	str.print("{'type':'touch','x':%3d,'y':%3d,'state':'%s'},",m_position.x(), m_position.y(), state);
 }

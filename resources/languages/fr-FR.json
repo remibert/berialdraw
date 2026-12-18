@@ -19,6 +19,11 @@
     "september": "Sept",
     "october": "Oct",
     "november": "Nov",
-    "december": "Déc"
+    "december": "Déc",
+    "edit_cut": "Couper",
+    "edit_copy": "Copier",
+    "edit_copy_all": "Tout copier",
+    "edit_paste": "Coller",
+    "edit_delete": "Supprimer"
   }
 }

@@ -487,6 +487,12 @@ bool DeviceXcb::dispatch(bool blocking)
 					UIManager::notifier()->push_event(new TouchEvent(position, TouchEvent::TOUCH_UP));
 					m_mouse_down = false;
 				}
+				else if (br->detail == 3) // Right button
+				{
+					Point position(br->event_x, br->event_y);
+					position.adapt_scale();
+					UIManager::notifier()->context_menu(position);
+				}
 			}
 			break;
 

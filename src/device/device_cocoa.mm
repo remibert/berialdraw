@@ -303,6 +303,18 @@ public:
 	}
 }
 
+// Handle right-click context-menu requests.
+- (void)rightMouseUp:(NSEvent *)event
+{
+	if (self.device && UIManager::is_initialized() && !UIManager::is_shutting_down())
+	{
+		berialdraw::Point position = [self getMousePositionFromEvent:event];
+		UIManager::notifier()->context_menu(position);
+		self.device->refresh();
+		self.device->blit();
+	}
+}
+
 // Handle mouse move event (when button is not pressed)
 - (void)mouseMoved:(NSEvent *)event
 {

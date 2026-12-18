@@ -621,7 +621,6 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM w_param, LPARAM 
 			break;
 
 		case WM_LBUTTONDOWN:
-		case WM_RBUTTONDOWN:
 			{
 				Point position(GET_X_LPARAM(l_param), GET_Y_LPARAM(l_param));
 				position.adapt_scale();
@@ -634,7 +633,6 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM w_param, LPARAM 
 			break;
 
 		case WM_LBUTTONUP:
-		case WM_RBUTTONUP:
 			{
 				Point position(GET_X_LPARAM(l_param), GET_Y_LPARAM(l_param));
 				position.adapt_scale();
@@ -642,6 +640,19 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM w_param, LPARAM 
 				mouse_down = false;
 
 				// Release mouse capture
+				ReleaseCapture();
+			}
+			break;
+
+		case WM_RBUTTONDOWN:
+			SetCapture(hwnd);
+			break;
+
+		case WM_RBUTTONUP:
+			{
+				Point position(GET_X_LPARAM(l_param), GET_Y_LPARAM(l_param));
+				position.adapt_scale();
+				UIManager::notifier()->context_menu(position);
 				ReleaseCapture();
 			}
 			break;
