@@ -115,6 +115,52 @@ bool File::match_pattern(const char *pattern, const char *string, bool ignore_ca
 {
 	return FileTools::match_pattern(pattern, string, ignore_case);
 }
+
+// Return the local modification date of a file in day/month/year format.
+String File::file_date(const String& path)
+{
+	String result = "—";
+	int64_t timestamp = bd_file_modified_time(path.c_str());
+	if (timestamp >= 0)
+	{
+		int year = 0;
+		int month = 0;
+		int day = 0;
+		if (bd_get_local_date_from_timestamp(timestamp, &year, &month, &day))
+		{
+			result.print("%02d/%02d/%04d", day, month, year);
+		}
+	}
+	return result;
+}
+
+// Return the localized, human-readable size of a file.
+String File::file_size(const String& path)
+{
+	String result = "—";
+	uint64_t bytes = (uint64_t)bd_file_size(path.c_str());
+	Language* language = UIManager::language();
+	bool french = language && language->locale().find("fr") != INT32_MAX;
+	if (bytes >= 1048576)
+	{
+		result.print(french ? "%llu,%llu %s" : "%llu.%llu %s",
+			(unsigned long long)(bytes / 1048576),
+			(unsigned long long)((bytes % 1048576) * 10 / 1048576),
+			language ? language->translate("file_dialog_unit_megabytes").c_str() : "MB");
+	}
+	else if (bytes >= 1024)
+	{
+		result.print("%llu %s", (unsigned long long)(bytes / 1024),
+			language ? language->translate("file_dialog_unit_kilobytes").c_str() : "KB");
+	}
+	else
+	{
+		result.print("%llu %s", (unsigned long long)bytes,
+			language ? language->translate("file_dialog_unit_bytes").c_str() : "B");
+	}
+	return result;
+}
+
 char * File::tmp_alloc(uint32_t length)
 {
 	return m_file ? m_file->tmp_alloc(length) : new char[length];

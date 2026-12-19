@@ -1,5 +1,13 @@
 """Standalone BerialDraw application that saves a YouTube transcript to Downloads."""
 # pyright: reportUndefinedVariable=false
+import sys
+from pathlib import Path
+
+# Add the Python delivery root when this file is started as a script.
+if __package__ in (None, ""):
+	python_root = str(Path(__file__).resolve().parent.parent)
+	if python_root not in sys.path:
+		sys.path.insert(0, python_root)
 
 import json
 import os
@@ -17,7 +25,6 @@ class YouTubeTranscriptApp:
 	"""Download YouTube transcripts from a small BerialDraw window."""
 
 	def __init__(self):
-		project_root = FilePath(__file__).resolve().parents[1]
 		device = DeviceScreen("Transcription YouTube") 
 		UIManager.init(
 			device,
@@ -25,7 +32,7 @@ class YouTubeTranscriptApp:
 			height=1200,
 			type=Framebuf.ARGB8888,
 			scale=2,
-			root_dir=str(project_root / "resources"),
+			root_dir=str("../resources;./resources;zip://resources.zip/resources"),
 			window_mode=WindowMode.RESIZABLE)
 
 		self._process = None

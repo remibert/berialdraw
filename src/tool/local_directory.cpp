@@ -85,19 +85,25 @@ bool LocalDirectory::exist() const
 	return result;
 }
 
+// Return the size of the current entry using its full path.
 size_t LocalDirectory::file_size() const
 {
-	return bd_file_size(m_filename.c_str());
+	String path = full_path();
+	return bd_file_size(path.c_str());
 }
 
+// Check whether the current entry is a directory using its full path.
 bool LocalDirectory::is_directory() const
 {
-	return bd_is_directory(m_filename.c_str());
+	String path = full_path();
+	return bd_is_directory(path.c_str());
 }
 
+// Check whether the current entry is a regular file using its full path.
 bool LocalDirectory::is_file() const
 {
-	return !is_directory();
+	String path = full_path();
+	return bd_file_exists(path.c_str());
 }
 
 String LocalDirectory::filename() const
@@ -107,7 +113,14 @@ String LocalDirectory::filename() const
 
 String LocalDirectory::full_path() const
 {
-	return m_directory + "/" + m_filename;
+	String result = m_directory;
+	if (result.size() > 0 && result.get((int32_t)result.count() - 1) != L'/' &&
+		result.get((int32_t)result.count() - 1) != L'\\')
+	{
+		result += "/";
+	}
+	result += m_filename;
+	return result;
 }
 
 /** Matches a string against a pattern containing wildcards */ 

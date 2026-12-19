@@ -10,6 +10,92 @@ struct bd_DIR
 	WIN32_FIND_DATAA find_file_data;
 };
 
+// Copy a null-terminated path into a caller-provided buffer.
+static bool bd_copy_path(char* target, size_t target_size, const char* source)
+{
+	bool result = false;
+	if (target && target_size > 0 && source)
+	{
+		size_t length = strlen(source);
+		if (length < target_size)
+		{
+			memcpy(target, source, length + 1);
+			result = true;
+		}
+	}
+	return result;
+}
+
+// Resolve a standard user directory using Windows profile conventions.
+bool bd_get_user_directory(bd_user_directory directory, char* path, size_t path_size)
+{
+	bool result = false;
+	if (path && path_size > 0)
+	{
+		path[0] = '\0';
+		const char* home = getenv("USERPROFILE");
+		if (home == nullptr || home[0] == '\0')
+		{
+			home = getenv("HOME");
+		}
+		if (home == nullptr || home[0] == '\0')
+		{
+			home = ".";
+		}
+		const char* fallback = nullptr;
+		switch (directory)
+		{
+		case BD_USER_DIRECTORY_HOME:
+			result = bd_copy_path(path, path_size, home);
+			break;
+		case BD_USER_DIRECTORY_DESKTOP:
+			fallback = "Desktop";
+			break;
+		case BD_USER_DIRECTORY_DOCUMENTS:
+			fallback = "Documents";
+			break;
+		case BD_USER_DIRECTORY_DOWNLOADS:
+			fallback = "Downloads";
+			break;
+		case BD_USER_DIRECTORY_PICTURES:
+			fallback = "Pictures";
+			break;
+		case BD_USER_DIRECTORY_ICLOUD:
+			break;
+		default:
+			break;
+		}
+		if (fallback)
+		{
+			int written = snprintf(path, path_size, "%s\\%s", home, fallback);
+			result = written >= 0 && (size_t)written < path_size;
+		}
+	}
+	return result;
+}
+
+// Check the Windows hidden attribute.
+bool bd_is_hidden(const char* path)
+{
+	bool result = false;
+	if (path && path[0] != '\0')
+	{
+		DWORD attributes = GetFileAttributesA(path);
+		result = attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_HIDDEN) != 0;
+	}
+	return result;
+}
+
+// Keep UTF-8 display text unchanged on Windows.
+bool bd_normalize_utf8_nfc(const char* value, char* output, size_t output_size)
+{
+	if (output && output_size > 0)
+	{
+		output[0] = '\0';
+	}
+	return bd_copy_path(output, output_size, value);
+}
+
 /** Opens a directory.
 @param path Path to the directory.
 @return A pointer to the context or NULL if the directory could not be opened. */
@@ -92,6 +178,21 @@ size_t bd_file_size(const char* file_name)
 	return result;
 }
 
+// Convert the Windows FILETIME value to seconds since the Unix epoch.
+int64_t bd_file_modified_time(const char* file_name)
+{
+	int64_t result = -1;
+	WIN32_FILE_ATTRIBUTE_DATA file_info;
+	if (file_name && GetFileAttributesExA(file_name, GetFileExInfoStandard, &file_info))
+	{
+		ULARGE_INTEGER file_time;
+		file_time.LowPart = file_info.ftLastWriteTime.dwLowDateTime;
+		file_time.HighPart = file_info.ftLastWriteTime.dwHighDateTime;
+		result = (int64_t)(file_time.QuadPart / 10000000ULL) - 11644473600LL;
+	}
+	return result;
+}
+
 /** Indicates if the files exists
 @param file_name Name of the file.
 @return True if file existing. */
@@ -150,6 +251,25 @@ bool bd_get_local_date(int * year, int * month, int * day)
 		*month = local_time.wMonth;
 		*day = local_time.wDay;
 		result = true;
+	}
+	return result;
+}
+
+// Convert a Unix timestamp to a local civil date using the Windows CRT.
+bool bd_get_local_date_from_timestamp(int64_t timestamp, int * year, int * month, int * day)
+{
+	bool result = false;
+	if (year != nullptr && month != nullptr && day != nullptr)
+	{
+		time_t value = (time_t)timestamp;
+		struct tm local_time;
+		if (localtime_s(&local_time, &value) == 0)
+		{
+			*year = local_time.tm_year + 1900;
+			*month = local_time.tm_mon + 1;
+			*day = local_time.tm_mday;
+			result = true;
+		}
 	}
 	return result;
 }

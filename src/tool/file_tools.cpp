@@ -2,6 +2,101 @@
 
 using namespace berialdraw;
 
+// Return the current user's home directory through the platform system layer.
+String FileTools::home_directory()
+{
+	char path[4096] = { 0 };
+	String result = ".";
+	if (bd_get_user_directory(BD_USER_DIRECTORY_HOME, path, sizeof(path)))
+	{
+		result = path;
+	}
+	return result;
+}
+
+// Normalize a path, expanding home and resolving relative paths against a base directory.
+String FileTools::normalize_path(const String& path, const String& base_directory)
+{
+	String result = path;
+	if (result.size() > 0 && result.get(0) == L'~')
+	{
+		String expanded = home_directory();
+		if (result.count() > 1)
+		{
+			String suffix;
+			result.slice(1, (int32_t)result.count(), suffix);
+			expanded += suffix;
+		}
+		result = expanded;
+	}
+	bool absolute = result.size() > 0 && (result.get(0) == L'/' || result.get(0) == L'\\');
+	if (!absolute && result.size() > 1 && result.get(1) == L':')
+	{
+		absolute = true;
+	}
+	if (!absolute)
+	{
+		String base = base_directory;
+		if (base.size() == 0)
+		{
+			base = home_directory();
+		}
+		result = join_path(base, result);
+	}
+	bool drive_root = result.count() == 3 && result.get(1) == L':' &&
+		(result.get(2) == L'/' || result.get(2) == L'\\');
+	while (result.count() > 1 && !drive_root &&
+		(result.get((int32_t)result.count() - 1) == L'/' || result.get((int32_t)result.count() - 1) == L'\\'))
+	{
+		String shortened;
+		result.slice(0, (int32_t)result.count() - 1, shortened);
+		result = shortened;
+	}
+	return result;
+}
+
+// Return the parent directory while preserving filesystem roots.
+String FileTools::parent_path(const String& path)
+{
+	String result = path;
+	int32_t slash = path.rfind("/");
+	int32_t backslash = path.rfind("\\");
+	int32_t separator = slash;
+	if (backslash != INT32_MAX && (separator == INT32_MAX || backslash > separator))
+	{
+		separator = backslash;
+	}
+	if (separator != INT32_MAX)
+	{
+		if (separator == 0)
+		{
+			result = path.get(0);
+		}
+		else if (separator == 2 && path.get(1) == L':')
+		{
+			path.slice(0, 3, result);
+		}
+		else
+		{
+			path.slice(0, separator, result);
+		}
+	}
+	return result;
+}
+
+// Join a directory and child path using a platform-compatible separator.
+String FileTools::join_path(const String& directory, const String& name)
+{
+	String result = directory;
+	if (result.size() > 0 && result.get((int32_t)result.count() - 1) != L'/' &&
+		result.get((int32_t)result.count() - 1) != L'\\')
+	{
+		result += "/";
+	}
+	result += name;
+	return result;
+}
+
 bool FileTools::split_path(const char* full_path, String& archive_path, String& file_path)
 {
 	bool result = false;

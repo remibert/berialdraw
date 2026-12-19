@@ -147,6 +147,9 @@
     <ClCompile Include="..\..\test\widget\checkbox_test.cpp">
       <Filter>test\widget</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\test\widget\file_dialog_test.cpp">
+      <Filter>test\widget</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\test\widget\edit_test.cpp">
       <Filter>test\widget</Filter>
     </ClCompile>

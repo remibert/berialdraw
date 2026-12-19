@@ -2,8 +2,15 @@
 
 using namespace berialdraw;
 
+// Create the standard popup.
 Popup::Popup(Window * parent):
-	Pane("popup", parent, sizeof(Popup))
+	Popup("popup", parent, sizeof(Popup))
+{
+}
+
+// Create a popup-derived widget with a dedicated style class name.
+Popup::Popup(const char * classname, Window * parent, size_t object_size):
+	Pane(classname, parent, object_size)
 {
 	hidden(true);
 }

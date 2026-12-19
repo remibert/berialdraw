@@ -117,6 +117,16 @@ namespace berialdraw
 		@return True if pattern matches string */
 		static bool match_pattern(const char *pattern, const char *string, bool ignore_case = false);
 
+		/** Return the local modification date of a file in day/month/year format.
+		@param path File path.
+		@return Formatted date, or an em dash when unavailable. */
+		static String file_date(const String& path);
+
+		/** Return the localized, human-readable size of a file.
+		@param path File path.
+		@return Formatted size. */
+		static String file_size(const String& path);
+
 		/** Resolve all variables in the paths
 		@param path with variables
 		@return path resolved */

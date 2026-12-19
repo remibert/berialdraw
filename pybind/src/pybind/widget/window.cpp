@@ -9,5 +9,6 @@ void bind_window(pybind11::module_& m) {
         
         // Event system integration (useful for background interactions)
         BIND_ROOT_EVENT_PROPERTY(berialdraw::Window, berialdraw::ClickEvent, on_click)
-        BIND_ROOT_EVENT_PROPERTY(berialdraw::Window, berialdraw::TouchEvent, on_touch);
+        BIND_ROOT_EVENT_PROPERTY(berialdraw::Window, berialdraw::TouchEvent, on_touch)
+        BIND_ROOT_EVENT_PROPERTY(berialdraw::Window, berialdraw::FileDialogEvent, on_file_dialog_result);
 }

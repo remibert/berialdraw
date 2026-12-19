@@ -77,6 +77,30 @@ calendar_parent.destroy()
 
 UIManager.style = "pearl"
 UIManager.appearance = "light"
+file_dialog_owner = Window()
+file_dialog = FileDialog(file_dialog_owner)
+assert file_dialog.multiple_selection is False
+assert file_dialog.show_hidden_files is False
+file_dialog.multiple_selection = True
+file_dialog.show_hidden_files = True
+file_dialog.show_hidden_files = False
+file_dialog.initial_directory = os.path.expanduser("~")
+file_dialog.add_filter("Images", "*.png;*.jpg")
+file_dialog.clear_filters()
+
+file_dialog_results = []
+file_dialog_owner.on_file_dialog_result = lambda widget, event: file_dialog_results.append(
+	(event.accepted, event.paths))
+assert file_dialog.show()
+file_dialog.cancel()
+UIManager.desktop().dispatch()
+assert file_dialog_results == [(False, [])]
+assert file_dialog.selected_files == []
+file_dialog.destroy()
+file_dialog_owner.destroy()
+
+UIManager.style = "pearl"
+UIManager.appearance = "light"
 assert UIManager.appearance == "light"
 colors = UIManager.colors()
 assert colors.appearance == "light"

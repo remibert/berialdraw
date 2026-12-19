@@ -30,6 +30,7 @@ set(SRCS_SAMPLE
 	sample_chart.cpp
 	sample_list.cpp
 	sample_popup.cpp
+	sample_file_dialog.cpp
 	sample_window.cpp
 	sample_hello_world.cpp
 )

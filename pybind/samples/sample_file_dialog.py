@@ -1,0 +1,46 @@
+"""Python port of samples/sample_file_dialog.cpp"""
+from pyberialdraw import *
+from samples.dialog import Dialog
+
+
+class SampleFileDialog(Dialog):
+	"""Simple interface that opens a native file picker."""
+
+	def __init__(self):
+		super().__init__(scrollable_content=False)
+		content = Column(self.content)
+
+		description = Label(content)
+		description.text = "Open one or more files"
+		description.size_policy = SizePolicy.SHRINK_HEIGHT
+
+		open_button = Button(content)
+		open_button.text = "Open files..."
+		open_button.on_click = self._on_open_click
+
+		self.result = Label(content)
+		self.result.text = "No files selected."
+		self.result.text_align = Align.ALIGN_LEFT
+		self.result.extend = Extend.EXTEND_NONE
+
+		self.file_dialog = FileDialog(self.window)
+		self.file_dialog.multiple_selection = True
+		self.window.on_file_dialog_result = self._on_file_dialog_result
+
+	def _on_open_click(self, _widget, _event):
+		self.file_dialog.show()
+
+	def _on_file_dialog_result(self, _widget, event):
+		if event.accepted:
+			self.result.text = "\n".join(event.paths) if event.paths else "No files selected."
+		else:
+			self.result.text = "Selection cancelled."
+
+
+def sample_file_dialog(_widget, _event):
+	"""Sample function to show FileDialog."""
+	sample = SampleFileDialog()
+	sample.title("File dialog sample")
+	sample.add_back_button("Back")
+	sample.exec()
+	sample.file_dialog.destroy()

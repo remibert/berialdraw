@@ -25,6 +25,12 @@ namespace berialdraw
 		@param display display string */
 		const String & input() const;
 
+		/** Set the maximum number of wide characters accepted by this entry. */
+		void max_length(uint32_t length);
+
+		/** Return the maximum number of wide characters accepted by this entry. */
+		uint32_t max_length() const;
+
 		/** Typing  mode enumeration */
 		enum class TypingMode
 		{
@@ -157,6 +163,9 @@ namespace berialdraw
 
 		// Input string
 		String * m_input = 0;
+
+		// Maximum input length in wide characters
+		uint32_t m_max_length = UINT32_MAX;
 
 		// cursor position
 		uint32_t m_cursor_position=0;

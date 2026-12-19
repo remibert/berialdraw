@@ -86,6 +86,9 @@
     <ClCompile Include="..\..\pybind\src\pybind\widget\popup.cpp">
       <Filter>pybind\widget</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\widget\file_dialog.cpp">
+      <Filter>pybind\widget</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\pybind\src\pybind\widget\progress_bar.cpp">
       <Filter>pybind\widget</Filter>
     </ClCompile>
@@ -427,6 +430,9 @@
       <Filter>pybind\event</Filter>
     </ClCompile>
     <ClCompile Include="..\..\pybind\src\pybind\event\calendar_event.cpp">
+      <Filter>pybind\event</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\event\file_dialog_event.cpp">
       <Filter>pybind\event</Filter>
     </ClCompile>
     <ClCompile Include="..\..\pybind\src\pybind\styles\timer_style.cpp">

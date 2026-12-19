@@ -44,6 +44,9 @@ namespace berialdraw
 #endif
 
 	protected:
+		/** Create a popup-derived widget with a dedicated style class name. */
+		Popup(const char * classname, Window * parent, size_t object_size);
+
 		virtual void place(const Area & area, bool in_layout) override;
 		virtual Widget * hovered(const Region & parent_region, const Point & position) override;
 

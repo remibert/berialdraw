@@ -43,7 +43,7 @@ elseif(APPLE)
 
 	# Use native Cocoa device implementation on macOS
 	set(SRCS_DEVICE src/device/system_time.cpp src/device/timer_manager_base.cpp src/device/device_cocoa.mm src/device/clipboard_cocoa.mm)
-	set(DEVICE_LIBRARIES "-framework Cocoa -framework CoreGraphics")
+	set(DEVICE_LIBRARIES "-framework Cocoa -framework CoreGraphics -framework CoreFoundation")
 
 	# Set proper compilation flags for .mm files
 	set_source_files_properties(src/device/device_cocoa.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
@@ -96,6 +96,7 @@ set(SRCS_LIB
 	src/widget/list.cpp
 	src/widget/list_item.cpp
 	src/widget/tree_grid.cpp
+	src/widget/file_dialog.cpp
 	src/widget/tree_item.cpp
 	src/widget/timer.cpp
 
@@ -246,6 +247,7 @@ set(SRCS_LIB
 	src/event/text_event.cpp
 	src/event/selection_event.cpp
 	src/event/tree_grid_event.cpp
+	src/event/file_dialog_event.cpp
 	src/event/scroll_event.cpp
 	src/event/slide_event.cpp
 	src/event/focus_event.cpp

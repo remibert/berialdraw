@@ -82,6 +82,9 @@ namespace berialdraw
 		/** Apply an edit key action and notify listeners about text changes. */
 		void apply_edit_action(wchar_t key, KeyEvent::Modifier modifier = KeyEvent::MODIFIER_NONE);
 
+		/** Select the word at a text position. */
+		void select_word(uint32_t position);
+
 		/** Call back on mouse wheel */
 		void on_wheel(Widget * widget, const ScrollEvent & evt);
 
@@ -105,9 +108,14 @@ namespace berialdraw
 		TextBox m_text_box;
 		uint32_t m_select_from = UINT32_MAX;
 		bool m_manual_scroll = false;
+		uint64_t m_last_click_time = 0;
+		Point m_last_click_position;
+		uint8_t m_click_count = 0;
 		Popup * m_context_menu = nullptr;
 		List * m_context_menu_list = nullptr;
 
+		static constexpr uint64_t MULTI_CLICK_TIME_MS = 300;
+		static constexpr Coord MULTI_CLICK_DISTANCE = 4 << 6;
 		static constexpr Dim CONTEXT_MENU_CUT_ID = 1;
 		static constexpr Dim CONTEXT_MENU_COPY_ID = 2;
 		static constexpr Dim CONTEXT_MENU_COPY_ALL_ID = 3;

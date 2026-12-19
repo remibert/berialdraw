@@ -603,6 +603,29 @@ void TreeGrid::column_width(uint64_t id, uint32_t width)
 	}
 }
 
+// Return the title of a configured column.
+String TreeGrid::column_title(uint64_t id) const
+{
+	String result;
+	int32_t index = column_index(id);
+	if (index >= 0)
+	{
+		result = m_columns[index].title;
+	}
+	return result;
+}
+
+// Set a column title without rebuilding its item projection.
+void TreeGrid::column_title(uint64_t id, const String& title)
+{
+	int32_t index = column_index(id);
+	if (index >= 0 && m_columns[index].title != title)
+	{
+		m_columns[index].title = title;
+		UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
+	}
+}
+
 // Size columns to fit their headers and item content
 void TreeGrid::auto_size_columns()
 {
@@ -1253,7 +1276,7 @@ void TreeGrid::paint_item(TreeItem* item, const Area& area, const Region& parent
 				uint32_t text_color = (!enabled() || !item->enabled()) ?
 					stated_color(disabled_text_color(), focused()) :
 					(item->selected() ? stated_color(selected_text_color(), focused()) :
-					(m_hovered_item == item ? stated_color(hover_text_color(), focused()) :
+					((m_hovered_item == item || m_focused_item == item) ? stated_color(hover_text_color(), focused()) :
 					stated_color(row_text_color(), focused())));
 				Region cell_region(region);
 				cell_region.intersect(content);
@@ -1667,7 +1690,7 @@ void TreeGrid::paint_content_overlay(const Region& parent_region)
 		{
 			uint32_t row_color = (!enabled() || !item->enabled()) ? disabled_color() :
 				(item->selected() ? selected_color() :
-				(m_hovered_item == item ? hover_color() :
+				((m_hovered_item == item || m_focused_item == item) ? hover_color() :
 				(visible_row.projection_index % 2 == 0 ? m_alternating_row_color1 : m_alternating_row_color2)));
 			uint32_t background = stated_color(row_color, focused());
 			UIManager::renderer()->region(row_region);

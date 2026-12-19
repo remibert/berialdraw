@@ -576,6 +576,7 @@ void bind_focus_event(pybind11::module_& m);
 void bind_touch_event(pybind11::module_& m);
 void bind_timer_event(pybind11::module_& m);
 void bind_calendar_event(pybind11::module_& m);
+void bind_file_dialog_event(pybind11::module_& m);
 void bind_event_managers(pybind11::module_& m);
 void bind_notifier(pybind11::module_& m);
 
@@ -600,6 +601,7 @@ void bind_radio(pybind11::module_& m);
 void bind_grid(pybind11::module_& m);
 void bind_pane(pybind11::module_& m);
 void bind_popup(pybind11::module_& m);
+void bind_file_dialog(pybind11::module_& m);
 void bind_scrollable_content(pybind11::module_& m);
 void bind_scroll_view(pybind11::module_& m);
 void bind_table_view(pybind11::module_& m);

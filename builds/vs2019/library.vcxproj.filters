@@ -369,6 +369,9 @@
     <ClCompile Include="..\..\src\event\tree_grid_event.cpp">
       <Filter>berialdraw\event</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\event\file_dialog_event.cpp">
+      <Filter>berialdraw\event</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\event\slide_event.cpp">
       <Filter>berialdraw\event</Filter>
     </ClCompile>
@@ -1096,6 +1099,9 @@
     <ClCompile Include="..\..\src\widget\tree_grid.cpp">
       <Filter>berialdraw\widget</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\widget\file_dialog.cpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\widget\tree_item.cpp">
       <Filter>berialdraw\widget</Filter>
     </ClCompile>
@@ -1791,6 +1797,9 @@
     <ClInclude Include="..\..\include\event\tree_grid_event.hpp">
       <Filter>berialdraw\event</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\event\file_dialog_event.hpp">
+      <Filter>berialdraw\event</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\event\slide_event.hpp">
       <Filter>berialdraw\event</Filter>
     </ClInclude>
@@ -2298,6 +2307,9 @@
     <ClInclude Include="..\..\include\widget\tree_grid.hpp">
       <Filter>berialdraw\widget</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\widget\file_dialog.hpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\widget\tree_item.hpp">
       <Filter>berialdraw\widget</Filter>
     </ClInclude>
@@ -2706,6 +2718,9 @@
       <Filter>resources\styles\pearl</Filter>
     </None>
     <None Include="..\..\resources\styles\pearl\tree_grid.sty">
+      <Filter>resources\styles\pearl</Filter>
+    </None>
+    <None Include="..\..\resources\styles\pearl\file_dialog.sty">
       <Filter>resources\styles\pearl</Filter>
     </None>
     <None Include="..\..\resources\styles\pearl\tree_item.sty">

@@ -17,6 +17,7 @@ static const MenuBinding menu_bindings[] = {
 	{"Column",      "$(ui.icons)/table_rows_narrow.icn",  sample_column      },
 	{"Combo",       "$(ui.icons)/sort.icn",               sample_combo       },
 	{"Edit",        "$(ui.icons)/text_fields_alt.icn",    sample_edit        },
+	{"FileDialog",  "$(ui.icons)/folder_open.icn",        sample_file_dialog },
 	{"Grid",        "$(ui.icons)/grid_on.icn",            sample_grid        },
 	{"Icon",        "$(ui.icons)/image.icn",              sample_icon        },
 	{"List",        "$(ui.icons)/sort.icn",               sample_list        },

@@ -1,5 +1,13 @@
 """Standalone BerialDraw calculator for a bond's yield to maturity."""
 # pyright: reportMissingImports=false, reportUndefinedVariable=false
+import sys
+from pathlib import Path
+
+# Add the Python delivery root when this file is started as a script.
+if __package__ in (None, ""):
+	python_root = str(Path(__file__).resolve().parent.parent)
+	if python_root not in sys.path:
+		sys.path.insert(0, python_root)
 
 from calendar import monthrange
 from datetime import date as FinanceDate

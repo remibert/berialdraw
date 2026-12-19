@@ -1,4 +1,13 @@
 """Python port of samples/main.cpp"""
+import sys
+from pathlib import Path
+
+# Add the Python delivery root when this file is started as a script.
+if __package__ in (None, ""):
+	python_root = str(Path(__file__).resolve().parent.parent)
+	if python_root not in sys.path:
+		sys.path.insert(0, python_root)
+
 from pyberialdraw import *
 from samples.samples import sample_icon_menu, sample_menu
 

@@ -6,6 +6,24 @@ adaptable to the hardware platform it is used on.*/
 extern "C"
 {
 #endif
+	/** Standard user directories resolved by the active platform backend. */
+	typedef enum bd_user_directory
+	{
+		BD_USER_DIRECTORY_HOME,
+		BD_USER_DIRECTORY_DESKTOP,
+		BD_USER_DIRECTORY_DOCUMENTS,
+		BD_USER_DIRECTORY_DOWNLOADS,
+		BD_USER_DIRECTORY_PICTURES,
+		BD_USER_DIRECTORY_ICLOUD
+	} bd_user_directory;
+
+	/** Resolve a standard user directory using platform-specific conventions.
+	@param directory The user directory to resolve.
+	@param path Buffer receiving the path.
+	@param path_size Capacity of the path buffer in bytes.
+	@return True when a path was written successfully. */
+	bool bd_get_user_directory(bd_user_directory directory, char* path, size_t path_size);
+
 	/** Allocates memory of the specified size.
 	@param size The size in bytes to allocate.
 	@return A pointer to the allocated memory block, or NULL if the allocation fails. */
@@ -33,6 +51,14 @@ extern "C"
 	@param day Receives the day in the range 1 through 31
 	@return True when the local date was read successfully */
 	bool bd_get_local_date(int * year, int * month, int * day);
+
+	/** Convert a Unix timestamp to a local civil date.
+	@param timestamp Seconds since the Unix epoch.
+	@param year Receives the full year.
+	@param month Receives the month in the range 1 through 12.
+	@param day Receives the day in the range 1 through 31.
+	@return True when the local date was converted successfully. */
+	bool bd_get_local_date_from_timestamp(int64_t timestamp, int * year, int * month, int * day);
 
 	#if defined(__cplusplus)
 		/** @typedef bd_FILE
@@ -112,6 +138,10 @@ extern "C"
 	@return The size of the file in bytes. */
 	size_t bd_file_size(const char* file_name);
 
+	/** Gets the file modification timestamp in seconds since the Unix epoch.
+	@return The timestamp, or -1 if it cannot be read. */
+	int64_t bd_file_modified_time(const char* file_name);
+
 	/** Indicates if the files exists
 	@param file_name Name of the file.
 	@return True if file existing. */
@@ -127,6 +157,18 @@ extern "C"
 	@param path Path to check.
 	@return 0 if the path is a symbolic link, non-zero otherwise. */
 	int bd_is_symlink(const char* path);
+
+	/** Checks whether a filesystem path is hidden according to its platform.
+	@param path Path to check.
+	@return True if the path is hidden. */
+	bool bd_is_hidden(const char* path);
+
+	/** Normalize a UTF-8 string to Unicode NFC for display without changing stored paths.
+	@param value UTF-8 text to normalize.
+	@param output Buffer receiving normalized UTF-8 text.
+	@param output_size Capacity of the output buffer in bytes.
+	@return True when normalization or a safe copy succeeded. */
+	bool bd_normalize_utf8_nfc(const char* value, char* output, size_t output_size);
 
 	/** Reads the target of a symbolic link.
 	@param path Path to the symbolic link.

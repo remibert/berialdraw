@@ -33,6 +33,7 @@ Entry::Entry(const Entry & other, String * inp)
 	m_cursor_position = other.m_cursor_position;
 	m_entry_align     = other.m_entry_align;
 	m_typing_mode     = other.m_typing_mode;
+	m_max_length      = other.m_max_length;
 }
 
 /** Copy assignment operator */
@@ -45,9 +46,22 @@ Entry& Entry::operator=(const Entry& other)
 		m_cursor_position = other.m_cursor_position;
 		m_entry_align     = other.m_entry_align;
 		m_typing_mode     = other.m_typing_mode;
+		m_max_length      = other.m_max_length;
 		m_input          = other.m_input;
 	}
 	return *this;
+}
+
+// Set the maximum number of wide characters accepted by the entry.
+void Entry::max_length(uint32_t length)
+{
+	m_max_length = length;
+}
+
+// Return the maximum number of wide characters accepted by the entry.
+uint32_t Entry::max_length() const
+{
+	return m_max_length;
 }
 
 /** Deinit the content of the entry */
@@ -96,7 +110,7 @@ void Entry::append_key(wchar_t character)
 	{
 		bool selected = (m_selection_start != m_selection_end);
 		erase_text_selected();
-		if (character)
+		if (character && m_input->count() < m_max_length)
 		{
 			if ((TypingMode)m_typing_mode == TypingMode::INSERTION)
 			{

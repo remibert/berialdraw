@@ -80,6 +80,12 @@ namespace berialdraw
 		
 		/** Set a column width in pixels, clamped to that column's configured limits. */
 		void column_width(uint64_t column_id, uint32_t width);
+
+		/** Return a column title, or an empty string when the identifier is unknown. */
+		String column_title(uint64_t column_id) const;
+
+		/** Set a column title for localization or runtime customization. */
+		void column_title(uint64_t column_id, const String& title);
 		
 		/** Resize every column to fit its header and item content, within configured limits. */
 		void auto_size_columns();
@@ -111,6 +117,9 @@ namespace berialdraw
 		
 		/** Return the selected item in single-selection mode; otherwise nullptr. */
 		TreeItem* selected_item() const;
+
+		/** Return the item currently receiving keyboard navigation, or nullptr. */
+		TreeItem* focused_item() const { return m_focused_item; }
 		
 		/** Select an owned, visible, enabled item according to selection_mode. */
 		void select(TreeItem* item);

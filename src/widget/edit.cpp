@@ -446,6 +446,10 @@ void Edit::on_text_changed(const String & previous_text)
 /** Treat the click on widget, used to change the focus */
 void Edit::on_select(Widget * widget, const SelectEvent & evt)
 {
+	if (evt.status() == SelectEvent::SELECT_START)
+	{
+		m_click_count = 0;
+	}
 	if (m_text.size() > 0)
 	{
 		uint32_t to  =UINT32_MAX;
@@ -475,9 +479,82 @@ void Edit::on_select(Widget * widget, const SelectEvent & evt)
 	}
 }
 
+/** Select the word at a text position. */
+void Edit::select_word(uint32_t position)
+{
+	uint32_t count = m_text.count();
+	if (count > 0)
+	{
+		if (position >= count)
+		{
+			position = count - 1;
+		}
+		if (iswspace(m_text.get((int32_t)position)) && position > 0 && !iswspace(m_text.get((int32_t)position - 1)))
+		{
+			position--;
+		}
+		else if (iswspace(m_text.get((int32_t)position)))
+		{
+			while (position < count && iswspace(m_text.get((int32_t)position)))
+			{
+				position++;
+			}
+			if (position >= count)
+			{
+				position = count - 1;
+			}
+		}
+
+		wchar_t character = m_text.get((int32_t)position);
+		int character_type = iswspace(character) ? 0 : (iswpunct(character) ? 1 : 2);
+		uint32_t start = position;
+		uint32_t end = position + 1;
+		while (start > 0)
+		{
+			wchar_t previous = m_text.get((int32_t)start - 1);
+			int previous_type = iswspace(previous) ? 0 : (iswpunct(previous) ? 1 : 2);
+			if (previous_type != character_type)
+			{
+				break;
+			}
+			start--;
+		}
+		while (end < count)
+		{
+			wchar_t next = m_text.get((int32_t)end);
+			int next_type = iswspace(next) ? 0 : (iswpunct(next) ? 1 : 2);
+			if (next_type != character_type)
+			{
+				break;
+			}
+			end++;
+		}
+		select_text(start, end);
+	}
+}
+
 /** Call back on click */
 void Edit::on_click(Widget * widget, const ClickEvent & evt)
 {
+	(void)widget;
+	uint64_t click_time = SystemTime::get_time_ms();
+	int64_t delta_x = (int64_t)evt.position().x_q6() - m_last_click_position.x_q6();
+	int64_t delta_y = (int64_t)evt.position().y_q6() - m_last_click_position.y_q6();
+	bool same_click_sequence = m_click_count > 0 && click_time >= m_last_click_time &&
+		click_time - m_last_click_time <= MULTI_CLICK_TIME_MS &&
+		delta_x >= -MULTI_CLICK_DISTANCE && delta_x <= MULTI_CLICK_DISTANCE &&
+		delta_y >= -MULTI_CLICK_DISTANCE && delta_y <= MULTI_CLICK_DISTANCE;
+	if (same_click_sequence)
+	{
+		m_click_count = m_click_count >= 3 ? 1 : (uint8_t)(m_click_count + 1);
+	}
+	else
+	{
+		m_click_count = 1;
+	}
+	m_last_click_time = click_time;
+	m_last_click_position = evt.position();
+
 	if (m_text.size() > 0)
 	{
 		uint32_t position  =UINT32_MAX;
@@ -487,7 +564,18 @@ void Edit::on_click(Widget * widget, const ClickEvent & evt)
 	
 		if (position != UINT32_MAX)
 		{
-			select_text(position,position);
+			if (m_click_count == 2)
+			{
+				select_word(position);
+			}
+			else if (m_click_count == 3)
+			{
+				select_all();
+			}
+			else
+			{
+				select_text(position,position);
+			}
 			m_manual_scroll = false;
 		}
 		//UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
