@@ -311,6 +311,7 @@ namespace berialdraw
 		static constexpr char TYPE_COMBO[] = "combo";
 		static constexpr char TYPE_EDIT[] = "edit";
 		static constexpr char TYPE_FILE_DIALOG[] = "file_dialog";
+		static constexpr char TYPE_DIRECTORY_DIALOG[] = "directory_dialog";
 		static constexpr char TYPE_GRID[] = "grid";
 		static constexpr char TYPE_ICON[] = "icon";
 		static constexpr char TYPE_KEYBOARD[] = "keyboard";

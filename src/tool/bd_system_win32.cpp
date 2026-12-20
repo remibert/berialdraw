@@ -211,6 +211,18 @@ bool bd_is_directory(const char* file_name)
 	return (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY));
 }
 
+// Create one Windows directory using the active process security policy.
+bool bd_create_directory(const char* path)
+{
+	return path && path[0] != '\0' && CreateDirectoryA(path, nullptr) != 0;
+}
+
+// Remove an empty Windows directory.
+bool bd_remove_directory(const char* path)
+{
+	return path && path[0] != '\0' && RemoveDirectoryA(path) != 0;
+}
+
 int bd_is_symlink(const char* path)
 {
 	int result = 1; // Non-zero means "not a symlink"

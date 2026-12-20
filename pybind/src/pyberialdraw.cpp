@@ -123,6 +123,7 @@ PYBIND11_MODULE(pyberialdraw, m) {
     bind_timer_event(m);
     bind_calendar_event(m);
     bind_file_dialog_event(m);
+    bind_directory_dialog_event(m);
     bind_event_managers(m);
     bind_notifier(m);
     
@@ -133,6 +134,7 @@ PYBIND11_MODULE(pyberialdraw, m) {
     bind_tab_view(m);
     bind_label(m);
     bind_window(m);
+    bind_file_system_dialog(m);
     bind_canvas(m);
     bind_entry(m);
     bind_edit(m);
@@ -148,6 +150,7 @@ PYBIND11_MODULE(pyberialdraw, m) {
     bind_pane(m);
     bind_popup(m);
     bind_file_dialog(m);
+    bind_directory_dialog(m);
     bind_scrollable_content(m);
     bind_scroll_view(m);
     bind_table_view(m);

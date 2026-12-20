@@ -16,9 +16,8 @@ namespace berialdraw
 		UIManager::colors()->appearance("light");
 		UIManager::colors()->palette(Color::PALETTE_LIME);
 
-					FileDialog::test();
+		// FileDialog::test();
 
-		// test_samples();
 		test_widget();
 		test_samples();
 #endif
@@ -38,6 +37,7 @@ namespace berialdraw
 			Checkbox::test();
 			Column::test();
 			Combo::test();
+			DirectoryDialog::test();
 			Edit::test();
 			FileDialog::test();
 			Grid::test();

@@ -391,6 +391,18 @@ bool bd_is_directory(const char* file_name)
 	return result;
 }
 
+// Create one POSIX directory and leave permission filtering to the process umask.
+bool bd_create_directory(const char* path)
+{
+	return path && path[0] != '\0' && mkdir(path, 0777) == 0;
+}
+
+// Remove an empty POSIX directory.
+bool bd_remove_directory(const char* path)
+{
+	return path && path[0] != '\0' && rmdir(path) == 0;
+}
+
 int bd_is_symlink(const char* path)
 {
 	int result = 1; // Non-zero means "not a symlink"

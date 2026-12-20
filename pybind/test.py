@@ -99,6 +99,22 @@ assert file_dialog.selected_files == []
 file_dialog.destroy()
 file_dialog_owner.destroy()
 
+directory_dialog_owner = Window()
+directory_dialog = DirectoryDialog(directory_dialog_owner)
+directory_dialog.initial_directory = os.path.expanduser("~")
+directory_dialog.allow_create_directory = True
+assert directory_dialog.allow_create_directory is True
+directory_dialog.allow_create_directory = False
+directory_dialog_results = []
+directory_dialog_owner.on_directory_dialog_result = lambda widget, event: directory_dialog_results.append(
+	(event.accepted, event.path))
+assert directory_dialog.show()
+directory_dialog.cancel()
+UIManager.desktop().dispatch()
+assert directory_dialog_results == [(False, "")]
+directory_dialog.destroy()
+directory_dialog_owner.destroy()
+
 UIManager.style = "pearl"
 UIManager.appearance = "light"
 assert UIManager.appearance == "light"

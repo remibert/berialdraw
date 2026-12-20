@@ -5,7 +5,10 @@ namespace berialdraw
 	class FileDialogEvent : public Event
 	{
 	public:
-		/** Create a file dialog result event routed to the owner window. */
+		/** Create a file dialog result event routed to the owner window.
+		@param accepted True when the dialog accepted a selection.
+		@param paths Selected file paths, or an empty list after cancellation.
+		@param source Owner window that requested the dialog. */
 		FileDialogEvent(bool accepted, const Vector<String>& paths, Widget* source);
 
 		/** Return whether the dialog was accepted. */
@@ -23,9 +26,11 @@ namespace berialdraw
 		/** Append a concise event representation. */
 		void to_string(String& str) const override;
 
+	/// @cond DOXYGEN_IGNORE
 	private:
 		Vector<String> m_paths;
 		Widget* m_source = nullptr;
 		bool m_accepted = false;
+	/// @endcond
 	};
 }

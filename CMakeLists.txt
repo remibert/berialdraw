@@ -97,6 +97,8 @@ set(SRCS_LIB
 	src/widget/list_item.cpp
 	src/widget/tree_grid.cpp
 	src/widget/file_dialog.cpp
+	src/widget/file_system_dialog.cpp
+	src/widget/directory_dialog.cpp
 	src/widget/tree_item.cpp
 	src/widget/timer.cpp
 
@@ -248,6 +250,7 @@ set(SRCS_LIB
 	src/event/selection_event.cpp
 	src/event/tree_grid_event.cpp
 	src/event/file_dialog_event.cpp
+	src/event/directory_dialog_event.cpp
 	src/event/scroll_event.cpp
 	src/event/slide_event.cpp
 	src/event/focus_event.cpp

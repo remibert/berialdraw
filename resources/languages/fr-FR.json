@@ -46,6 +46,12 @@
     "file_dialog_files_selected": "%u fichiers sélectionnés",
     "file_dialog_unit_bytes": "o",
     "file_dialog_unit_kilobytes": "Ko",
-    "file_dialog_unit_megabytes": "Mo"
+    "file_dialog_unit_megabytes": "Mo",
+    "directory_dialog_title": "Choisir un dossier",
+    "directory_dialog_name": "Dossier",
+    "directory_dialog_select": "Sélectionner",
+    "directory_dialog_create": "Créer un dossier",
+    "directory_dialog_new_name": "Nom du nouveau dossier",
+    "directory_dialog_show_hidden_folders": "Afficher les dossiers cachés"
   }
 }

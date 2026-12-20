@@ -153,6 +153,16 @@ extern "C"
 	@return True if the file is a directory, false otherwise. */
 	bool bd_is_directory(const char* file_name);
 
+	/** Create one directory without creating missing parent directories.
+	@param path Filesystem path of the new directory.
+	@return True when the directory was created successfully. */
+	bool bd_create_directory(const char* path);
+
+	/** Remove an empty directory.
+	@param path Filesystem path of the directory.
+	@return True when the directory was removed successfully. */
+	bool bd_remove_directory(const char* path);
+
 	/** Checks if a given path is a symbolic link.
 	@param path Path to check.
 	@return 0 if the path is a symbolic link, non-zero otherwise. */

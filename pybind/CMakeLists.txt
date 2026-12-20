@@ -40,6 +40,7 @@ set(SRCS_PYBIND11_LIB
 	src/pybind/event/timer_event.cpp
 	src/pybind/event/calendar_event.cpp
 	src/pybind/event/file_dialog_event.cpp
+	src/pybind/event/directory_dialog_event.cpp
 	src/pybind/event/event_managers.cpp
 	src/pybind/font/font.cpp
 	src/pybind/font/fonts.cpp
@@ -140,6 +141,8 @@ set(SRCS_PYBIND11_LIB
 	src/pybind/widget/pane.cpp
 	src/pybind/widget/popup.cpp
 	src/pybind/widget/file_dialog.cpp
+	src/pybind/widget/directory_dialog.cpp
+	src/pybind/widget/file_system_dialog.cpp
 	src/pybind/widget/progress_bar.cpp
 	src/pybind/widget/row.cpp
 	src/pybind/widget/scroll_view.cpp

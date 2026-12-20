@@ -46,6 +46,12 @@
     "file_dialog_files_selected": "%u files selected",
     "file_dialog_unit_bytes": "B",
     "file_dialog_unit_kilobytes": "KB",
-    "file_dialog_unit_megabytes": "MB"
+    "file_dialog_unit_megabytes": "MB",
+    "directory_dialog_title": "Select a folder",
+    "directory_dialog_name": "Folder",
+    "directory_dialog_select": "Select",
+    "directory_dialog_create": "Create folder",
+    "directory_dialog_new_name": "New folder name",
+    "directory_dialog_show_hidden_folders": "Show hidden folders"
   }
 }
