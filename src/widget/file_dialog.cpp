@@ -35,13 +35,26 @@ void FileDialog::multiple_selection(bool enabled)
 // Add an extension filter to the cycling filter button.
 void FileDialog::add_filter(const String& label, const String& patterns)
 {
+	bool select_first_custom_filter = m_filters.size() == 1;
 	Filter filter;
 	filter.label = label;
 	filter.patterns = patterns;
 	m_filters.push_back(filter);
+	if (select_first_custom_filter)
+	{
+		m_filter_index = m_filters.size() - 1;
+	}
 	if (m_filter_combo)
 	{
 		m_filter_combo->append(label);
+		if (select_first_custom_filter)
+		{
+			m_filter_combo->select((int)m_filter_index);
+			if (m_current_directory.size() > 0)
+			{
+				rebuild_entries();
+			}
+		}
 	}
 }
 
@@ -49,6 +62,7 @@ void FileDialog::add_filter(const String& label, const String& patterns)
 void FileDialog::clear_filters()
 {
 	m_filters.clear();
+	m_filter_index = 0;
 	Filter filter;
 	filter.label = translate("file_dialog_all_files");
 	filter.patterns = "*";

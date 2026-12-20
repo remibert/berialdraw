@@ -26,7 +26,8 @@ namespace berialdraw
 
 		/** Add a named extension filter.
 		@param label Text displayed in the filter selector.
-		@param patterns Semicolon-separated wildcard patterns, e.g. "*.png;*.jpg". */
+		@param patterns Semicolon-separated wildcard patterns, e.g. "*.png;*.jpg".
+		The first custom filter becomes the default selection. */
 		void add_filter(const String& label, const String& patterns);
 
 		/** Remove custom filters and restore the all-files filter. */

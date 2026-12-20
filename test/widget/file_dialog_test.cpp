@@ -59,7 +59,12 @@ void FileDialog::test1()
 	assert(dialog.show_hidden_files() == false);
 
 	dialog.add_filter("Images", "*.png;*.jpg");
+	assert(dialog.m_filter_index == 1);
+	assert(dialog.current_filter_patterns() == "*.png;*.jpg");
+	assert(dialog.m_filter_combo->selected_index() == 1);
 	dialog.clear_filters();
+	assert(dialog.m_filter_index == 0);
+	assert(dialog.current_filter_patterns() == "*");
 }
 
 // Verify cancellation is delivered to the owner as an empty result event.
