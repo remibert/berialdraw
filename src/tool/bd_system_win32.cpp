@@ -7,7 +7,25 @@ using namespace berialdraw;
 struct bd_DIR
 {
 	HANDLE handle;
-	WIN32_FIND_DATAA find_file_data;
+	WIN32_FIND_DATAW find_file_data;
+	char name[MAX_PATH * 4];
+};
+
+// UTF-16 copy of a UTF-8 path, usable as a temporary in a call expression
+struct bd_wide
+{
+	wchar_t buffer[1024];
+	bd_wide(const char* utf8)
+	{
+		buffer[0] = L'\0';
+		if (utf8)
+		{
+			if (MultiByteToWideChar(CP_UTF8, 0, utf8, -1, buffer, 1024) == 0)
+			{
+				buffer[0] = L'\0';
+			}
+		}
+	}
 };
 
 // Copy a null-terminated path into a caller-provided buffer.
@@ -61,6 +79,17 @@ bool bd_get_user_directory(bd_user_directory directory, char* path, size_t path_
 			fallback = "Pictures";
 			break;
 		case BD_USER_DIRECTORY_ICLOUD:
+			// Only available when iCloud for Windows is installed
+			fallback = "iCloudDrive";
+			break;
+		case BD_USER_DIRECTORY_ONEDRIVE:
+			{
+				const char* onedrive = getenv("OneDrive");
+				if (onedrive != nullptr && onedrive[0] != '\0')
+				{
+					result = bd_copy_path(path, path_size, onedrive);
+				}
+			}
 			break;
 		default:
 			break;
@@ -80,7 +109,7 @@ bool bd_is_hidden(const char* path)
 	bool result = false;
 	if (path && path[0] != '\0')
 	{
-		DWORD attributes = GetFileAttributesA(path);
+		DWORD attributes = GetFileAttributesW(bd_wide(path).buffer);
 		result = attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_HIDDEN) != 0;
 	}
 	return result;
@@ -96,6 +125,17 @@ bool bd_normalize_utf8_nfc(const char* value, char* output, size_t output_size)
 	return bd_copy_path(output, output_size, value);
 }
 
+// Convert the current UTF-16 entry name to UTF-8
+static const char* bd_dir_current_name(bd_DIR* dir)
+{
+	const char* result = NULL;
+	if (WideCharToMultiByte(CP_UTF8, 0, dir->find_file_data.cFileName, -1, dir->name, sizeof(dir->name), NULL, NULL) > 0)
+	{
+		result = dir->name;
+	}
+	return result;
+}
+
 /** Opens a directory.
 @param path Path to the directory.
 @return A pointer to the context or NULL if the directory could not be opened. */
@@ -106,9 +146,10 @@ bd_DIR* bd_dir_open(const char* path)
 
 	if (dir != NULL)
 	{
-		char search_path[MAX_PATH];
-		snprintf(search_path, MAX_PATH, "%s\\*", path);
-		dir->handle = FindFirstFileA(search_path, &dir->find_file_data);
+		char search_path[MAX_PATH * 4];
+		snprintf(search_path, sizeof(search_path), "%s\\*", path);
+		dir->name[0] = '\0';
+		dir->handle = FindFirstFileW(bd_wide(search_path).buffer, &dir->find_file_data);
 		if (dir->handle != INVALID_HANDLE_VALUE)
 		{
 			result = dir;
@@ -140,7 +181,12 @@ void bd_dir_close(bd_DIR* dir)
 @return The name of the first file, or NULL if none found. */
 const char* bd_dir_first(bd_DIR* dir)
 {
-	return (dir && (dir->handle != INVALID_HANDLE_VALUE)) ? dir->find_file_data.cFileName : NULL;
+	const char* result = NULL;
+	if (dir && (dir->handle != INVALID_HANDLE_VALUE))
+	{
+		result = bd_dir_current_name(dir);
+	}
+	return result;
 }
 
 /** Gets the next file in the directory.
@@ -152,9 +198,9 @@ const char* bd_dir_next(bd_DIR* dir)
 
 	if (dir != NULL)
 	{
-		if (FindNextFileA(dir->handle, &dir->find_file_data))
+		if (FindNextFileW(dir->handle, &dir->find_file_data))
 		{
-			result = dir->find_file_data.cFileName;
+			result = bd_dir_current_name(dir);
 		}
 	}
 
@@ -169,7 +215,7 @@ size_t bd_file_size(const char* file_name)
 	size_t result = 0;
 	WIN32_FILE_ATTRIBUTE_DATA file_info;
 
-	if (GetFileAttributesExA(file_name, GetFileExInfoStandard, &file_info))
+	if (GetFileAttributesExW(bd_wide(file_name).buffer, GetFileExInfoStandard, &file_info))
 	{
 		ULONGLONG size = ((ULONGLONG)file_info.nFileSizeHigh << 32) | file_info.nFileSizeLow;
 		result = (size_t)size;
@@ -183,7 +229,7 @@ int64_t bd_file_modified_time(const char* file_name)
 {
 	int64_t result = -1;
 	WIN32_FILE_ATTRIBUTE_DATA file_info;
-	if (file_name && GetFileAttributesExA(file_name, GetFileExInfoStandard, &file_info))
+	if (file_name && GetFileAttributesExW(bd_wide(file_name).buffer, GetFileExInfoStandard, &file_info))
 	{
 		ULARGE_INTEGER file_time;
 		file_time.LowPart = file_info.ftLastWriteTime.dwLowDateTime;
@@ -198,7 +244,7 @@ int64_t bd_file_modified_time(const char* file_name)
 @return True if file existing. */
 bool bd_file_exists(const char* file_name)
 {
-	DWORD attrib = GetFileAttributesA(file_name);
+	DWORD attrib = GetFileAttributesW(bd_wide(file_name).buffer);
 	return (attrib != INVALID_FILE_ATTRIBUTES && !(attrib & FILE_ATTRIBUTE_DIRECTORY));
 }
 
@@ -207,20 +253,20 @@ bool bd_file_exists(const char* file_name)
 @return True if the file is a directory, false otherwise. */
 bool bd_is_directory(const char* file_name)
 {
-	DWORD attributes = GetFileAttributesA(file_name);
+	DWORD attributes = GetFileAttributesW(bd_wide(file_name).buffer);
 	return (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY));
 }
 
 // Create one Windows directory using the active process security policy.
 bool bd_create_directory(const char* path)
 {
-	return path && path[0] != '\0' && CreateDirectoryA(path, nullptr) != 0;
+	return path && path[0] != '\0' && CreateDirectoryW(bd_wide(path).buffer, nullptr) != 0;
 }
 
 // Remove an empty Windows directory.
 bool bd_remove_directory(const char* path)
 {
-	return path && path[0] != '\0' && RemoveDirectoryA(path) != 0;
+	return path && path[0] != '\0' && RemoveDirectoryW(bd_wide(path).buffer) != 0;
 }
 
 int bd_is_symlink(const char* path)

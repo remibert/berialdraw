@@ -6,7 +6,7 @@ using namespace berialdraw;
 static String system_user_directory(bd_user_directory directory)
 {
 	char path[4096] = { 0 };
-	String result = ".";
+	String result = "";
 	if (bd_get_user_directory(directory, path, sizeof(path)))
 	{
 		result = path;
@@ -254,7 +254,8 @@ void FileSystemDialog::populate_locations()
 			"file_dialog_documents",
 			"file_dialog_downloads",
 			"file_dialog_pictures",
-			"file_dialog_icloud"
+			"file_dialog_icloud",
+			"file_dialog_onedrive"
 		};
 		const bd_user_directory directories[] =
 		{
@@ -263,12 +264,13 @@ void FileSystemDialog::populate_locations()
 			BD_USER_DIRECTORY_DOCUMENTS,
 			BD_USER_DIRECTORY_DOWNLOADS,
 			BD_USER_DIRECTORY_PICTURES,
-			BD_USER_DIRECTORY_ICLOUD
+			BD_USER_DIRECTORY_ICLOUD,
+			BD_USER_DIRECTORY_ONEDRIVE
 		};
-		for (uint32_t index = 0; index < 6; index++)
+		for (uint32_t index = 0; index < 7; index++)
 		{
 			String path = index == 0 ? home : system_user_directory(directories[index]);
-			if (index == 0 || (path != home && LocalDirectory::exists(path.c_str())))
+			if (index == 0 || (path.size() > 0 && path != home && LocalDirectory::exists(path.c_str())))
 			{
 				TreeItem* item = m_location_grid->append(translate(ids[index]));
 				TreeItem* child = item->append_child("");

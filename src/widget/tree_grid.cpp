@@ -1489,8 +1489,8 @@ void TreeGrid::remove(TreeItem* item)
 			}
 		}
 		remove_subtree(item);
-		publish_selection_change(previous);
 		invalidate_projection();
+		publish_selection_change(previous);
 	}
 }
 
@@ -1506,8 +1506,8 @@ void TreeGrid::clear()
 	m_focused_item = nullptr;
 	m_hovered_item = nullptr;
 	m_pending_scroll_item = nullptr;
-	publish_selection_change(previous);
 	invalidate_projection();
+	publish_selection_change(previous);
 }
 
 void TreeGrid::expand_all()

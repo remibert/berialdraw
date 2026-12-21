@@ -177,6 +177,10 @@ String::~String()
 
 void String::append(const char * string)
 {
+	if(string == nullptr)
+	{
+		string = "";
+	}
 	if(Utf8::is_correct(string))
 	{
 		uint32_t len = (uint32_t)strlen(string);
@@ -184,6 +188,24 @@ void String::append(const char * string)
 		memcpy(&m_string[m_size], string, len + 1);
 		m_size += len;
 		invalidate_caches();
+	}
+	else
+	{
+		// Not valid UTF-8 : interpret each byte as Latin-1 (one byte = one code point)
+		append("");
+		while(*string)
+		{
+			unsigned char ch = (unsigned char)*string;
+			if(ch < 128)
+			{
+				append((char)ch);
+			}
+			else
+			{
+				append((wchar_t)ch);
+			}
+			string++;
+		}
 	}
 }
 
@@ -723,13 +745,13 @@ void String::append(const String & other)
 
 const char *String::c_str() const
 {
-	return m_string;
+	return m_string ? m_string : "";
 }
 
 // Cast to char point
 String::operator const char *() const
 {
-	return m_string;
+	return m_string ? m_string : "";
 }
 
 // To integer

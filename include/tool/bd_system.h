@@ -14,7 +14,8 @@ extern "C"
 		BD_USER_DIRECTORY_DOCUMENTS,
 		BD_USER_DIRECTORY_DOWNLOADS,
 		BD_USER_DIRECTORY_PICTURES,
-		BD_USER_DIRECTORY_ICLOUD
+		BD_USER_DIRECTORY_ICLOUD,
+		BD_USER_DIRECTORY_ONEDRIVE
 	} bd_user_directory;
 
 	/** Resolve a standard user directory using platform-specific conventions.

@@ -66,7 +66,7 @@ bool LocalDirectory::next()
 	bool result = false;
 	
 	const char* next_file_name = bd_dir_next(m_dir);
-	if (next_file_name)
+	if (next_file_name != nullptr)
 	{
 		m_filename = next_file_name;
 		result = true;

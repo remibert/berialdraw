@@ -47,6 +47,7 @@ void DirectoryDialog::bind_widgets()
 		m_select_button->text(translate("directory_dialog_select"));
 		m_select_button->bind(this, &DirectoryDialog::on_select_click);
 		m_create_directory_row->hidden(true);
+		UIManager::invalidator()->dirty(m_create_directory_row, Invalidator::GEOMETRY);
 	}
 	else
 	{
@@ -61,6 +62,8 @@ void DirectoryDialog::allow_create_directory(bool enabled)
 	if (m_create_directory_row)
 	{
 		m_create_directory_row->hidden(!enabled);
+		// Hiding must also relayout so the row's space is removed
+		UIManager::invalidator()->dirty(m_create_directory_row, Invalidator::GEOMETRY);
 	}
 }
 
