@@ -585,13 +585,13 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM w_param, LPARAM 
 			{
 				Point position((Coord)GET_X_LPARAM(l_param), (Coord)GET_Y_LPARAM(l_param));
 				position.adapt_scale();
-				UIManager::notifier()->push_event(new TouchEvent(position, TouchEvent::TOUCH_MOVE));
+				UIManager::notifier()->push_event(new TouchEvent(position, TouchEvent::TOUCH_MOVE, get_modifier()));
 				if (mouse_down)
 				{
 					// If no button clicked
 					if (!(GetAsyncKeyState(VK_LBUTTON) & 0x8000 || GetAsyncKeyState(VK_RBUTTON) & 0x8000))
 					{
-						UIManager::notifier()->push_event(new TouchEvent(position, TouchEvent::TOUCH_UP));
+						UIManager::notifier()->push_event(new TouchEvent(position, TouchEvent::TOUCH_UP, get_modifier()));
 						mouse_down = false;
 					}
 				}
@@ -624,7 +624,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM w_param, LPARAM 
 			{
 				Point position(GET_X_LPARAM(l_param), GET_Y_LPARAM(l_param));
 				position.adapt_scale();
-				UIManager::notifier()->push_event(new TouchEvent(position, TouchEvent::TOUCH_DOWN));
+				UIManager::notifier()->push_event(new TouchEvent(position, TouchEvent::TOUCH_DOWN, get_modifier()));
 				mouse_down = true;
 
 				// Capture mouse movements outside the window
@@ -636,7 +636,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM w_param, LPARAM 
 			{
 				Point position(GET_X_LPARAM(l_param), GET_Y_LPARAM(l_param));
 				position.adapt_scale();
-				UIManager::notifier()->push_event(new TouchEvent(position, TouchEvent::TOUCH_UP));
+				UIManager::notifier()->push_event(new TouchEvent(position, TouchEvent::TOUCH_UP, get_modifier()));
 				mouse_down = false;
 
 				// Release mouse capture

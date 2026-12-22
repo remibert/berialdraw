@@ -3,10 +3,11 @@
 using namespace berialdraw;
 
 /** Constructor */
-TouchEvent::TouchEvent(const Point & point, enum TouchState state) : 
+TouchEvent::TouchEvent(const Point & point, enum TouchState state, KeyEvent::Modifier modifier) :
 	Event(TouchEvent::type_id()),
 	m_position(point),
-	m_state(state)
+	m_state(state),
+	m_modifier(modifier)
 {
 }
 
@@ -24,6 +25,12 @@ enum TouchEvent::TouchState TouchEvent::state() const
 const Point & TouchEvent::position() const
 {
 	return m_position;
+}
+
+// Return the keyboard modifiers held during the touch.
+KeyEvent::Modifier TouchEvent::modifier() const
+{
+	return m_modifier;
 }
 
 /** Get type */

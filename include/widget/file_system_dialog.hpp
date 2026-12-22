@@ -9,6 +9,8 @@ namespace berialdraw
 	class Label;
 	class Pane;
 	class TreeGrid;
+	class TreeFile;
+	class TreeActivationEvent;
 	class TreeSelectionEvent;
 	class Widget;
 
@@ -95,7 +97,7 @@ namespace berialdraw
 		Window* m_owner = nullptr;
 		Label* m_title = nullptr;
 		TreeGrid* m_location_grid = nullptr;
-		TreeGrid* m_file_grid = nullptr;
+		TreeFile* m_file_grid = nullptr;
 		Edit* m_path_edit = nullptr;
 		Checkbox* m_hidden_files_checkbox = nullptr;
 		Button* m_cancel_button = nullptr;
@@ -125,6 +127,8 @@ namespace berialdraw
 		void on_path_key(Widget* widget, const KeyEvent& event);
 		/** Navigate to the selected location shortcut. */
 		void on_location_selection(Widget* widget, const TreeSelectionEvent& event);
+		/** Synchronize the dialog after TreeFile activates a directory. */
+		void on_tree_file_activation(Widget* widget, const TreeActivationEvent& event);
 
 	private:
 		/** Bind shared controls to the browser callbacks. */

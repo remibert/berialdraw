@@ -156,6 +156,7 @@ PYBIND11_MODULE(pyberialdraw, m) {
     bind_table_view(m);
     bind_tree_item(m);
     bind_tree_grid(m);
+    bind_tree_file(m);
     bind_calendar(m);
     bind_list(m);
     bind_list_item(m);

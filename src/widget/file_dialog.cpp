@@ -153,84 +153,18 @@ void FileDialog::bind_widgets()
 	}
 }
 
-// Read the current directory and populate its flat file listing.
+// Configure the shared TreeFile for the current dialog directory and filter.
 void FileDialog::rebuild_entries()
 {
-	m_file_entries.clear();
 	m_selected_files.clear();
 	m_filename_overrides_selection = false;
 	if (m_filename_edit)
 	{
 		m_filename_edit->text("");
 	}
-
-	if (m_file_grid && m_current_directory.size() > 0)
-	{
-		m_file_grid->clear();
-		String parent = FileTools::parent_path(m_current_directory);
-		if (parent != m_current_directory)
-		{
-			TreeItem* parent_item = m_file_grid->append("..");
-			parent_item->cell(2, "");
-			parent_item->cell(3, "");
-			parent_item->cell(4, "");
-			FileEntry parent_entry;
-			parent_entry.node_id = parent_item->node_id();
-			parent_entry.path = parent;
-			parent_entry.directory = true;
-			m_file_entries.push_back(parent_entry);
-		}
-		Directory directory;
-		bool opened = directory.open(m_current_directory);
-		if (opened && directory.first())
-		{
-			bool more = true;
-			while (more)
-			{
-				String filename = directory.filename();
-				if (filename != "." && filename != "..")
-				{
-					String path = directory.full_path();
-					bool is_directory = bd_is_directory(path.c_str());
-					String patterns = current_filter_patterns();
-					bool visible_hidden = m_show_hidden_files || !bd_is_hidden(path.c_str());
-					if (visible_hidden && (is_directory || matches_filter(directory, patterns)))
-					{
-						String extension;
-						int32_t dot = filename.rfind(".", (int32_t)filename.count());
-						if (!is_directory && dot != INT32_MAX && dot > 0 && (uint32_t)dot + 1 < filename.count())
-						{
-							filename.slice(dot + 1, (int32_t)filename.count(), extension);
-						}
-
-						TreeItem* item = m_file_grid->append(normalize_display_text(filename));
-						item->cell(2, is_directory ? String() : extension);
-						item->cell(3, is_directory ? String("-") : File::file_date(path));
-						item->cell(4, is_directory ? String("-") : File::file_size(path));
-						if (is_directory)
-						{
-							TreeItem* child = item->append_child("");
-							child->hidden(true);
-							child->cell(2, "");
-							child->cell(3, "");
-							child->cell(4, "");
-							item->expanded(false);
-						}
-
-						FileEntry entry;
-						entry.node_id = item->node_id();
-						entry.path = path;
-						entry.directory = is_directory;
-						m_file_entries.push_back(entry);
-					}
-				}
-				more = directory.next();
-			}
-		}
-	}
 	if (m_file_grid)
 	{
-		m_file_grid->auto_size_columns();
+		m_file_grid->configure(m_current_directory, true, m_show_hidden_files, current_filter_patterns());
 	}
 	update_open_button();
 }
@@ -246,10 +180,12 @@ void FileDialog::refresh_selection()
 		Vector<TreeItem*> selected = m_file_grid->selected_items();
 		for (uint32_t index = 0; index < selected.size(); index++)
 		{
-			FileEntry* entry = find_file_entry(selected[(int32_t)index]->node_id());
-			if (entry && !entry->directory)
+			String path;
+			bool is_directory = false;
+			bool found = m_file_grid->entry(selected[(int32_t)index]->node_id(), path, is_directory);
+			if (found && !is_directory)
 			{
-				m_selected_files.push_back(entry->path);
+				m_selected_files.push_back(path);
 				selected_name = selected[(int32_t)index]->text();
 			}
 		}
@@ -312,42 +248,6 @@ String FileDialog::current_filter_patterns() const
 	return result;
 }
 
-// Check the filename against a semicolon-separated list of wildcard patterns.
-bool FileDialog::matches_filter(Directory& directory, const String& patterns) const
-{
-	bool result = false;
-	uint32_t start = 0;
-	uint32_t count = patterns.count();
-	for (uint32_t index = 0; index <= count; index++)
-	{
-		if (index == count || patterns.get((int32_t)index) == L';')
-		{
-			String pattern;
-			patterns.slice((int32_t)start, (int32_t)index, pattern);
-			if (pattern.size() > 0 && directory.match(pattern.c_str(), true))
-			{
-				result = true;
-			}
-			start = index + 1;
-		}
-	}
-	return result;
-}
-
-// Find the filesystem entry associated with a TreeGrid item identifier.
-FileDialog::FileEntry* FileDialog::find_file_entry(uint64_t node_id)
-{
-	FileEntry* result = nullptr;
-	for (uint32_t index = 0; index < m_file_entries.size() && result == nullptr; index++)
-	{
-		if (m_file_entries[(int32_t)index].node_id == node_id)
-		{
-			result = &m_file_entries[(int32_t)index];
-		}
-	}
-	return result;
-}
-
 // Handle the Open action.
 void FileDialog::on_open_click(Widget* widget, const ClickEvent& event)
 {
@@ -379,27 +279,29 @@ void FileDialog::on_file_key(Widget* widget, const KeyEvent& event)
 	if (event.state() == KeyEvent::KEY_DOWN && m_file_grid)
 	{
 		TreeItem* item = m_file_grid->focused_item();
-		FileEntry* entry = item ? find_file_entry(item->node_id()) : nullptr;
+		String path;
+		bool is_directory = false;
+		bool found = item && m_file_grid->entry(item->node_id(), path, is_directory);
 		wchar_t key = event.key();
 		bool navigation_key = key == (wchar_t)ReservedKey::KEY_UP || key == (wchar_t)ReservedKey::KEY_DOWN ||
 			key == (wchar_t)ReservedKey::KEY_HOME || key == (wchar_t)ReservedKey::KEY_END ||
 			key == (wchar_t)ReservedKey::KEY_PAGE_UP || key == (wchar_t)ReservedKey::KEY_PAGE_DOWN;
-		if (navigation_key && entry)
+		if (navigation_key && found)
 		{
 			m_file_grid->clear_selection();
-			if (!entry->directory)
+			if (!is_directory)
 			{
 				m_file_grid->select(item);
 			}
 		}
-		else if (key == (wchar_t)ReservedKey::KEY_ENTER && entry && entry->directory)
+		else if (key == (wchar_t)ReservedKey::KEY_ENTER && found && is_directory)
 		{
-			navigate_to(entry->path);
+			navigate_to(path);
 		}
-		else if (key == (wchar_t)ReservedKey::KEY_ENTER && entry)
+		else if (key == (wchar_t)ReservedKey::KEY_ENTER && found)
 		{
 			m_selected_files.clear();
-			m_selected_files.push_back(entry->path);
+			m_selected_files.push_back(path);
 			publish_result(true);
 		}
 	}
@@ -425,33 +327,10 @@ void FileDialog::on_filename_key(Widget* widget, const KeyEvent& event)
 	}
 }
 
-// Navigate into a selected directory or refresh the selected file paths.
+// Refresh the selected file paths without navigating into directories.
 void FileDialog::on_file_selection(Widget* widget, const TreeSelectionEvent& event)
 {
 	(void)widget;
-	bool navigated = false;
-	const Vector<uint64_t>& ids = event.selected_ids();
-	for (uint32_t index = 0; index < ids.size() && !navigated; index++)
-	{
-		bool newly_selected = true;
-		const Vector<uint64_t>& previous_ids = event.previous_ids();
-		for (uint32_t previous_index = 0; previous_index < previous_ids.size() && newly_selected; previous_index++)
-		{
-			if (previous_ids[(int32_t)previous_index] == ids[(int32_t)index])
-			{
-				newly_selected = false;
-			}
-		}
-		FileEntry* entry = newly_selected ? find_file_entry(ids[(int32_t)index]) : nullptr;
-		if (entry && entry->directory)
-		{
-			String path = entry->path;
-			navigate_to(path);
-			navigated = true;
-		}
-	}
-	if (!navigated)
-	{
-		refresh_selection();
-	}
+	(void)event;
+	refresh_selection();
 }

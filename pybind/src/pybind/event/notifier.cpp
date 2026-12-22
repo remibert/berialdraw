@@ -13,14 +13,16 @@ void bind_notifier(pybind11::module_& m) {
     // Bind Notifier class
     pybind11::class_<berialdraw::Notifier>(m, "Notifier")
         .def(pybind11::init<>())
-        .def("touch", static_cast<void(berialdraw::Notifier::*)(berialdraw::Coord, berialdraw::Coord, berialdraw::TouchEvent::TouchState)>(&berialdraw::Notifier::touch),
-             pybind11::arg("x"), pybind11::arg("y"), pybind11::arg("state"))
+        .def("touch", static_cast<void(berialdraw::Notifier::*)(berialdraw::Coord, berialdraw::Coord, berialdraw::TouchEvent::TouchState, berialdraw::KeyEvent::Modifier)>(&berialdraw::Notifier::touch),
+             pybind11::arg("x"), pybind11::arg("y"), pybind11::arg("state"),
+             pybind11::arg("modifier") = berialdraw::KeyEvent::MODIFIER_NONE)
         .def("key", static_cast<void(berialdraw::Notifier::*)(wchar_t, berialdraw::KeyEvent::KeyState, berialdraw::KeyEvent::Modifier)>(&berialdraw::Notifier::key),
              pybind11::arg("key"), pybind11::arg("state"), pybind11::arg("modifier") = berialdraw::KeyEvent::MODIFIER_NONE)
         .def("scroll", static_cast<void(berialdraw::Notifier::*)(berialdraw::Coord, berialdraw::Coord, berialdraw::Widget*)>(&berialdraw::Notifier::scroll),
              pybind11::arg("x"), pybind11::arg("y"), pybind11::arg("widget"))
-        .def("click", static_cast<void(berialdraw::Notifier::*)(berialdraw::Coord, berialdraw::Coord, berialdraw::Widget*)>(&berialdraw::Notifier::click),
-             pybind11::arg("x"), pybind11::arg("y"), pybind11::arg("widget") = nullptr)
+        .def("click", static_cast<void(berialdraw::Notifier::*)(berialdraw::Coord, berialdraw::Coord, berialdraw::Widget*, berialdraw::KeyEvent::Modifier)>(&berialdraw::Notifier::click),
+             pybind11::arg("x"), pybind11::arg("y"), pybind11::arg("widget") = nullptr,
+             pybind11::arg("modifier") = berialdraw::KeyEvent::MODIFIER_NONE)
         .def("check", static_cast<void(berialdraw::Notifier::*)(bool, berialdraw::Widget*)>(&berialdraw::Notifier::check),
              pybind11::arg("state"), pybind11::arg("widget"))
         .def("slide", static_cast<void(berialdraw::Notifier::*)(int32_t, berialdraw::Widget*)>(&berialdraw::Notifier::slide),

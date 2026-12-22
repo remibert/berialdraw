@@ -19,8 +19,10 @@ namespace berialdraw
 		@param bind callback class */
 		void bind (Callable * bind);
 
-		/** Send touch notification */
-		void touch(Coord x, Coord y, TouchEvent::TouchState state);
+		/** Send touch notification.
+		@param modifier keyboard modifiers held during the touch */
+		void touch(Coord x, Coord y, TouchEvent::TouchState state,
+			KeyEvent::Modifier modifier = KeyEvent::MODIFIER_NONE);
 
 		/** Request a context menu at the specified position. */
 		void context_menu(const Point & position);
@@ -34,8 +36,10 @@ namespace berialdraw
 		/** Send a mouse-wheel event to the widget at the specified position */
 		void wheel(Coord lines, const Point & position);
 
-		/** Click on widget */
-		void click(Coord x, Coord y, Widget * widget=0);
+		/** Click on widget.
+		@param modifier keyboard modifiers held during the click */
+		void click(Coord x, Coord y, Widget * widget=0,
+			KeyEvent::Modifier modifier = KeyEvent::MODIFIER_NONE);
 
 		/** Capture touch move/up callbacks for a widget until explicitly released. */
 		void capture_touch(Widget* widget);

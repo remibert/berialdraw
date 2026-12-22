@@ -3,6 +3,27 @@
 using namespace berialdraw;
 
 #ifdef _DEBUG
+namespace
+{
+	class TreeActivationTestReceiver
+	{
+	public:
+		void on_activation(Widget* widget, const TreeActivationEvent& event)
+		{
+			(void)widget;
+			m_received = true;
+			m_node_id = event.node_id();
+		}
+
+		bool received() const { return m_received; }
+		uint64_t node_id() const { return m_node_id; }
+
+	private:
+		bool m_received = false;
+		uint64_t m_node_id = 0;
+	};
+}
+
 // Test 1
 void TreeGrid::test1()
 {
@@ -392,8 +413,19 @@ void TreeGrid::test4()
 	tree->selection_mode(ListSelectionMode::LIST_MULTI_SELECTION);
 	tree->on_click(tree, item_click);
 	assert(leaf->selected());
-	tree->on_click(tree, item_click);
+	ClickEvent other_item_click(item_position, tree);
+	tree->on_item_click(last, other_item_click);
 	assert(!leaf->selected());
+	assert(last->selected());
+	ClickEvent control_leaf_click(item_position, tree, KeyEvent::MODIFIER_CONTROL);
+	tree->on_item_click(leaf, control_leaf_click);
+	assert(leaf->selected());
+	assert(last->selected());
+	ClickEvent control_last_click(item_position, tree, KeyEvent::MODIFIER_CONTROL);
+	tree->on_item_click(last, control_last_click);
+	assert(leaf->selected());
+	assert(!last->selected());
+	tree->clear_selection();
 	tree->selection_mode(ListSelectionMode::LIST_SINGLE_SELECTION);
 	tree->on_click(tree, item_click);
 	assert(tree->selected_item() == leaf);
@@ -620,6 +652,30 @@ void TreeGrid::test4()
 	assert(tree->scroll_position().y_q6() > 0);
 }
 
+// Test 5
+void TreeGrid::test5()
+{
+	MemoryLeakLog
+	TreeActivationTestReceiver receiver;
+	Window window;
+	window.size(320, 200);
+	TreeGrid* tree = new TreeGrid(&window);
+	uint64_t name_column = tree->add_column("Name", 180, 100, 240);
+	tree->hierarchy_column(name_column);
+	TreeItem* item = tree->append("item");
+	tree->bind(&receiver, &TreeActivationTestReceiver::on_activation);
+
+	Point position(120, 40);
+	ClickEvent first_click(position, tree);
+	ClickEvent second_click(position, tree);
+	tree->on_item_click(item, first_click);
+	tree->on_item_click(item, second_click);
+	UIManager::notifier()->dispatch();
+
+	assert(receiver.received());
+	assert(receiver.node_id() == item->node_id());
+}
+
 void TreeGrid::test()
 {
 	static bool done = false;
@@ -627,6 +683,7 @@ void TreeGrid::test()
 	{
 		MemoryLeakLog
 		done = true;
+		test5();
 		test4();
 		test3();
 		test2();

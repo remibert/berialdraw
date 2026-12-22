@@ -405,6 +405,9 @@
     <ClCompile Include="..\..\pybind\src\pybind\widget\tree_grid.cpp">
       <Filter>pybind\widget</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\widget\tree_file.cpp">
+      <Filter>pybind\widget</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\pybind\src\pybind\widget\calendar.cpp">
       <Filter>pybind\widget</Filter>
     </ClCompile>

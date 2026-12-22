@@ -122,7 +122,8 @@ public:
 - (KeyEvent::Modifier)getModifierFromEvent:(NSEvent*)event;
 // Private helper methods
 - (berialdraw::Point)getMousePositionFromEvent:(NSEvent *)event;
-- (void)sendMouseEventWithType:(int)touchType position:(berialdraw::Point)position;
+- (void)sendMouseEventWithType:(int)touchType position:(berialdraw::Point)position
+	modifier:(berialdraw::KeyEvent::Modifier)modifier;
 - (void)sendKeyEventWithKey:(wchar_t)key keyEventType:(int)keyEventType modifier:(berialdraw::KeyEvent::Modifier)modifier;
 - (void)startGlobalMouseTracking;
 - (void)stopGlobalMouseTracking;
@@ -284,7 +285,8 @@ public:
 	{
 		self.mouseDown = YES;
 		berialdraw::Point position = [self getMousePositionFromEvent:event];
-		[self sendMouseEventWithType:TouchEvent::TOUCH_DOWN position:position];
+		[self sendMouseEventWithType:TouchEvent::TOUCH_DOWN position:position
+			modifier:[self getModifierFromEvent:event]];
 		// Start tracking mouse movements outside the window
 		[self startGlobalMouseTracking];
 	}
@@ -297,7 +299,8 @@ public:
 	{
 		self.mouseDown = NO;
 		berialdraw::Point position = [self getMousePositionFromEvent:event];
-		[self sendMouseEventWithType:TouchEvent::TOUCH_UP position:position];
+		[self sendMouseEventWithType:TouchEvent::TOUCH_UP position:position
+			modifier:[self getModifierFromEvent:event]];
 		// Stop tracking global mouse movements
 		[self stopGlobalMouseTracking];
 	}
@@ -325,7 +328,8 @@ public:
 	else
 	{
 		berialdraw::Point position = [self getMousePositionFromEvent:event];
-		[self sendMouseEventWithType:TouchEvent::TOUCH_MOVE position:position];
+		[self sendMouseEventWithType:TouchEvent::TOUCH_MOVE position:position
+			modifier:[self getModifierFromEvent:event]];
 	}
 }
 
@@ -339,7 +343,8 @@ public:
 	else
 	{
 		berialdraw::Point position = [self getMousePositionFromEvent:event];
-		[self sendMouseEventWithType:TouchEvent::TOUCH_MOVE position:position];
+		[self sendMouseEventWithType:TouchEvent::TOUCH_MOVE position:position
+			modifier:[self getModifierFromEvent:event]];
 	}
 }
 
@@ -397,6 +402,7 @@ public:
 
 // Helper method: Send a mouse/touch event to the notifier
 - (void)sendMouseEventWithType:(int)touchType position:(berialdraw::Point)position
+	modifier:(berialdraw::KeyEvent::Modifier)modifier
 {
 	bool can_send_event = self.device != nullptr && UIManager::is_initialized() && !UIManager::is_shutting_down();
 	if (can_send_event)
@@ -405,7 +411,7 @@ public:
 		if (notifier != nullptr)
 		{
 			// Queue the touch event and refresh display while UIManager is active.
-			notifier->push_event(new TouchEvent(position, (TouchEvent::TouchState)touchType));
+			notifier->push_event(new TouchEvent(position, (TouchEvent::TouchState)touchType, modifier));
 			self.device->refresh();
 			self.device->blit();
 		}
@@ -443,7 +449,8 @@ public:
 						position.adapt_scale();
 						
 						// Send touch move event
-						[self sendMouseEventWithType:TouchEvent::TOUCH_MOVE position:position];
+						[self sendMouseEventWithType:TouchEvent::TOUCH_MOVE position:position
+							modifier:[self getModifierFromEvent:event]];
 					}
 				}
 			}
@@ -475,7 +482,8 @@ public:
 	if (self.mouseDown && self.device)
 	{
 		berialdraw::Point position = [self getMousePositionFromEvent:event];
-		[self sendMouseEventWithType:TouchEvent::TOUCH_MOVE position:position];
+		[self sendMouseEventWithType:TouchEvent::TOUCH_MOVE position:position
+			modifier:[self getModifierFromEvent:event]];
 	}
 }
 

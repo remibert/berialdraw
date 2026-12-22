@@ -38,7 +38,6 @@ void DirectoryDialog::bind_widgets()
 		m_file_grid->selection_mode(ListSelectionMode::LIST_SINGLE_SELECTION);
 		m_file_grid->bind(this, &DirectoryDialog::on_directory_selection);
 		m_file_grid->bind(this, &DirectoryDialog::on_directory_key);
-		m_file_grid->bind(this, &DirectoryDialog::on_directory_click);
 		m_new_directory_edit->place_holder(translate("directory_dialog_new_name"));
 		m_new_directory_edit->max_length(255);
 		m_new_directory_edit->bind(this, &DirectoryDialog::on_new_directory_key);
@@ -83,20 +82,16 @@ bool DirectoryDialog::create_directory()
 			{
 				m_new_directory_edit->text("");
 				rebuild_entries();
-				for (uint32_t index = 0; index < m_directory_entries.size(); index++)
+				Vector<TreeItem*> items = m_file_grid->visible_items();
+				for (uint32_t index = 0; index < items.size(); index++)
 				{
-					if (m_directory_entries[(int32_t)index].path == path)
+					String entry_path;
+					bool is_directory = false;
+					if (m_file_grid->entry(items[(int32_t)index]->node_id(), entry_path, is_directory) &&
+						is_directory && entry_path == path)
 					{
 						m_selection_directory = path;
-						Vector<TreeItem*> items = m_file_grid->visible_items();
-						for (uint32_t item_index = 0; item_index < items.size(); item_index++)
-						{
-							if (items[(int32_t)item_index]->node_id() == m_directory_entries[(int32_t)index].node_id)
-							{
-								m_file_grid->select(items[(int32_t)item_index]);
-								break;
-							}
-						}
+						m_file_grid->select(items[(int32_t)index]);
 						break;
 					}
 				}
@@ -124,68 +119,14 @@ void DirectoryDialog::cancel()
 	publish_result(false);
 }
 
-// Populate the main grid with only directories and a parent-navigation row.
+// Populate the main grid with the current directory's folders and a parent row.
 void DirectoryDialog::rebuild_entries()
 {
-	m_directory_entries.clear();
 	m_selection_directory.clear();
-	if (m_file_grid && m_current_directory.size() > 0)
+	if (m_file_grid)
 	{
-		m_file_grid->clear();
-		String parent = FileTools::parent_path(m_current_directory);
-		if (parent != m_current_directory)
-		{
-			TreeItem* parent_item = m_file_grid->append("..");
-			TreeItem* parent_child = parent_item->append_child("");
-			parent_child->hidden(true);
-			DirectoryEntry entry;
-			entry.node_id = parent_item->node_id();
-			entry.path = parent;
-			m_directory_entries.push_back(entry);
-		}
-
-		Directory directory;
-		if (directory.open(m_current_directory) && directory.first())
-		{
-			bool more = true;
-			while (more)
-			{
-				String filename = directory.filename();
-				if (filename != "." && filename != "..")
-				{
-					String path = directory.full_path();
-					bool is_directory = bd_is_directory(path.c_str());
-					bool visible_hidden = m_show_hidden_files || !bd_is_hidden(path.c_str());
-					if (is_directory && visible_hidden)
-					{
-						TreeItem* item = m_file_grid->append(normalize_display_text(filename));
-						TreeItem* child = item->append_child("");
-						child->hidden(true);
-						DirectoryEntry entry;
-						entry.node_id = item->node_id();
-						entry.path = path;
-						m_directory_entries.push_back(entry);
-					}
-				}
-				more = directory.next();
-			}
-		}
-		m_file_grid->auto_size_columns();
+		m_file_grid->configure(m_current_directory, false, m_show_hidden_files, "*");
 	}
-}
-
-// Find a browsable directory associated with a tree node.
-DirectoryDialog::DirectoryEntry* DirectoryDialog::find_directory_entry(uint64_t node_id)
-{
-	DirectoryEntry* result = nullptr;
-	for (uint32_t index = 0; index < m_directory_entries.size() && result == nullptr; index++)
-	{
-		if (m_directory_entries[(int32_t)index].node_id == node_id)
-		{
-			result = &m_directory_entries[(int32_t)index];
-		}
-	}
-	return result;
 }
 
 // Close the picker and publish its accepted or cancelled directory.
@@ -233,10 +174,11 @@ void DirectoryDialog::on_directory_key(Widget* widget, const KeyEvent& event)
 	if (event.state() == KeyEvent::KEY_DOWN && m_file_grid && event.key() == (wchar_t)ReservedKey::KEY_ENTER)
 	{
 		TreeItem* item = m_file_grid->focused_item();
-		DirectoryEntry* entry = item ? find_directory_entry(item->node_id()) : nullptr;
-		if (entry)
+		String path;
+		bool is_directory = false;
+		if (item && m_file_grid->entry(item->node_id(), path, is_directory) && is_directory)
 		{
-			navigate_to(entry->path);
+			navigate_to(path);
 		}
 	}
 }
@@ -245,40 +187,15 @@ void DirectoryDialog::on_directory_key(Widget* widget, const KeyEvent& event)
 void DirectoryDialog::on_directory_selection(Widget* widget, const TreeSelectionEvent& event)
 {
 	(void)widget;
+	m_selection_directory.clear();
 	const Vector<uint64_t>& ids = event.selected_ids();
 	for (uint32_t index = 0; index < ids.size(); index++)
 	{
-		DirectoryEntry* entry = find_directory_entry(ids[(int32_t)index]);
-		if (entry)
+		String path;
+		bool is_directory = false;
+		if (m_file_grid->entry(ids[(int32_t)index], path, is_directory) && is_directory)
 		{
-			m_selection_directory = entry->path;
+			m_selection_directory = path;
 		}
-	}
-}
-
-// Enter a directory only after a double-click; a single click selects it.
-void DirectoryDialog::on_directory_click(Widget* widget, const ClickEvent& event)
-{
-	(void)event;
-	TreeGrid* grid = dynamic_cast<TreeGrid*>(widget);
-	TreeItem* item = grid ? grid->focused_item() : nullptr;
-	DirectoryEntry* entry = item ? find_directory_entry(item->node_id()) : nullptr;
-	uint64_t now = SystemTime::get_time_ms();
-	if (entry && entry->node_id == m_last_clicked_node_id && now - m_last_click_time <= DOUBLE_CLICK_INTERVAL_MS)
-	{
-		String path = entry->path;
-		navigate_to(path);
-		m_last_clicked_node_id = 0;
-		m_last_click_time = 0;
-	}
-	else if (entry)
-	{
-		m_last_clicked_node_id = entry->node_id;
-		m_last_click_time = now;
-	}
-	else
-	{
-		m_last_clicked_node_id = 0;
-		m_last_click_time = 0;
 	}
 }

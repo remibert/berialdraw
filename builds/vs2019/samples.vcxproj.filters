@@ -78,6 +78,9 @@
     <ClCompile Include="..\..\samples\sample_treegrid.cpp">
       <Filter>samples</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\samples\sample_treefile.cpp">
+      <Filter>samples</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\samples\sample_tab_view.cpp">
       <Filter>samples</Filter>
     </ClCompile>

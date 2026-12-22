@@ -15,6 +15,11 @@ namespace berialdraw
 		@return Normalized path. */
 		static String normalize_path(const String& path, const String& base_directory = String());
 
+		/** Normalize decomposed filesystem text for display without changing stored paths.
+		@param text Filesystem text to normalize.
+		@return Display-safe text. */
+		static String normalize_display_text(const String& text);
+
 		/** Return the parent directory while preserving filesystem roots.
 		@param path Path whose parent is requested.
 		@return Parent path, or the original path when it has no parent. */

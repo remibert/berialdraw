@@ -425,7 +425,12 @@ namespace
 }
 
 TreeGrid::TreeGrid(Widget* parent):
-	ScrollableContent(StyleNames::TYPE_TREE_GRID, parent, sizeof(TreeGrid)),
+	TreeGrid(parent, sizeof(TreeGrid))
+{
+}
+
+TreeGrid::TreeGrid(Widget* parent, size_t size_of_widget):
+	ScrollableContent(StyleNames::TYPE_TREE_GRID, parent, size_of_widget),
 	m_deserializing(false),
 	m_drag_started(false)
 {
@@ -1497,6 +1502,7 @@ void TreeGrid::remove(TreeItem* item)
 void TreeGrid::clear()
 {
 	Vector<uint64_t> previous = selection_ids();
+	reset_click_sequence();
 	m_placed_items.clear();
 	while (!m_roots.empty())
 	{
@@ -1979,6 +1985,13 @@ Widget* TreeGrid::hovered(const Region& parent_region, const Point& position)
 	return result;
 }
 
+// Clear the pending double-click sequence.
+void TreeGrid::reset_click_sequence()
+{
+	m_last_clicked_node_id = 0;
+	m_last_click_time = 0;
+}
+
 // Handle a pointer click on one data row
 void TreeGrid::on_item_click(TreeItem* item, const ClickEvent& event)
 {
@@ -2016,15 +2029,58 @@ void TreeGrid::on_item_click(TreeItem* item, const ClickEvent& event)
 		}
 		if (!expander_clicked)
 		{
+			uint64_t click_time = SystemTime::get_time_ms();
+			int64_t delta_x = (int64_t)event.position().x_q6() - m_last_click_position.x_q6();
+			int64_t delta_y = (int64_t)event.position().y_q6() - m_last_click_position.y_q6();
+			bool double_click = m_last_clicked_node_id == item->node_id() &&
+				click_time >= m_last_click_time &&
+				click_time - m_last_click_time <= MULTI_CLICK_TIME_MS &&
+				delta_x >= -MULTI_CLICK_DISTANCE && delta_x <= MULTI_CLICK_DISTANCE &&
+				delta_y >= -MULTI_CLICK_DISTANCE && delta_y <= MULTI_CLICK_DISTANCE;
+
 			if (selection_mode() == ListSelectionMode::LIST_MULTI_SELECTION)
 			{
-				item->selected(!item->selected());
+				bool toggle_selection = (event.modifier() & KeyEvent::MODIFIER_CONTROL) != 0;
+				if (toggle_selection)
+				{
+					item->selected(!item->selected());
+				}
+				else
+				{
+					Vector<TreeItem*> selected = selected_items();
+					bool already_only_selection = selected.size() == 1 && selected[0] == item;
+					if (!already_only_selection)
+					{
+						clear_selection();
+						select(item);
+					}
+				}
 			}
 			else if (selection_mode() == ListSelectionMode::LIST_SINGLE_SELECTION)
 			{
 				select(item);
 			}
+
+			if (double_click)
+			{
+				reset_click_sequence();
+				UIManager::notifier()->push_event(new TreeActivationEvent(item->node_id(), this));
+			}
+			else
+			{
+				m_last_clicked_node_id = item->node_id();
+				m_last_click_time = click_time;
+				m_last_click_position = event.position();
+			}
 		}
+		else
+		{
+			reset_click_sequence();
+		}
+	}
+	else
+	{
+		reset_click_sequence();
 	}
 }
 
@@ -2034,6 +2090,7 @@ void TreeGrid::on_click(Widget*, const ClickEvent& event)
 	Coord header_bottom = m_foreclip.y_q6() + (Coord)header_total_height_q6();
 	if (event.position().y_q6() >= m_foreclip.y_q6() && event.position().y_q6() < header_bottom)
 	{
+		reset_click_sequence();
 		int32_t index = TableLayout::hit_column(m_columns, event.position().x_q6(),
 			m_foreclip.x_q6() + (Coord)padding().left_q6() + (Coord)thickness_q6(), scroll_position().x_q6());
 		if (index >= 0)
@@ -2051,7 +2108,19 @@ void TreeGrid::on_click(Widget*, const ClickEvent& event)
 	}
 	else
 	{
-		on_item_click(item_at(event.position()), event);
+		TreeItem* item = item_at(event.position());
+		if (item)
+		{
+			on_item_click(item, event);
+		}
+		else
+		{
+			reset_click_sequence();
+			if (selection_mode() == ListSelectionMode::LIST_MULTI_SELECTION)
+			{
+				clear_selection();
+			}
+		}
 	}
 }
 
@@ -2212,6 +2281,7 @@ void TreeGrid::on_touch(Widget*, const TouchEvent& event)
 // Navigate visible items with keyboard input
 void TreeGrid::on_key(Widget*, const KeyEvent& event)
 {
+	reset_click_sequence();
 	if (focused() && event.state() == KeyEvent::KEY_DOWN)
 	{
 		Vector<TreeItem*> items = visible_items();

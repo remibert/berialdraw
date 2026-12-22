@@ -38,6 +38,7 @@ static const MenuBinding menu_bindings[] = {
 	{"Speedometer", "$(ui.icons)/speed.icn",              sample_speedometer },
 	{"TableView",   "$(ui.icons)/grid_on.icn",            sample_tableview   },
 	{"TreeGrid",    "$(ui.icons)/account_tree.icn",       sample_treegrid    },
+	{"TreeFile",    "$(ui.icons)/folder_open.icn",      sample_treefile    },
 	{"TabView",     "$(ui.icons)/tab_group.icn",          sample_tab_view    },
 	{"Theme",       "$(ui.icons)/filter_vintage.icn",     sample_palette     },
 };

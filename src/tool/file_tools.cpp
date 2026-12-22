@@ -55,6 +55,18 @@ String FileTools::normalize_path(const String& path, const String& base_director
 	return result;
 }
 
+// Normalize decomposed filesystem text for display while preserving the original path.
+String FileTools::normalize_display_text(const String& text)
+{
+	char normalized[4096] = { 0 };
+	String result = text;
+	if (bd_normalize_utf8_nfc(text.c_str(), normalized, sizeof(normalized)))
+	{
+		result = normalized;
+	}
+	return result;
+}
+
 // Return the parent directory while preserving filesystem roots.
 String FileTools::parent_path(const String& path)
 {

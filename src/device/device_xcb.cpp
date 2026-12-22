@@ -471,7 +471,8 @@ bool DeviceXcb::dispatch(bool blocking)
 				{
 					Point position(bp->event_x, bp->event_y);
 					position.adapt_scale();
-					UIManager::notifier()->push_event(new TouchEvent(position, TouchEvent::TOUCH_DOWN));
+					UIManager::notifier()->push_event(new TouchEvent(position, TouchEvent::TOUCH_DOWN,
+						get_modifier(bp->state)));
 					m_mouse_down = true;
 				}
 			}
@@ -484,7 +485,8 @@ bool DeviceXcb::dispatch(bool blocking)
 				{
 					Point position(br->event_x, br->event_y);
 					position.adapt_scale();
-					UIManager::notifier()->push_event(new TouchEvent(position, TouchEvent::TOUCH_UP));
+					UIManager::notifier()->push_event(new TouchEvent(position, TouchEvent::TOUCH_UP,
+						get_modifier(br->state)));
 					m_mouse_down = false;
 				}
 				else if (br->detail == 3) // Right button

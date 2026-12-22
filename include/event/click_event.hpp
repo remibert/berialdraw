@@ -1,4 +1,5 @@
 #pragma once
+#include "event/key_event.hpp"
 namespace berialdraw
 {
 	class Widget;
@@ -9,8 +10,10 @@ namespace berialdraw
 	public:
 		/** Constructor. 
 		@param position click position
-		@param clicked widget which is clicked */
-		ClickEvent(const Point & position, Widget * clicked=0);
+		@param clicked widget which is clicked
+		@param modifier keyboard modifiers held during the click */
+		ClickEvent(const Point & position, Widget * clicked=0,
+			KeyEvent::Modifier modifier=KeyEvent::MODIFIER_NONE);
 
 		/** Destructor. */
 		virtual ~ClickEvent();
@@ -28,10 +31,14 @@ namespace berialdraw
 		/** Get the position of click. */
 		const Point & position() const;
 
+		/** Return the keyboard modifiers held during the click. */
+		KeyEvent::Modifier modifier() const;
+
 	private:
 /// @cond DOXYGEN_IGNORE
 		Point m_position; ///< Click position.
 		Widget * m_widget = 0;
+		KeyEvent::Modifier m_modifier = KeyEvent::MODIFIER_NONE;
 /// @endcond
 	};
 };

@@ -47,7 +47,7 @@ void FileSystemDialog::bind_common_widgets(const char* title_id, const char* ent
 	m_title = dynamic_cast<Label*>(search(TITLE_ID));
 	m_path_edit = dynamic_cast<Edit*>(search(PATH_EDIT_ID));
 	m_location_grid = dynamic_cast<TreeGrid*>(search(LOCATION_GRID_ID));
-	m_file_grid = dynamic_cast<TreeGrid*>(search(FILE_GRID_ID));
+	m_file_grid = dynamic_cast<TreeFile*>(search(FILE_GRID_ID));
 	m_hidden_files_checkbox = dynamic_cast<Checkbox*>(search(HIDDEN_FILES_CHECKBOX_ID));
 	m_cancel_button = dynamic_cast<Button*>(search(CANCEL_BUTTON_ID));
 
@@ -68,6 +68,7 @@ void FileSystemDialog::bind_common_widgets(const char* title_id, const char* ent
 	if (m_file_grid)
 	{
 		m_file_grid->column_title(1, translate(entry_column_title_id));
+		m_file_grid->bind(this, &FileSystemDialog::on_tree_file_activation);
 	}
 	if (m_hidden_files_checkbox)
 	{
@@ -168,6 +169,10 @@ void FileSystemDialog::serialize(JsonIterator& it)
 void FileSystemDialog::unserialize(JsonIterator& it)
 {
 	Window::unserialize(it);
+	if (m_file_grid)
+	{
+		m_current_directory = m_file_grid->directory();
+	}
 }
 
 // Fit the modal window to the current screen size.
@@ -229,13 +234,7 @@ String FileSystemDialog::translate(const char* message_id) const
 // Normalize decomposed filesystem text for display while preserving the original path.
 String FileSystemDialog::normalize_display_text(const String& text)
 {
-	char normalized[4096] = { 0 };
-	String result = text;
-	if (bd_normalize_utf8_nfc(text.c_str(), normalized, sizeof(normalized)))
-	{
-		result = normalized;
-	}
-	return result;
+	return FileTools::normalize_display_text(text);
 }
 
 // Populate common user-directory shortcuts that exist on this system.
@@ -347,6 +346,37 @@ void FileSystemDialog::on_location_selection(Widget* widget, const TreeSelection
 				navigate_to(path);
 				break;
 			}
+		}
+	}
+}
+
+// Synchronize the dialog when TreeFile changes its root on activation.
+void FileSystemDialog::on_tree_file_activation(Widget* widget, const TreeActivationEvent& event)
+{
+	(void)widget;
+	(void)event;
+	if (m_file_grid)
+	{
+		String path = m_file_grid->directory();
+		if (path.size() > 0 && path != m_current_directory && LocalDirectory::exists(path.c_str()))
+		{
+			m_current_directory = path;
+			if (m_location_grid)
+			{
+				m_location_grid->clear_selection();
+			}
+			if (m_path_edit)
+			{
+				m_path_edit->text(normalize_display_text(m_current_directory));
+			}
+			for (uint32_t index = 0; index < m_location_paths.size(); index++)
+			{
+				if (m_location_paths[(int32_t)index] == m_current_directory && m_location_grid)
+				{
+					m_location_grid->select(m_location_grid->root_at((int32_t)index));
+				}
+			}
+			update_location_icons();
 		}
 	}
 }

@@ -148,6 +148,10 @@ namespace berialdraw
 		static constexpr char TREEGRID_SORT_COLUMN[] = "sort_column";
 		static constexpr char TREEGRID_SORT_DIRECTION[] = "sort_direction";
 		static constexpr char TREEGRID_ROOTS[] = "roots";
+		static constexpr char TREEFILE_DIRECTORY[] = "tree_file_directory";
+		static constexpr char TREEFILE_SHOW_FILES[] = "tree_file_show_files";
+		static constexpr char TREEFILE_SHOW_HIDDEN_FILES[] = "tree_file_show_hidden_files";
+		static constexpr char TREEFILE_FILTER[] = "tree_file_filter";
 		static constexpr char TREEGRID_COLUMN_ID[] = "id";
 		static constexpr char TREEGRID_COLUMN_TITLE[] = "title";
 		static constexpr char TREEGRID_COLUMN_WIDTH[] = "width";
@@ -330,6 +334,7 @@ namespace berialdraw
 		static constexpr char TYPE_TAB_VIEW[] = "tab_view";
 		static constexpr char TYPE_TABLE_VIEW[] = "table_view";
 		static constexpr char TYPE_TREE_GRID[] = "tree_grid";
+		static constexpr char TYPE_TREE_FILE[] = "tree_file";
 		static constexpr char TYPE_TREE_ITEM[] = "tree_item";
 		static constexpr char TYPE_TIMER[] = "timer";
 		static constexpr char TYPE_WINDOW[] = "window";

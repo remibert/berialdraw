@@ -133,10 +133,9 @@ void DirectoryDialog::test2()
 	};
 
 	focus_directory_item(created_item);
-	ClickEvent directory_click(Point(0, 0), dialog.m_file_grid);
-	dialog.on_directory_click(dialog.m_file_grid, directory_click);
 	assert(dialog.m_current_directory == home);
-	dialog.on_directory_click(dialog.m_file_grid, directory_click);
+	UIManager::notifier()->push_event(new TreeActivationEvent(created_item->node_id(), dialog.m_file_grid));
+	UIManager::notifier()->dispatch();
 	assert(dialog.m_current_directory == created_path);
 
 	// Restore the parent and verify Enter navigates into the selected folder.
@@ -173,6 +172,106 @@ void DirectoryDialog::test2()
 	assert(dialog.selected_directory().size() == 0);
 }
 
+// Verify folder contents are loaded one level at a time and activated by double-click.
+void DirectoryDialog::test3()
+{
+	MemoryLeakLog
+	String home = FileTools::home_directory();
+	String root_name = "berialdraw_folder_dialog_lazy_tree_test";
+	String root_path = FileTools::join_path(home, root_name);
+	uint32_t suffix = 0;
+	while (LocalDirectory::exists(root_path.c_str()))
+	{
+		root_name.print("berialdraw_folder_dialog_lazy_tree_test_%u", (unsigned int)++suffix);
+		root_path = FileTools::join_path(home, root_name);
+	}
+
+	String child_path = FileTools::join_path(root_path, "child");
+	String grandchild_path = FileTools::join_path(child_path, "grandchild");
+	String great_grandchild_path = FileTools::join_path(grandchild_path, "great-grandchild");
+	assert(bd_create_directory(root_path.c_str()));
+	assert(bd_create_directory(child_path.c_str()));
+	assert(bd_create_directory(grandchild_path.c_str()));
+	assert(bd_create_directory(great_grandchild_path.c_str()));
+
+	Window owner;
+	owner.size(480, 480);
+	DirectoryDialog dialog(&owner);
+	dialog.initial_directory(root_path);
+	assert(dialog.show());
+	UIManager::desktop()->dispatch();
+
+	TreeItem* child_item = nullptr;
+	Vector<TreeItem*> visible_items = dialog.m_file_grid->visible_items();
+	for (uint32_t index = 0; index < visible_items.size() && !child_item; index++)
+	{
+		if (visible_items[(int32_t)index]->text() == "child")
+		{
+			child_item = visible_items[(int32_t)index];
+		}
+	}
+	assert(child_item != nullptr);
+	assert(dialog.m_file_grid->entry_count() == 2);
+	assert(!child_item->expanded());
+	assert(child_item->children().size() == 1);
+	assert(child_item->children()[0]->hidden());
+	assert(dialog.m_file_grid->expanded_icon().size() > 0);
+	assert(dialog.m_file_grid->collapsed_icon().size() > 0);
+
+	dialog.m_file_grid->select(child_item);
+	UIManager::notifier()->dispatch();
+	assert(dialog.m_current_directory == root_path);
+	assert(dialog.m_selection_directory == child_path);
+	assert(!child_item->expanded());
+	assert(dialog.m_file_grid->entry_count() == 2);
+
+	child_item->expanded(true);
+	UIManager::notifier()->dispatch();
+	assert(child_item->expanded());
+	assert(dialog.m_file_grid->entry_count() == 3);
+
+	TreeItem* grandchild_item = nullptr;
+	visible_items = dialog.m_file_grid->visible_items();
+	for (uint32_t index = 0; index < visible_items.size() && !grandchild_item; index++)
+	{
+		if (visible_items[(int32_t)index]->text() == "grandchild")
+		{
+			grandchild_item = visible_items[(int32_t)index];
+		}
+	}
+	assert(grandchild_item != nullptr);
+	assert(!grandchild_item->expanded());
+	assert(dialog.m_file_grid->entry_count() == 3);
+
+	grandchild_item->expanded(true);
+	UIManager::notifier()->dispatch();
+	assert(dialog.m_file_grid->entry_count() == 4);
+	bool great_grandchild_loaded = false;
+	visible_items = dialog.m_file_grid->visible_items();
+	for (uint32_t index = 0; index < visible_items.size(); index++)
+	{
+		String path;
+		bool is_directory = false;
+		if (dialog.m_file_grid->entry(visible_items[(int32_t)index]->node_id(), path, is_directory) &&
+			is_directory && path == great_grandchild_path)
+		{
+			great_grandchild_loaded = true;
+		}
+	}
+	assert(great_grandchild_loaded);
+
+	UIManager::notifier()->push_event(new TreeActivationEvent(child_item->node_id(), dialog.m_file_grid));
+	UIManager::notifier()->dispatch();
+	assert(dialog.m_current_directory == child_path);
+	assert(dialog.m_selection_directory.size() == 0);
+	dialog.close();
+
+	assert(bd_remove_directory(great_grandchild_path.c_str()));
+	assert(bd_remove_directory(grandchild_path.c_str()));
+	assert(bd_remove_directory(child_path.c_str()));
+	assert(bd_remove_directory(root_path.c_str()));
+}
+
 // Run all DirectoryDialog tests once.
 void DirectoryDialog::test()
 {
@@ -181,6 +280,7 @@ void DirectoryDialog::test()
 	{
 		MemoryLeakLog
 		done = true;
+		test3();
 		test2();
 		test1();
 	}

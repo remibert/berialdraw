@@ -3,9 +3,7 @@
 namespace berialdraw
 {
 	class Combo;
-	class Directory;
 	class Label;
-	class TreeItem;
 	class TreeSelectionEvent;
 
 	/** A BerialDraw file picker presented as a top-level modal window. */
@@ -55,6 +53,7 @@ namespace berialdraw
 		static void test3();
 		static void test4();
 		static void test5();
+		static void test6();
 #endif
 
 	private:
@@ -64,21 +63,12 @@ namespace berialdraw
 			String patterns;
 		};
 
-		struct FileEntry
-		{
-			uint64_t node_id = 0;
-			String path;
-			bool directory = false;
-		};
-
 		void bind_widgets();
 		void rebuild_entries() override;
 		void refresh_selection();
 		void update_open_button();
 		void publish_result(bool accepted);
 		String current_filter_patterns() const;
-		bool matches_filter(Directory& directory, const String& patterns) const;
-		FileEntry* find_file_entry(uint64_t node_id);
 
 		void on_open_click(Widget* widget, const ClickEvent& event);
 		void on_filter_selection(Widget* widget, const SelectionEvent& event);
@@ -90,7 +80,6 @@ namespace berialdraw
 		Combo* m_filter_combo = nullptr;
 		Button* m_open_button = nullptr;
 
-		Vector<FileEntry> m_file_entries;
 		Vector<Filter> m_filters;
 		Vector<String> m_selected_files;
 		bool m_multiple_selection = false;

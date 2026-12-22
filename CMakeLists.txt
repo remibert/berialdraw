@@ -96,6 +96,7 @@ set(SRCS_LIB
 	src/widget/list.cpp
 	src/widget/list_item.cpp
 	src/widget/tree_grid.cpp
+	src/widget/tree_file.cpp
 	src/widget/file_dialog.cpp
 	src/widget/file_system_dialog.cpp
 	src/widget/directory_dialog.cpp

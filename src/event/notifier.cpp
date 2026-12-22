@@ -561,7 +561,7 @@ void Notifier::slide(int32_t value, Widget *widget)
 }
 
 /** Click on widget */
-void Notifier::click(Coord x, Coord y, Widget * widget)
+void Notifier::click(Coord x, Coord y, Widget * widget, KeyEvent::Modifier modifier)
 {
 	Point position(x,y);
 	Widget * clicked = widget;
@@ -571,7 +571,7 @@ void Notifier::click(Coord x, Coord y, Widget * widget)
 	}
 	if (clicked)
 	{
-		push_event(new ClickEvent(position, clicked));
+		push_event(new ClickEvent(position, clicked, modifier));
 	}
 }
 
@@ -589,7 +589,8 @@ void Notifier::notify(Event * evt)
 				Widget * clicked = notify(*touch_event);
 				if (clicked)
 				{
-					click(touch_event->position().x(), touch_event->position().y(), clicked);
+					click(touch_event->position().x(), touch_event->position().y(), clicked,
+						touch_event->modifier());
 				}
 			}
 		}
@@ -677,10 +678,10 @@ void Notifier::bind(Callable * bind)
 }
 
 /** Send touch notification */
-void Notifier::touch(Coord x, Coord y, TouchEvent::TouchState state)
+void Notifier::touch(Coord x, Coord y, TouchEvent::TouchState state, KeyEvent::Modifier modifier)
 {
 	Point position(x, y);
-	push_event(new TouchEvent(position, state));
+	push_event(new TouchEvent(position, state, modifier));
 }
 
 /** Request a context menu at the specified position. */

@@ -1102,6 +1102,9 @@
     <ClCompile Include="..\..\src\widget\tree_grid.cpp">
       <Filter>berialdraw\widget</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\widget\tree_file.cpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\widget\file_dialog.cpp">
       <Filter>berialdraw\widget</Filter>
     </ClCompile>
@@ -2317,6 +2320,9 @@
       <Filter>berialdraw\widget</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\widget\tree_grid.hpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\widget\tree_file.hpp">
       <Filter>berialdraw\widget</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\widget\file_system_dialog.hpp">

@@ -610,6 +610,7 @@ void bind_scroll_view(pybind11::module_& m);
 void bind_table_view(pybind11::module_& m);
 void bind_tree_item(pybind11::module_& m);
 void bind_tree_grid(pybind11::module_& m);
+void bind_tree_file(pybind11::module_& m);
 void bind_calendar(pybind11::module_& m);
 void bind_list(pybind11::module_& m);
 void bind_list_item(pybind11::module_& m);

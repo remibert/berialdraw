@@ -56,6 +56,7 @@ namespace berialdraw
 			Switch::test();
 			Timer::test();
 			TableView::test();
+			TreeFile::test();
 			TreeGrid::test();
 			TabView::test();
 			Widget::test();

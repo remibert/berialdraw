@@ -3,10 +3,11 @@
 using namespace berialdraw;
 
 /** Constructor */
-ClickEvent::ClickEvent(const Point & position, Widget * clicked) : 
+ClickEvent::ClickEvent(const Point & position, Widget * clicked, KeyEvent::Modifier modifier) :
 	Event(ClickEvent::type_id()),
 	m_position(position),
-	m_widget(clicked)
+	m_widget(clicked),
+	m_modifier(modifier)
 {
 }
 
@@ -29,6 +30,12 @@ uint32_t ClickEvent::type_id()
 const Point & ClickEvent::position() const
 {
 	return m_position;
+}
+
+// Return the keyboard modifiers held during the click.
+KeyEvent::Modifier ClickEvent::modifier() const
+{
+	return m_modifier;
 }
 
 /** Return the widget */

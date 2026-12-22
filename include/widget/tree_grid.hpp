@@ -161,9 +161,13 @@ namespace berialdraw
 		static void test2();
 		static void test3();
 		static void test4();
+		static void test5();
 #endif
 
 	protected:
+		/** Construct a derived TreeGrid with its concrete object size. */
+		TreeGrid(Widget* parent, size_t size_of_widget);
+
 		/** Lay out the fixed header and scrollable item rows. */
 		void place(const Area& area, bool in_layout) override;
 
@@ -273,8 +277,10 @@ namespace berialdraw
 		/** Draw aligned text clipped to the given region. */
 		void draw_text(const Region& region, const String& text, const Area& area, uint32_t color, Align align);
 
-		/** Handle clicks on a data row. */
+		/** Handle row selection; Control/Command-click toggles items in multi-selection mode. */
 		void on_item_click(TreeItem* item, const ClickEvent& event);
+		/** Clear the pending double-click sequence. */
+		void reset_click_sequence();
 
 		/** Invalidate row metrics when shared font metrics change. */
 		void on_text_metrics_changed() override;
@@ -331,6 +337,11 @@ namespace berialdraw
 		/** Item queued to be scrolled into view after layout. */
 		TreeItem* m_pending_scroll_item = nullptr;
 
+		/** Node and position of the previous row click used for double-click detection. */
+		uint64_t m_last_clicked_node_id = 0;
+		uint64_t m_last_click_time = 0;
+		Point m_last_click_position;
+
 		/** Cached expanded rows, row offsets, and heights. */
 		mutable Vector<TreeItem*> m_projection_items;
 		mutable Vector<uint64_t> m_projection_offsets;
@@ -375,6 +386,9 @@ namespace berialdraw
 		};
 		uint64_t m_sort_column_id = 0;
 		SortDirection m_sort_direction = SortDirection::NONE;
+
+		static constexpr uint64_t MULTI_CLICK_TIME_MS = 300;
+		static constexpr Coord MULTI_CLICK_DISTANCE = 4 << 6;
 		
 		friend class TreeItem;
 /// @endcond
