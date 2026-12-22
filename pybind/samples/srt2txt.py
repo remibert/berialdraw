@@ -77,6 +77,9 @@ class YouTubeTranscriptApp:
 		self.url_field = Edit(column)
 		self.url_field.place_holder = "https://www.youtube.com/watch?v=..."
 		self.url_field.max_columns = 1000
+		self.url_field.on_focus = self._on_url_focus
+		self.url_field.focused = True
+		self.url_field.select_all()
 
 		self.button = Button(column)
 		self.button.text = "Extraire"
@@ -97,6 +100,11 @@ class YouTubeTranscriptApp:
 		self.timer.interval = 100
 		self.timer.recurring = True
 		self.timer.on_timeout = self.poll_result
+
+	def _on_url_focus(self, _widget, event):
+		"""Select the current URL whenever the input field receives focus."""
+		if event.focused():
+			self.url_field.select_all()
 
 	def start_extraction(self, widget, event):
 		"""Start extraction in a worker and poll for its result on the UI thread."""
