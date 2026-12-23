@@ -259,6 +259,10 @@ namespace berialdraw
 		static constexpr char WIDGET_BORDERS[] = "borders";
 		static constexpr char WIDGET_INHERITED_FOCUS_COLOR[] = "inherited_focus_color";
 		static constexpr char WIDGET_ENABLED[] = "enabled";
+
+		// Window style
+		static constexpr char WIDGET_STYLE_PREFIX[] = "widget";
+		static constexpr char WINDOW_SHADOW_COLOR[] = "shadow_color";
 		
 		// List item style
 		static constexpr char LIST_ITEM_LEADING[] = "leading";

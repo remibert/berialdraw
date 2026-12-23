@@ -9,6 +9,9 @@ Window::Window() : Widget(StyleNames::TYPE_WINDOW,0, sizeof(Window))
 
 	UIManager::styles()->apply(this, (CommonStyle*)this);
 	UIManager::styles()->apply(this, (WidgetStyle*)this);
+	WindowStyle window_style;
+	UIManager::styles()->apply(classname(), &window_style);
+	m_shadow_color = window_style.shadow_color();
 
 	bind(this, &Window::on_click_widget);
 	bind(this, &Window::on_key_focus);
@@ -40,6 +43,17 @@ void Window::copy(const Window & window)
 {
 	*((CommonStyle*)this) = *(CommonStyle*)(&window);
 	*((WidgetStyle*)this) = *(WidgetStyle*)(&window);
+	m_shadow_color = window.m_shadow_color;
+}
+
+/** Set the window shadow color */
+void Window::shadow_color(uint32_t color)
+{
+	if (m_shadow_color != color)
+	{
+		m_shadow_color = color;
+		UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
+	}
 }
 
 /** Copy all styles of the window */
@@ -55,6 +69,7 @@ void Window::copy(const Window * window)
 void Window::serialize(JsonIterator& it)
 {
 	it[StyleNames::WIDGET_TYPE] = m_classname;
+	it[StyleNames::WINDOW_SHADOW_COLOR] = m_shadow_color;
 	CommonStyle::serialize(it);
 	WidgetStyle::serialize(it);
 	Widget::serialize(it);
@@ -65,6 +80,7 @@ void Window::unserialize(JsonIterator& it)
 {
 	CommonStyle::unserialize(it);
 	WidgetStyle::unserialize(it);
+	m_shadow_color = (uint32_t)(it[StyleNames::WINDOW_SHADOW_COLOR] | (int)m_shadow_color);
 	UIManager::invalidator()->dirty(this, Invalidator::ALL);
 }
 
@@ -172,8 +188,71 @@ bool Window::flow_replacement()
 	return result;
 }
 
+// Paint the shadow (bottom/right) and the thin outline (top/left) around the window
+void Window::paint_shadow(const Region & parent_region)
+{
+	if (m_shadow_color != 0)
+	{
+		// Offset rectangles painted outside the window, from the outline to the faintest shadow layer
+		struct ShadowLayer
+		{
+			Coord offset;
+			uint8_t alpha;
+		};
+		static const ShadowLayer layers[] =
+		{
+			{-1, 16}, // Outline on top and left
+			{ 1, 32}, // Soft shadow on bottom and right
+			{ 2, 25},
+			{ 3, 18},
+			{ 4, 12},
+			{ 5,  6}
+		};
+
+		// Clip to the area around the window, without the window itself and the windows in front
+		Area outer(m_backclip);
+		outer.move(Point(-1, -1));
+		outer.width(m_backclip.width() + 6);
+		outer.height(m_backclip.height() + 6);
+		Region clip(outer);
+		clip.subtract(Region(m_backclip));
+		clip.subtract(parent_region);
+		UIManager::renderer()->region(clip);
+
+		uint32_t color = UIManager::colors()->color(m_shadow_color) & 0x00FFFFFF;
+		Point shift;
+		for (const ShadowLayer & layer : layers)
+		{
+			Area area(m_backclip);
+			area.move(Point(layer.offset, layer.offset));
+			if (layer.offset == -1)
+			{
+				// Extend the top and left outline through both outer corners.
+				area.width_q6(area.width_q6() + (1 << 6));
+				area.height_q6(area.height_q6() + (1 << 6));
+			}
+			else if (layer.offset == 1)
+			{
+				// Extend the first right and bottom shadow layer through both corners.
+				area.position().move(Point(-1, -1));
+				area.width_q6(area.width_q6() + (1 << 6));
+				area.height_q6(area.height_q6() + (1 << 6));
+			}
+
+			Rect rect(0);
+			rect.size(area.size());
+			rect.position(area.position());
+			rect.color(color | ((uint32_t)layer.alpha << 24));
+			rect.paint(shift);
+		}
+	}
+}
+
 void Window::paint(const Region & parent_region)
 {
+	// Paint the shadow around the window
+	paint_shadow(parent_region);
+
 	// Create region of window
 	Region region(m_backclip);
 

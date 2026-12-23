@@ -28,7 +28,6 @@ FileSystemDialog::FileSystemDialog(Window* owner, const char* classname, const c
 	position(0, 0);
 	size(0, 0);
 	bind_common_widgets(title_id, entry_column_title_id, hidden_entries_label_id);
-	populate_locations();
 	bind(this, &FileSystemDialog::on_key);
 	back();
 }
@@ -123,6 +122,7 @@ bool FileSystemDialog::show()
 	bool result = false;
 	m_accepted = false;
 	m_current_directory.clear();
+	populate_locations();
 	String start_directory = m_initial_directory;
 	if (start_directory.size() == 0)
 	{
@@ -282,6 +282,30 @@ void FileSystemDialog::populate_locations()
 				m_location_node_ids.push_back(item->node_id());
 			}
 		}
+#ifdef _WIN32
+		char drive_paths[26 * 4 + 1] = { 0 };
+		size_t drive_count = bd_get_logical_drives(drive_paths, sizeof(drive_paths));
+		size_t offset = 0;
+		for (size_t index = 0; index < drive_count; index++)
+		{
+			const char* drive_path = drive_paths + offset;
+			String path = drive_path;
+			if (LocalDirectory::exists(path.c_str()))
+			{
+				char drive_label[3] = { drive_path[0], drive_path[1], '\0' };
+				TreeItem* item = m_location_grid->append(drive_label);
+				TreeItem* child = item->append_child("");
+				child->hidden(true);
+				child->cell(2, "");
+				child->cell(3, "");
+				child->cell(4, "");
+				item->expanded(false);
+				m_location_paths.push_back(path);
+				m_location_node_ids.push_back(item->node_id());
+			}
+			offset += strlen(drive_path) + 1;
+		}
+#endif
 		update_location_icons();
 		m_location_grid->auto_size_columns();
 	}

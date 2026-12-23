@@ -10,18 +10,18 @@ class SampleFileDialog(Dialog):
 		super().__init__(scrollable_content=False)
 		content = Column(self.content)
 
-		description = Label(content)
-		description.text = "Open one or more files"
-		description.size_policy = SizePolicy.SHRINK_HEIGHT
-
 		open_button = Button(content)
 		open_button.text = "Open files..."
 		open_button.on_click = self._on_open_click
+		open_button.extend = Extend.EXTEND_WIDTH
+		open_button.size_policy = SizePolicy.SHRINK_HEIGHT
 
 		self.result = Label(content)
 		self.result.text = "No files selected."
 		self.result.text_align = Align.ALIGN_LEFT
-		self.result.extend = Extend.EXTEND_NONE
+
+		spacer = Label(content)
+		spacer.size_policy = SizePolicy.ENLARGE_ALL
 
 		self.file_dialog = FileDialog(self.window)
 		self.file_dialog.multiple_selection = True

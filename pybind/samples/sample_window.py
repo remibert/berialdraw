@@ -4,61 +4,71 @@ from samples.dialog import Dialog
 
 
 class SampleWindow(Dialog):
-	"""Simple user interface demonstrating extra top-level windows"""
+	"""Simple interface demonstrating overlapping top-level windows."""
 
 	def __init__(self):
 		super().__init__()
 		self.window1 = Window()                                # First sub-window
 		self.window2 = Window()                                # Second sub-window
+		self.window3 = Window()                                # Third sub-window
+		self.bottom_window = Window()                          # Bottom-aligned sub-window
 
-		# Configure the first sub-window
-		self.window1.size = (300, 190)                         # Sets the size of the window
-		self.window1.position = (40, 100)                      # Positions the window at (40, 100)
+		# Configure the first overlapping sub-window
+		self.window1.size = (280, 190)
+		self.window1.position = (40, 70)
+		self._configure_window(self.window1, "1")
 
-		pane = Pane(self.window1)                              # Adds a pane container inside the window
-		pane.radius = 15                                       # Rounded corners with a radius of 15
-		pane.thickness = 1                                     # Border thickness of 1
+		# Configure the second overlapping sub-window
+		self.window2.size = (280, 190)
+		self.window2.position = (100, 130)
+		self._configure_window(self.window2, "2")
+
+		# Configure the third overlapping sub-window
+		self.window3.size = (280, 190)
+		self.window3.position = (160, 190)
+		self._configure_window(self.window3, "3")
+
+		# Configure a window aligned to the bottom and extended to screen width
+		self.bottom_window.size = (100, 90)
+		self.bottom_window.align = Align.ALIGN_BOTTOM
+		self.bottom_window.extend = Extend.EXTEND_WIDTH
+		self._configure_window(self.bottom_window, "Bottom")
+
+		# Bring any clicked top-level window to the foreground
+		for window in (self.window1, self.window2, self.window3, self.bottom_window):
+			window.on_click = self._on_window_click
+
+	# Configure the pane, label, and button shared by all sample windows.
+	def _configure_window(self, window, title):
+		pane = Pane(window)                                    # Adds a pane container inside the window
+		pane.radius = 15                                       # Sets the corner radius
+		pane.thickness = 1                                     # Sets border thickness
 		pane.color = Color.LIGHT_GRAY                          # Sets the pane background color
-		pane.border_color = Color.GRAY                         # Sets the border color
+		pane.border_color = Color.PALETTE_BACK_COLOR_LIGHT_7   # Sets the border color
 		pane.margin = 5                                        # Adds a margin around the pane
 
 		column = Column(pane)                                  # Adds a column layout inside the pane
-
 		label = Label(column)                                  # Adds a label inside the column
-		label.text = "Window placed in \nabsolute"             # Sets the label text
+		label.text = title                                     # Sets the short window label
 		label.margin = 5                                       # Adds a margin around the label
 
 		button = Button(column)                                # Adds a button inside the column
-		button.text = "Ok"                                     # Sets the button text
+		button.text = "Front"                                  # Sets the button text
 		button.margin = 5                                      # Adds a margin around the button
 
-		# Configure the second sub-window
-		self.window2.size = (100, 90)                          # Sets the size of the window
-		self.window2.align = Align.ALIGN_BOTTOM                # Aligns the window to the bottom
-		self.window2.extend = Extend.EXTEND_WIDTH              # Extends the window's width across the screen
-
-		pane = Pane(self.window2)                              # Adds a pane container inside the window
-		pane.radius = 15                                       # Rounded corners with a radius of 15
-		pane.thickness = 1                                     # Border thickness of 1
-		pane.color = Color.LIGHT_GRAY                          # Sets the pane background color
-		pane.border_color = Color.GRAY                         # Sets the border color
-		pane.margin = 5                                        # Adds a margin around the pane
-
-		column = Column(pane)                                  # Adds a column layout inside the pane
-
-		label = Label(column)                                  # Adds a label inside the column
-		label.text = "Extended window width at bottom"         # Sets the label text
-		label.margin = 5                                       # Adds a margin around the label
-
-		button = Button(column)                                # Adds a button inside the column
-		button.text = "Ok"                                     # Sets the button text
-		button.margin = 5                                      # Adds a margin around the button
+	def _on_window_click(self, widget, _event):
+		window = widget.root                                   # Gets the clicked top-level window
+		window.front()                                         # Moves the clicked window to the foreground
+		# Reassigning the color requests a redraw after changing z-order.
+		window.color = window.color
 
 	def _on_menu_quit(self, widget, event):
 		if isinstance(widget, Button):
 			# These extra top-level windows aren't cleaned up by Dialog.exec()
 			UIManager.desktop().remove(self.window1)
 			UIManager.desktop().remove(self.window2)
+			UIManager.desktop().remove(self.window3)
+			UIManager.desktop().remove(self.bottom_window)
 		super()._on_menu_quit(widget, event)
 
 

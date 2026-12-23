@@ -22,3 +22,4 @@ delivery/doc/
 tmp/*
 test/snapshot/out/*
 spec*
+graphify-out/*

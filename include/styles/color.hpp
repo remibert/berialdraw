@@ -161,6 +161,7 @@ namespace berialdraw
 		FILE_DIALOG_TITLE_TEXT_COLOR       = 0x00000078, ///< File dialog title text color
 		FILE_DIALOG_SELECTION_COLOR        = 0x00000079, ///< Selected file row background color
 		FILE_DIALOG_SELECTED_TEXT_COLOR    = 0x0000007A, ///< Selected file row text color
+		WINDOW_SHADOW_COLOR                = 0x0000007B, ///< Window shadow and lower-right border color
 
 		PALETTE_BACK_COLOR            = 0x000000E0, // Base color theme
 		PALETTE_BACK_COLOR_LIGHT_1    = 0x000000E1, //   |

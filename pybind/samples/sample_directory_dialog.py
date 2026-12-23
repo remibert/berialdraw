@@ -10,18 +10,18 @@ class SampleDirectoryDialog(Dialog):
 		super().__init__(scrollable_content=False)
 		content = Column(self.content)
 
-		description = Label(content)
-		description.text = "Choose a folder or create a new one."
-		description.size_policy = SizePolicy.SHRINK_HEIGHT
-
 		browse_button = Button(content)
-		browse_button.text = "Choose folder..."
+		browse_button.text = "Open directory..."
 		browse_button.on_click = self._on_browse_click
+		browse_button.extend = Extend.EXTEND_WIDTH
+		browse_button.size_policy = SizePolicy.SHRINK_HEIGHT
 
 		self.result = Label(content)
-		self.result.text = "No folder selected."
+		self.result.text = "No directory selected."
 		self.result.text_align = Align.ALIGN_LEFT
-		self.result.extend = Extend.EXTEND_NONE
+
+		spacer = Label(content)
+		spacer.size_policy = SizePolicy.ENLARGE_ALL
 
 		self.directory_dialog = DirectoryDialog(self.window)
 		self.directory_dialog.allow_create_directory = True

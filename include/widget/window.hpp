@@ -40,6 +40,12 @@ namespace berialdraw
 		/** Set the focus on this widget if it focusable */
 		virtual void focus_to(Widget * widget) override;
 
+		/** Get the window shadow color; zero disables the shadow */
+		uint32_t shadow_color() const { return m_shadow_color; }
+
+		/** Set the window shadow color; zero disables the shadow */
+		void shadow_color(uint32_t color);
+
 	//protected:
 		/** Allocate the window */
 		void* operator new(size_t size);
@@ -98,11 +104,14 @@ namespace berialdraw
 
 		/** Paint on screen memory the content of this widget */
 		virtual void paint(const Region & parent_region) override;
+		/** Paint the layered shadow and themed outline, independently of window visibility. */
+		void paint_shadow(const Region& parent_region);
 
 		Window(const Window & window) = delete;
 		Window& operator=(const Window&) = delete;
 
 		unsigned int m_allocated:1;
+		uint32_t m_shadow_color = Color::WINDOW_SHADOW_COLOR;
 		Widget * m_with_focus = 0;
 		friend class Popup;
 		friend class ScrollableContent;

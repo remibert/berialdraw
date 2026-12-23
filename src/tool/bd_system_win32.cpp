@@ -103,6 +103,53 @@ bool bd_get_user_directory(bd_user_directory directory, char* path, size_t path_
 	return result;
 }
 
+// Enumerate available local Windows drive roots.
+size_t bd_get_logical_drives(char* paths, size_t paths_size)
+{
+	size_t result = 0;
+	if (paths && paths_size > 0)
+	{
+		paths[0] = '\0';
+		if (paths_size > 1)
+		{
+			paths[1] = '\0';
+		}
+		size_t offset = 0;
+		DWORD drives = GetLogicalDrives();
+		if (drives == 0)
+		{
+			bd_printf("Unable to enumerate Windows logical drives: %lu\n", GetLastError());
+		}
+		else
+		{
+			for (uint32_t index = 0; index < 26; index++)
+			{
+				if ((drives & (1UL << index)) != 0)
+				{
+					char drive_path[4] = { (char)('A' + index), ':', '\\', '\0' };
+					UINT drive_type = GetDriveTypeA(drive_path);
+					if (drive_type != DRIVE_UNKNOWN && drive_type != DRIVE_NO_ROOT_DIR &&
+						drive_type != DRIVE_REMOTE)
+					{
+						if (offset + sizeof(drive_path) + 1 <= paths_size)
+						{
+							memcpy(paths + offset, drive_path, sizeof(drive_path));
+							offset += sizeof(drive_path);
+							result++;
+						}
+						else
+						{
+							break;
+						}
+					}
+				}
+			}
+			paths[offset] = '\0';
+		}
+	}
+	return result;
+}
+
 // Check the Windows hidden attribute.
 bool bd_is_hidden(const char* path)
 {

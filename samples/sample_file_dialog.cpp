@@ -11,18 +11,18 @@ public:
 	{
 		Column* content = new Column(m_content);
 
-		Label* description = new Label(content);
-		description->text("Open one or more files");
-		description->size_policy(SizePolicy::SHRINK_HEIGHT);
-
 		Button* open_button = new Button(content);
 		open_button->text("Open files...");
 		open_button->bind(this, &SampleFileDialog::on_open_click);
+		open_button->extend(Extend::EXTEND_WIDTH);
+		open_button->size_policy(SizePolicy::SHRINK_HEIGHT);
 
 		m_result = new Label(content);
 		m_result->text("No files selected.");
 		m_result->text_align(Align::ALIGN_LEFT);
-		m_result->extend(Extend::EXTEND_NONE);
+
+		Label * spacer = new Label(content);
+		spacer->size_policy(SizePolicy::ENLARGE_ALL);
 
 		m_file_dialog.multiple_selection(true);
 		m_window.bind(this, &SampleFileDialog::on_file_dialog_result);

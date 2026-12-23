@@ -211,6 +211,20 @@ bool bd_get_user_directory(bd_user_directory directory, char* path, size_t path_
 	return result;
 }
 
+// POSIX systems do not expose Windows logical drive roots.
+size_t bd_get_logical_drives(char* paths, size_t paths_size)
+{
+	if (paths && paths_size > 0)
+	{
+		paths[0] = '\0';
+		if (paths_size > 1)
+		{
+			paths[1] = '\0';
+		}
+	}
+	return 0;
+}
+
 // Check POSIX dotfile conventions and the macOS hidden-file flag.
 bool bd_is_hidden(const char* path)
 {

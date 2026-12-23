@@ -25,6 +25,12 @@ extern "C"
 	@return True when a path was written successfully. */
 	bool bd_get_user_directory(bd_user_directory directory, char* path, size_t path_size);
 
+	/** Enumerate available local Windows drive roots as a double-NUL-terminated list.
+	@param paths Buffer receiving the drive paths.
+	@param paths_size Capacity of the paths buffer in bytes.
+	@return Number of drive paths copied, or zero when unsupported or unavailable. */
+	size_t bd_get_logical_drives(char* paths, size_t paths_size);
+
 	/** Allocates memory of the specified size.
 	@param size The size in bytes to allocate.
 	@return A pointer to the allocated memory block, or NULL if the allocation fails. */

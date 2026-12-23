@@ -72,6 +72,7 @@ void bind_color(py::module& m) {
         .value("KEYBOARD_FUNC_BORDER_COLOR", berialdraw::Color::KEYBOARD_FUNC_BORDER_COLOR)
         .value("KEYBOARD_FUNC_TEXT_COLOR", berialdraw::Color::KEYBOARD_FUNC_TEXT_COLOR)
         .value("WINDOW_COLOR", berialdraw::Color::WINDOW_COLOR)
+        .value("WINDOW_SHADOW_COLOR", berialdraw::Color::WINDOW_SHADOW_COLOR)
         .value("SHAPE_COLOR", berialdraw::Color::SHAPE_COLOR)
         .value("HEADER_COLOR", berialdraw::Color::HEADER_COLOR)
         .value("HEADER_TEXT_COLOR", berialdraw::Color::HEADER_TEXT_COLOR)

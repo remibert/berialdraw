@@ -138,6 +138,7 @@ set(SRCS_LIB
 	src/styles/cell_style.cpp
 	src/styles/cells_style.cpp
 	src/styles/timer_style.cpp
+	src/styles/window_style.cpp
 	src/styles/style_item.cpp
 	src/styles/colors.cpp
 

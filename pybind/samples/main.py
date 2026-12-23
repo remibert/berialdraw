@@ -28,6 +28,7 @@ def main():
 			scale=ZOOM, 
 			root_dir="../resources;./resources;zip://resources.zip/resources",
 			window_mode=WindowMode.RESIZABLE)
+	device.position = (1400 + 480 + 480 + 300, 1100)
 
 	# Starts the user event logger, useful if you want to script user interface tests
 	# UIManager.notifier().log()

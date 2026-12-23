@@ -11,18 +11,18 @@ public:
 	{
 		Column* content = new Column(m_content);
 
-		Label* description = new Label(content);
-		description->text("Choose a folder or create a new one.");
-		description->size_policy(SizePolicy::SHRINK_HEIGHT);
-
 		Button* browse_button = new Button(content);
-		browse_button->text("Choose folder...");
+		browse_button->text("Open directory...");
 		browse_button->bind(this, &SampleDirectoryDialog::on_browse_click);
+		browse_button->extend(Extend::EXTEND_WIDTH);
+		browse_button->size_policy(SizePolicy::SHRINK_HEIGHT);
 
 		m_result = new Label(content);
-		m_result->text("No folder selected.");
+		m_result->text("No directory selected.");
 		m_result->text_align(Align::ALIGN_LEFT);
-		m_result->extend(Extend::EXTEND_NONE);
+
+		Label* spacer = new Label(content);
+		spacer->size_policy(SizePolicy::ENLARGE_ALL);
 
 		m_directory_dialog.allow_create_directory(true);
 		m_window.bind(this, &SampleDirectoryDialog::on_directory_dialog_result);

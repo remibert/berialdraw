@@ -114,6 +114,7 @@ extern "C" void bd_redirect_printf(void (*callback)(const char* format, va_list 
 #include "styles/cell_style.hpp"
 #include "styles/cells_style.hpp"
 #include "styles/timer_style.hpp"
+#include "styles/window_style.hpp"
 #include "styles/styles.hpp"
 #include "styles/style_names.hpp"
 #include "styles/style_item.hpp"
