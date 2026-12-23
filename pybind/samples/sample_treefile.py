@@ -1,5 +1,5 @@
 """Python example of a lazy filesystem tree."""
-from pathlib import Path
+from pathlib import Path as FilePath
 
 from pyberialdraw import *
 from samples.dialog import Dialog
@@ -20,7 +20,7 @@ class SampleTreeFile(Dialog):
 		self.tree.add_column("Date", 140, 110, 180)
 		self.tree.add_column("Size", 90, 70, 120)
 		self.tree.hierarchy_column = name_column
-		if not self.tree.configure(str(Path.home()), True, False, "*"):
+		if not self.tree.configure(str(FilePath.home()), True, False, "*"):
 			raise RuntimeError("Unable to browse the home directory")
 
 

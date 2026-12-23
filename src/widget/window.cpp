@@ -191,7 +191,16 @@ bool Window::flow_replacement()
 // Paint the shadow (bottom/right) and the thin outline (top/left) around the window
 void Window::paint_shadow(const Region & parent_region)
 {
-	if (m_shadow_color != 0)
+	Size screen_size = UIManager::renderer()->size();
+	Coord window_left = m_backclip.x_q6();
+	Coord window_top = m_backclip.y_q6();
+	Coord window_right = window_left + (Coord)m_backclip.width_q6();
+	Coord window_bottom = window_top + (Coord)m_backclip.height_q6();
+	bool covers_viewport = window_left <= 0 && window_top <= 0 &&
+		window_right >= (Coord)screen_size.width_q6() &&
+		window_bottom >= (Coord)screen_size.height_q6();
+
+	if (m_shadow_color != 0 && !covers_viewport)
 	{
 		// Offset rectangles painted outside the window, from the outline to the faintest shadow layer
 		struct ShadowLayer
@@ -221,29 +230,65 @@ void Window::paint_shadow(const Region & parent_region)
 
 		uint32_t color = UIManager::colors()->color(m_shadow_color) & 0x00FFFFFF;
 		Point shift;
+
+		// Fill one rectangle given by its Q6 bounds (right and bottom excluded)
+		auto fill = [&](Coord left, Coord top, Coord right, Coord bottom, uint32_t layer_color)
+		{
+			if (right > left && bottom > top)
+			{
+				Size rect_size;
+				rect_size.set_q6((Dim)(right - left), (Dim)(bottom - top));
+				Point rect_position;
+				rect_position.set_q6(left, top);
+				Rect rect(0);
+				rect.size(rect_size);
+				rect.position(rect_position);
+				rect.color(layer_color);
+				rect.paint(shift);
+			}
+		};
+
 		for (const ShadowLayer & layer : layers)
 		{
-			Area area(m_backclip);
-			area.move(Point(layer.offset, layer.offset));
+			Coord left;
+			Coord top;
+			Coord right;
+			Coord bottom;
 			if (layer.offset == -1)
 			{
-				// Extend the top and left outline through both outer corners.
-				area.width_q6(area.width_q6() + (1 << 6));
-				area.height_q6(area.height_q6() + (1 << 6));
+				// Top and left outline, extended through both outer corners
+				left = window_left - (1 << 6);
+				top = window_top - (1 << 6);
+				right = window_right;
+				bottom = window_bottom;
 			}
 			else if (layer.offset == 1)
 			{
-				// Extend the first right and bottom shadow layer through both corners.
-				area.position().move(Point(-1, -1));
-				area.width_q6(area.width_q6() + (1 << 6));
-				area.height_q6(area.height_q6() + (1 << 6));
+				// First right and bottom shadow layer, extended through both corners
+				left = window_left;
+				top = window_top;
+				right = window_right + (1 << 6);
+				bottom = window_bottom + (1 << 6);
+			}
+			else
+			{
+				left = window_left + layer.offset * (1 << 6);
+				top = window_top + layer.offset * (1 << 6);
+				right = left + (Coord)m_backclip.width_q6();
+				bottom = top + (Coord)m_backclip.height_q6();
 			}
 
-			Rect rect(0);
-			rect.size(area.size());
-			rect.position(area.position());
-			rect.color(color | ((uint32_t)layer.alpha << 24));
-			rect.paint(shift);
+			// Paint only the strips of the layer outside the window instead of the full rectangle
+			uint32_t layer_color = color | ((uint32_t)layer.alpha << 24);
+			Coord middle_top = std::max(top, window_top);
+			Coord middle_bottom = std::min(bottom, window_bottom);
+			fill(left, top, right, std::min(bottom, window_top), layer_color);
+			fill(left, std::max(top, window_bottom), right, bottom, layer_color);
+			if (middle_bottom > middle_top)
+			{
+				fill(left, middle_top, std::min(right, window_left), middle_bottom, layer_color);
+				fill(std::max(left, window_right), middle_top, right, middle_bottom, layer_color);
+			}
 		}
 	}
 }
