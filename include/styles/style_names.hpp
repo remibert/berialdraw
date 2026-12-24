@@ -46,6 +46,7 @@ namespace berialdraw
 		static constexpr char COMMON_LIGHT[] = "light";
 		static constexpr char COMMON_SATURATION[] = "saturation";
 		static constexpr char COMMON_HIDDEN[] = "hidden";
+		static constexpr char COMMON_COLLAPSED[] = "collapsed";
 		static constexpr char COMMON_ANGLE[] = "angle";
 		static constexpr char COMMON_POSITION[] = "position";
 		static constexpr char COMMON_SIZE[] = "size";
@@ -263,6 +264,7 @@ namespace berialdraw
 		// Window style
 		static constexpr char WIDGET_STYLE_PREFIX[] = "widget";
 		static constexpr char WINDOW_SHADOW_COLOR[] = "shadow_color";
+		static constexpr char WINDOW_SHADOW_THICKNESS[] = "shadow_thickness";
 		
 		// List item style
 		static constexpr char LIST_ITEM_LEADING[] = "leading";

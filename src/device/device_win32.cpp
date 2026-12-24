@@ -112,6 +112,14 @@ DeviceWin32::DeviceWin32(const char * title, Dim width, Dim height, Coord x, Coo
 
 DeviceWin32::~DeviceWin32()
 {
+	// Destroy the native window before releasing the device buffer
+	HWND hwnd = (HWND)m_hwnd;
+	if (hwnd)
+	{
+		SetWindowLongPtr(hwnd, GWL_USERDATA, 0);
+		DestroyWindow(hwnd);
+		m_hwnd = nullptr;
+	}
 	delete[] m_buffer;
 }
 

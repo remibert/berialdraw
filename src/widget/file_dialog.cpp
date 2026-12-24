@@ -145,7 +145,6 @@ void FileDialog::bind_widgets()
 		m_filter_combo->bind(this, &FileDialog::on_filter_selection);
 		m_open_button->text(translate("file_dialog_open"));
 		m_open_button->enabled(false);
-		m_open_button->bind(this, &FileDialog::on_open_click);
 	}
 	else
 	{
@@ -228,13 +227,16 @@ void FileDialog::update_open_button()
 // Close the picker and publish its accepted or cancelled result.
 void FileDialog::publish_result(bool accepted)
 {
-	m_accepted = accepted;
-	if (!accepted)
+	if (m_visible)
 	{
-		m_selected_files.clear();
+		m_accepted = accepted;
+		if (!accepted)
+		{
+			m_selected_files.clear();
+		}
+		UIManager::notifier()->push_event(new FileDialogEvent(m_accepted, m_selected_files, m_owner));
+		close();
 	}
-	UIManager::notifier()->push_event(new FileDialogEvent(m_accepted, m_selected_files, m_owner));
-	close();
 }
 
 // Return the active wildcard filter.
@@ -248,7 +250,7 @@ String FileDialog::current_filter_patterns() const
 	return result;
 }
 
-// Handle the Open action.
+// Accept the manually entered filename from the Open action.
 void FileDialog::on_open_click(Widget* widget, const ClickEvent& event)
 {
 	(void)widget;
@@ -289,10 +291,7 @@ void FileDialog::on_file_key(Widget* widget, const KeyEvent& event)
 		if (navigation_key && found)
 		{
 			m_file_grid->clear_selection();
-			if (!is_directory)
-			{
-				m_file_grid->select(item);
-			}
+			m_file_grid->select(item);
 		}
 		else if (key == (wchar_t)ReservedKey::KEY_ENTER && found && is_directory)
 		{

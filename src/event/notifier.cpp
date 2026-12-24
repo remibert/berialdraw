@@ -54,7 +54,7 @@ inline void* remove_mark(void* ptr)
 static Widget * find_focusable_widget_by_text(Widget * parent, const String & text)
 {
 	Widget * result = nullptr;
-	if (parent && parent->hidden() == false)
+	if (parent && parent->hidden() == false && parent->collapsed() == false)
 	{
 		TextStyle * text_style = dynamic_cast<TextStyle *>(parent);
 		if (parent->focusable() && text_style && text_style->text() == text)
@@ -76,7 +76,21 @@ static bool is_enabled_in_widget_tree(Widget * widget)
 	bool result = true;
 	while (widget && result)
 	{
-		if (widget->enabled() == false)
+		if (widget->enabled() == false || widget->collapsed())
+		{
+			result = false;
+		}
+		widget = widget->parent();
+	}
+	return result;
+}
+
+static bool is_not_collapsed_in_widget_tree(Widget* widget)
+{
+	bool result = true;
+	while (widget && result)
+	{
+		if (widget->collapsed())
 		{
 			result = false;
 		}
@@ -116,7 +130,8 @@ Notifier::~Notifier()
 void Notifier::notify(Event & evt)
 {
 	Widget * widget = evt.widget();
-	if (widget && (evt.type() != ClickEvent::type_id() || is_enabled_in_widget_tree(widget)))
+	if (widget && (evt.type() == ClickEvent::type_id() ?
+		is_enabled_in_widget_tree(widget) : is_not_collapsed_in_widget_tree(widget)))
 	{
 		Widget * window = widget->root();
 
@@ -159,7 +174,7 @@ void Notifier::notify(KeyEvent & evt)
 				Widget * parent = widget;
 				while (parent && visible)
 				{
-					if (parent->hidden() || parent->enabled() == false)
+					if (parent->hidden() || parent->collapsed() || parent->enabled() == false)
 					{
 						visible = false;
 					}

@@ -17,19 +17,15 @@ static String system_user_directory(bd_user_directory directory)
 // Create a shared browser base and load the common controls from its style layout.
 FileSystemDialog::FileSystemDialog(Window* owner, const char* classname, const char* title_id,
 	const char* entry_column_title_id, const char* hidden_entries_label_id) :
-	Window(),
-	m_owner(owner)
+	DialogBase(owner, classname, title_id)
 {
-	m_classname = classname;
-	UIManager::styles()->apply(this, (CommonStyle*)this);
-	UIManager::styles()->apply(this, (WidgetStyle*)this);
-	m_accepted = false;
-	m_visible = false;
-	position(0, 0);
-	size(0, 0);
-	bind_common_widgets(title_id, entry_column_title_id, hidden_entries_label_id);
-	bind(this, &FileSystemDialog::on_key);
-	back();
+	full_screen(true);
+	if (m_title_bar)
+	{
+		m_title_bar->size(0, 50);
+	}
+	bind_common_widgets(entry_column_title_id, hidden_entries_label_id);
+	cancel_text(translate("file_dialog_cancel"));
 }
 
 // Destroy the shared directory browser.
@@ -38,22 +34,12 @@ FileSystemDialog::~FileSystemDialog()
 }
 
 // Load and bind controls shared by file and directory dialogs.
-void FileSystemDialog::bind_common_widgets(const char* title_id, const char* entry_column_title_id,
-	const char* hidden_entries_label_id)
+void FileSystemDialog::bind_common_widgets(const char* entry_column_title_id, const char* hidden_entries_label_id)
 {
-	UIManager::styles()->apply_widget_layout(this);
-	m_panel = dynamic_cast<Pane*>(search(PANEL_ID));
-	m_title = dynamic_cast<Label*>(search(TITLE_ID));
 	m_path_edit = dynamic_cast<Edit*>(search(PATH_EDIT_ID));
 	m_location_grid = dynamic_cast<TreeGrid*>(search(LOCATION_GRID_ID));
 	m_file_grid = dynamic_cast<TreeFile*>(search(FILE_GRID_ID));
 	m_hidden_files_checkbox = dynamic_cast<Checkbox*>(search(HIDDEN_FILES_CHECKBOX_ID));
-	m_cancel_button = dynamic_cast<Button*>(search(CANCEL_BUTTON_ID));
-
-	if (m_title)
-	{
-		m_title->text(translate(title_id));
-	}
 	if (m_path_edit)
 	{
 		m_path_edit->bind(this, &FileSystemDialog::on_path_key);
@@ -75,18 +61,12 @@ void FileSystemDialog::bind_common_widgets(const char* title_id, const char* ent
 		m_hidden_files_checkbox->checked(m_show_hidden_files);
 		m_hidden_files_checkbox->bind(this, &FileSystemDialog::on_hidden_files_check);
 	}
-	if (m_cancel_button)
-	{
-		m_cancel_button->text(translate("file_dialog_cancel"));
-		m_cancel_button->bind(this, &FileSystemDialog::on_cancel_click);
-	}
 }
 
 // Check the common style-owned browser controls.
 bool FileSystemDialog::common_widgets_ready() const
 {
-	return m_panel && m_title && m_path_edit && m_location_grid && m_file_grid &&
-		m_hidden_files_checkbox && m_cancel_button;
+	return common_shell_ready() && m_path_edit && m_location_grid && m_file_grid && m_hidden_files_checkbox;
 }
 
 // Set the initial directory, navigating immediately if the picker is open.
@@ -120,7 +100,6 @@ void FileSystemDialog::show_hidden_files(bool show)
 bool FileSystemDialog::show()
 {
 	bool result = false;
-	m_accepted = false;
 	m_current_directory.clear();
 	populate_locations();
 	String start_directory = m_initial_directory;
@@ -133,63 +112,22 @@ bool FileSystemDialog::show()
 	{
 		navigate_to(FileTools::home_directory());
 	}
-	if (m_owner && m_file_grid)
+	if (m_owner && m_file_grid && DialogBase::show())
 	{
-		m_visible = true;
-		Window::front();
-		UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
 		focus_to(m_file_grid);
 		result = true;
 	}
 	return result;
 }
 
-// Remove the modal dialog window from the desktop without accepting a selection.
-void FileSystemDialog::close()
-{
-	if (m_visible)
-	{
-		m_visible = false;
-		UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
-		back();
-		if (m_owner)
-		{
-			m_owner->front();
-		}
-	}
-}
-
-// Serialize the transient picker using the base widget representation.
-void FileSystemDialog::serialize(JsonIterator& it)
-{
-	Window::serialize(it);
-}
-
 // Restore the base window representation.
 void FileSystemDialog::unserialize(JsonIterator& it)
 {
-	Window::unserialize(it);
+	DialogBase::unserialize(it);
 	if (m_file_grid)
 	{
 		m_current_directory = m_file_grid->directory();
 	}
-}
-
-// Fit the modal window to the current screen size.
-void FileSystemDialog::place()
-{
-	Size available = UIManager::renderer()->size();
-	if (m_visible)
-	{
-		size(available);
-		position(0, 0);
-	}
-	else
-	{
-		size(0, 0);
-		position(0, 0);
-	}
-	Window::place();
 }
 
 // Navigate to an existing directory and rebuild the dialog-specific listing.
@@ -318,24 +256,6 @@ void FileSystemDialog::go_to_path()
 	{
 		navigate_to(m_path_edit->input());
 	}
-}
-
-// Close the modal window when Escape is pressed.
-void FileSystemDialog::on_key(Widget* widget, const KeyEvent& event)
-{
-	(void)widget;
-	if (event.state() == KeyEvent::KEY_DOWN && event.key() == (wchar_t)ReservedKey::KEY_ESCAPE)
-	{
-		cancel();
-	}
-}
-
-// Close the picker from its Cancel button.
-void FileSystemDialog::on_cancel_click(Widget* widget, const ClickEvent& event)
-{
-	(void)widget;
-	(void)event;
-	cancel();
 }
 
 // Rebuild the listing when the hidden-files option changes.

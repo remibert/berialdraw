@@ -40,6 +40,7 @@ if __name__ == "__main__":
 		#~ '*/resources/*.svg',
 		'*.log',
 		'*.tmp',
+		'*/graphify-out/*',
 		'*/.DS_Store',
 		'*.db'
 		]

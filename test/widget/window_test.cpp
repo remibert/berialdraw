@@ -601,6 +601,14 @@ void Window::test9()
 		window.color(Color::PINK);
 		window.id(0);
 		window.size(100,100);
+		assert(window.shadow_thickness() == 5);
+		window.shadow_thickness(0);
+		assert(window.shadow_thickness() == 0);
+		window.shadow_thickness(16);
+		assert(window.shadow_thickness() == 16);
+		window.shadow_thickness(17);
+		assert(window.shadow_thickness() == 16);
+		window.shadow_thickness(5);
 
 		Window window1;
 			window1.size(100, 100);
@@ -627,6 +635,30 @@ void Window::test9()
 	}
 }
 
+void Window::test10()
+{
+	Window::test_shadows(true);
+	Window windows[16];
+	for (uint32_t index = 0; index < 16; index++)
+	{
+		Coord column = (Coord)(index % 4);
+		Coord row = (Coord)(index / 4);
+		Window * window = &windows[index];
+		window->position(10 + column * 115, 10 + row * 115);
+		window->size(90, 90);
+		window->shadow_thickness(index);
+
+		Label * label = new Label(window);
+		String text;
+		text.print("%d px", index);
+		label->text(text);
+		label->position(10, 10);
+	}
+
+	UIManager::desktop()->dispatch("$(ui.tests)/out/window10_0.svg");
+	Window::test_shadows(false);
+}
+
 void Window::test()
 {
 	static bool done = false;
@@ -634,6 +666,7 @@ void Window::test()
 	{
 		MemoryLeakLog
 		done = true;
+		test10();
 		test9();
 		test8();
 		test7();

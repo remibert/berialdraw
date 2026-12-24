@@ -16,24 +16,11 @@ namespace berialdraw
 		UIManager::colors()->appearance("light");
 		UIManager::colors()->palette(Color::PALETTE_LIME);
 
-		// Disable window shadows for all snapshots while keeping the application theme unchanged.
-		WindowStyle window_style;
-		if (UIManager::styles()->apply(StyleNames::TYPE_WINDOW, &window_style))
-		{
-			String style_name;
-			style_name.print("%s.%s.%s", StyleNames::WIDGET_STYLE_PREFIX, StyleNames::TYPE_WINDOW, window_style.property_name());
-			StyleItem* style_item = UIManager::styles()->get_style(style_name);
-			if (style_item)
-			{
-				WindowStyle* loaded_style = dynamic_cast<WindowStyle*>(style_item->style());
-				if (loaded_style)
-				{
-					loaded_style->shadow_color(0);
-				}
-			}
-		}
+		// Disable window shadows for regular test snapshots.
+		Window::test_shadows(false);
 
 		// FileDialog::test();
+		Window::test();
 
 		test_widget();
 		test_samples();

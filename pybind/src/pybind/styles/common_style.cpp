@@ -58,4 +58,8 @@ void bind_common_style(pybind11::module_& m) {
     cls.def_property(berialdraw::StyleNames::COMMON_HIDDEN,
         [](berialdraw::CommonStyle& self) -> bool { return self.hidden(); },
         [](berialdraw::CommonStyle& self, bool value) { self.hidden(value); }, "Hidden state");
+    cls.def_property(berialdraw::StyleNames::COMMON_COLLAPSED,
+        [](berialdraw::CommonStyle& self) -> bool { return self.collapsed(); },
+        [](berialdraw::CommonStyle& self, bool value) { self.collapsed(value); },
+        "Collapsed state: removes the widget from layout and display");
 }

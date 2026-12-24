@@ -168,11 +168,17 @@ namespace berialdraw
 		uint16_t borders() const { return m_borders; }
 
 
-		/** Get the hidden widget state */
+		/** Get whether the widget is hidden while retaining its layout space. */
 		bool hidden() const { return m_hidden == true; }
 
-		/** Set the hidden widget state */
+		/** Hide or show the widget without changing its layout allocation. */
 		void hidden(bool v);
+
+		/** Get whether the widget is collapsed out of its layout. */
+		bool collapsed() const { return m_collapsed == true; }
+
+		/** Collapse the widget so it is neither laid out nor displayed. */
+		void collapsed(bool v);
 
 /// @cond DOXYGEN_IGNORE
 		/** Place the widget in absolute coordinates on the window */
@@ -187,6 +193,8 @@ namespace berialdraw
 	protected:
 		/** Notify derived widgets when their hidden state changes. */
 		virtual void on_hidden_changed();
+		/** Notify derived widgets when their collapsed state changes. */
+		virtual void on_collapsed_changed();
 
 		Dim reduce(Dim  dimension, Dim reduction);
 
@@ -206,6 +214,7 @@ namespace berialdraw
 		unsigned int m_geometry_modified:1;
 		unsigned int m_style_modified:1;
 		unsigned int m_hidden:1;
+		unsigned int m_collapsed:1;
 		int          m_light:8;
 		int          m_saturation:8;
 		Borders m_borders;

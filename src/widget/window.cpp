@@ -2,6 +2,10 @@
 
 using namespace berialdraw;
 
+#ifdef _DEBUG
+static bool test_shadows_enabled = true;
+#endif
+
 Window::Window() : Widget(StyleNames::TYPE_WINDOW,0, sizeof(Window))
 {
 	m_allocated = false;
@@ -12,6 +16,7 @@ Window::Window() : Widget(StyleNames::TYPE_WINDOW,0, sizeof(Window))
 	WindowStyle window_style;
 	UIManager::styles()->apply(classname(), &window_style);
 	m_shadow_color = window_style.shadow_color();
+	m_shadow_thickness = (uint8_t)window_style.shadow_thickness();
 
 	bind(this, &Window::on_click_widget);
 	bind(this, &Window::on_key_focus);
@@ -44,6 +49,7 @@ void Window::copy(const Window & window)
 	*((CommonStyle*)this) = *(CommonStyle*)(&window);
 	*((WidgetStyle*)this) = *(WidgetStyle*)(&window);
 	m_shadow_color = window.m_shadow_color;
+	m_shadow_thickness = window.m_shadow_thickness;
 }
 
 /** Set the window shadow color */
@@ -52,6 +58,17 @@ void Window::shadow_color(uint32_t color)
 	if (m_shadow_color != color)
 	{
 		m_shadow_color = color;
+		UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
+	}
+}
+
+// Set the window shadow thickness in pixels
+void Window::shadow_thickness(uint32_t thickness)
+{
+	uint8_t bounded_thickness = (uint8_t)(thickness > 16 ? 16 : thickness);
+	if (m_shadow_thickness != bounded_thickness)
+	{
+		m_shadow_thickness = bounded_thickness;
 		UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
 	}
 }
@@ -70,6 +87,7 @@ void Window::serialize(JsonIterator& it)
 {
 	it[StyleNames::WIDGET_TYPE] = m_classname;
 	it[StyleNames::WINDOW_SHADOW_COLOR] = m_shadow_color;
+	it[StyleNames::WINDOW_SHADOW_THICKNESS] = m_shadow_thickness;
 	CommonStyle::serialize(it);
 	WidgetStyle::serialize(it);
 	Widget::serialize(it);
@@ -81,6 +99,7 @@ void Window::unserialize(JsonIterator& it)
 	CommonStyle::unserialize(it);
 	WidgetStyle::unserialize(it);
 	m_shadow_color = (uint32_t)(it[StyleNames::WINDOW_SHADOW_COLOR] | (int)m_shadow_color);
+	shadow_thickness((uint32_t)(it[StyleNames::WINDOW_SHADOW_THICKNESS] | (int)m_shadow_thickness));
 	UIManager::invalidator()->dirty(this, Invalidator::ALL);
 }
 
@@ -200,29 +219,21 @@ void Window::paint_shadow(const Region & parent_region)
 		window_right >= (Coord)screen_size.width_q6() &&
 		window_bottom >= (Coord)screen_size.height_q6();
 
-	if (m_shadow_color != 0 && !covers_viewport)
+	bool shadows_enabled = true;
+#ifdef _DEBUG
+	shadows_enabled = test_shadows_enabled;
+#endif
+	if (shadows_enabled && m_shadow_color != 0 && m_shadow_thickness > 0 && !covers_viewport)
 	{
-		// Offset rectangles painted outside the window, from the outline to the faintest shadow layer
-		struct ShadowLayer
-		{
-			Coord offset;
-			uint8_t alpha;
-		};
-		static const ShadowLayer layers[] =
-		{
-			{-1, 16}, // Outline on top and left
-			{ 1, 32}, // Soft shadow on bottom and right
-			{ 2, 25},
-			{ 3, 18},
-			{ 4, 12},
-			{ 5,  6}
-		};
+		// Base shadow opacity curve; the five-point profile preserves the default appearance
+		static const uint8_t alpha_curve[] = {32, 25, 18, 12, 6};
+		uint32_t layer_count = m_shadow_thickness > 5 ? m_shadow_thickness : 5;
 
 		// Clip to the area around the window, without the window itself and the windows in front
 		Area outer(m_backclip);
 		outer.move(Point(-1, -1));
-		outer.width(m_backclip.width() + 6);
-		outer.height(m_backclip.height() + 6);
+		outer.width(m_backclip.width() + m_shadow_thickness + 1);
+		outer.height(m_backclip.height() + m_shadow_thickness + 1);
 		Region clip(outer);
 		clip.subtract(Region(m_backclip));
 		clip.subtract(parent_region);
@@ -248,50 +259,48 @@ void Window::paint_shadow(const Region & parent_region)
 			}
 		};
 
-		for (const ShadowLayer & layer : layers)
-		{
-			Coord left;
-			Coord top;
-			Coord right;
-			Coord bottom;
-			if (layer.offset == -1)
-			{
-				// Top and left outline, extended through both outer corners
-				left = window_left - (1 << 6);
-				top = window_top - (1 << 6);
-				right = window_right;
-				bottom = window_bottom;
-			}
-			else if (layer.offset == 1)
-			{
-				// First right and bottom shadow layer, extended through both corners
-				left = window_left;
-				top = window_top;
-				right = window_right + (1 << 6);
-				bottom = window_bottom + (1 << 6);
-			}
-			else
-			{
-				left = window_left + layer.offset * (1 << 6);
-				top = window_top + layer.offset * (1 << 6);
-				right = left + (Coord)m_backclip.width_q6();
-				bottom = top + (Coord)m_backclip.height_q6();
-			}
+		uint32_t outline_color = color | (16u << 24);
+		fill(window_left - (1 << 6), window_top - (1 << 6),
+			window_right + (1 << 6), window_top, outline_color);
+		fill(window_left - (1 << 6), window_top,
+			window_left, window_bottom + (1 << 6), outline_color);
 
-			// Paint only the strips of the layer outside the window instead of the full rectangle
-			uint32_t layer_color = color | ((uint32_t)layer.alpha << 24);
-			Coord middle_top = std::max(top, window_top);
-			Coord middle_bottom = std::min(bottom, window_bottom);
-			fill(left, top, right, std::min(bottom, window_top), layer_color);
-			fill(left, std::max(top, window_bottom), right, bottom, layer_color);
-			if (middle_bottom > middle_top)
+		for (uint32_t index = 0; index < layer_count; index++)
+		{
+			uint32_t alpha_position = (index * 4 * 256) / (layer_count - 1);
+			uint32_t alpha_index = alpha_position >> 8;
+			uint32_t alpha_fraction = alpha_position & 0xFF;
+			uint32_t alpha = alpha_curve[4];
+			if (alpha_index < 4)
 			{
-				fill(left, middle_top, std::min(right, window_left), middle_bottom, layer_color);
-				fill(std::max(left, window_right), middle_top, right, middle_bottom, layer_color);
+				uint32_t alpha_drop = alpha_curve[alpha_index] - alpha_curve[alpha_index + 1];
+				alpha = alpha_curve[alpha_index] -
+					((alpha_drop * alpha_fraction + 128) >> 8);
 			}
+			// Normalize opacity as layer count grows to keep the cumulative shadow strength stable
+			alpha = (alpha * 5 + layer_count / 2) / layer_count;
+			uint32_t layer_color = color | (alpha << 24);
+
+			// Paint the right and bottom shadow as one rounded border to avoid overlapping corner fills
+			Area shadow_area(m_backclip);
+			Dim thickness = (Dim)(((uint64_t)m_shadow_thickness * (index + 1) * (1 << 6)) / layer_count);
+			shadow_area.width_q6(shadow_area.width_q6() + thickness);
+			shadow_area.height_q6(shadow_area.height_q6() + thickness);
+			RectRenderer::paint_border_round_rect(shadow_area, thickness >> 1, thickness, 0,
+				(uint8_t)(Borders::RIGHT_BORDER | Borders::BOTTOM_BORDER),
+				Color::TRANSPARENT, layer_color);
 		}
 	}
+
 }
+
+#ifdef _DEBUG
+// Enable or disable window shadows globally for tests
+void Window::test_shadows(bool enabled)
+{
+	test_shadows_enabled = enabled;
+}
+#endif
 
 void Window::paint(const Region & parent_region)
 {

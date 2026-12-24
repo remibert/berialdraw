@@ -146,11 +146,15 @@ Size Cells::calc_sizes(Widget * widget)
 		current = widget->m_children;
 		while(current)
 		{
-			row = current->row();
-			column = current->column();
+			Dim source_row = current->row();
+			Dim source_column = current->column();
+			row = source_row < m_row_map.size() ? m_row_map[(int32_t)source_row] : UNDEFINED_CELL;
+			column = source_column < m_column_map.size() ?
+				m_column_map[(int32_t)source_column] : UNDEFINED_CELL;
 
-			// Only process if widget is in a valid cell
-			if (row < m_rows_count && column < m_columns_count)
+			// Collapsed widgets do not contribute to any row or column size.
+			if (!current->collapsed() && row != UNDEFINED_CELL && column != UNDEFINED_CELL &&
+				row < m_rows_count && column < m_columns_count)
 			{
 				min_size = current->min_size();
 				max_size = current->max_size();
@@ -725,11 +729,15 @@ void Cells::place(Widget *widget, const Area & area)
 		Widget * current = widget->m_children;
 		while(current)
 		{
-			row    = current->row();
-			column = current->column();
+			Dim source_row = current->row();
+			Dim source_column = current->column();
+			row = source_row < m_row_map.size() ? m_row_map[(int32_t)source_row] : UNDEFINED_CELL;
+			column = source_column < m_column_map.size() ?
+				m_column_map[(int32_t)source_column] : UNDEFINED_CELL;
 
-			// Only place if widget is in a valid cell
-			if (row < m_rows_count && column < m_columns_count)
+			// Collapsed widgets have no occupied layout cell.
+			if (!current->collapsed() && row != UNDEFINED_CELL && column != UNDEFINED_CELL &&
+				row < m_rows_count && column < m_columns_count)
 			{
 				cell.x_q6(m_col_positions[column]);
 				cell.y_q6(m_row_positions[row   ]);
@@ -747,6 +755,8 @@ void Cells::rebound(Widget * widget)
 {
 	Dim rows_count, columns_count;
 	rows_count = columns_count = UNDEFINED_CELL;
+	Vector<uint8_t> row_state;
+	Vector<uint8_t> column_state;
 
 	if(widget)
 	{
@@ -767,9 +777,75 @@ void Cells::rebound(Widget * widget)
 			current = current->m_next;
 		}
 	}
+	if (rows_count != UNDEFINED_CELL && columns_count != UNDEFINED_CELL)
+	{
+		row_state.resize(rows_count);
+		column_state.resize(columns_count);
+		for (Dim index = 0; index < rows_count; index++)
+		{
+			row_state[(int32_t)index] = 0;
+		}
+		for (Dim index = 0; index < columns_count; index++)
+		{
+			column_state[(int32_t)index] = 0;
+		}
+		Widget* current = widget->m_children;
+		while (current)
+		{
+			if (current->row() < rows_count && current->column() < columns_count)
+			{
+				uint8_t state = current->collapsed() ? 2 : 1;
+				row_state[(int32_t)current->row()] |= state;
+				column_state[(int32_t)current->column()] |= state;
+			}
+			current = current->m_next;
+		}
+
+		m_row_map.resize(rows_count);
+		m_column_map.resize(columns_count);
+		Dim compacted_rows = 0;
+		for (Dim index = 0; index < rows_count; index++)
+		{
+			if (row_state[(int32_t)index] == 2)
+			{
+				m_row_map[(int32_t)index] = UNDEFINED_CELL;
+			}
+			else
+			{
+				m_row_map[(int32_t)index] = compacted_rows++;
+			}
+		}
+		Dim compacted_columns = 0;
+		for (Dim index = 0; index < columns_count; index++)
+		{
+			if (column_state[(int32_t)index] == 2)
+			{
+				m_column_map[(int32_t)index] = UNDEFINED_CELL;
+			}
+			else
+			{
+				m_column_map[(int32_t)index] = compacted_columns++;
+			}
+		}
+		rows_count = compacted_rows;
+		columns_count = compacted_columns;
+	}
+	else
+	{
+		m_row_map.clear();
+		m_column_map.clear();
+	}
 
 	if (rows_count != UNDEFINED_CELL && columns_count != UNDEFINED_CELL)
 	{
+		if (rows_count == 0)
+		{
+			rows_count = 1;
+		}
+		if (columns_count == 0)
+		{
+			columns_count = 1;
+		}
 		reallocate(rows_count, columns_count);
 	}
 	else

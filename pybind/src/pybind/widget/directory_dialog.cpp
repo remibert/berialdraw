@@ -9,7 +9,14 @@ void bind_directory_dialog(py::module_& m)
 		.def_property("allow_create_directory",
 			[](const berialdraw::DirectoryDialog& self) { return self.allow_create_directory(); },
 			[](berialdraw::DirectoryDialog& self, bool enabled) { self.allow_create_directory(enabled); })
-		.def("create_directory", &berialdraw::DirectoryDialog::create_directory)
+		.def("create_directory", [](berialdraw::DirectoryDialog& self)
+		{
+			return self.create_directory();
+		})
+		.def("create_directory", [](berialdraw::DirectoryDialog& self, const std::string& name)
+		{
+			return self.create_directory(berialdraw::String(name.c_str()));
+		})
 		.def("accept", &berialdraw::DirectoryDialog::accept)
 		.def_property_readonly("selected_directory", [](const berialdraw::DirectoryDialog& self)
 		{

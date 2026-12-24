@@ -325,6 +325,7 @@ void FileDialog::test5()
 	UIManager::notifier()->key((wchar_t)ReservedKey::KEY_HOME, KeyEvent::KEY_DOWN);
 	UIManager::notifier()->dispatch();
 	assert(dialog.m_file_grid->focused_item() == keyboard_directory_item);
+	assert(dialog.m_file_grid->selected_item() == keyboard_directory_item);
 	UIManager::notifier()->key((wchar_t)ReservedKey::KEY_ENTER, KeyEvent::KEY_DOWN);
 	UIManager::notifier()->dispatch();
 	assert(dialog.m_current_directory == parent_directory);

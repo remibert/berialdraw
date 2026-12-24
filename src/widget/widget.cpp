@@ -315,7 +315,10 @@ void Widget::place(const Area & area, bool in_layout)
 	Widget* child = m_children;
 	while (child)
 	{
-		child->place(area, in_layout);
+		if (!child->collapsed())
+		{
+			child->place(area, in_layout);
+		}
 		child = child->m_next;
 	}
 }
@@ -388,7 +391,7 @@ void Widget::paint(const Region & parent_region)
 		// Fast check: skip if child is completely outside the parent region bounds
 		if (!child->m_backclip.is_outside(bounds))
 		{
-			if (child->hidden() == false)
+			if (child->hidden() == false && child->collapsed() == false)
 			{
 				child->paint(parent_region);
 			}
@@ -750,15 +753,17 @@ Size Widget::children_content_size()
 	Widget* child = m_children;
 	while (child)
 	{
-		size = child->content_size();
-
-		if (size.height_q6() > result.height_q6())
+		if (!child->collapsed())
 		{
-			result.height_q6(size.height_q6());
-		}
-		if (size.width_q6() > result.width_q6())
-		{
-			result.width_q6(size.width_q6());
+			size = child->content_size();
+			if (size.height_q6() > result.height_q6())
+			{
+				result.height_q6(size.height_q6());
+			}
+			if (size.width_q6() > result.width_q6())
+			{
+				result.width_q6(size.width_q6());
+			}
 		}
 		child = child->next();
 	}
@@ -774,15 +779,17 @@ Size Widget::children_marged_size()
 	Widget* child = m_children;
 	while (child)
 	{
-		size = child->marged_size();
-
-		if (size.height_q6() > result.height_q6())
+		if (!child->collapsed())
 		{
-			result.height_q6(size.height_q6());
-		}
-		if (size.width_q6() > result.width_q6())
-		{
-			result.width_q6(size.width_q6());
+			size = child->marged_size();
+			if (size.height_q6() > result.height_q6())
+			{
+				result.height_q6(size.height_q6());
+			}
+			if (size.width_q6() > result.width_q6())
+			{
+				result.width_q6(size.width_q6());
+			}
 		}
 		child = child->next();
 	}
@@ -816,9 +823,13 @@ Size Widget::content_size()
 
 Size Widget::marged_size()
 {
-	Size result = content_size();
-	result.height_q6(result.height_q6()+ margin().bottom_q6() + margin().top_q6());
-	result.width_q6(result.width_q6()  + margin().left_q6() + margin().right_q6());
+	Size result;
+	if (!collapsed())
+	{
+		result = content_size();
+		result.height_q6(result.height_q6() + margin().bottom_q6() + margin().top_q6());
+		result.width_q6(result.width_q6() + margin().left_q6() + margin().right_q6());
+	}
 	//result.print(String("\nmarged size ")+ m_classname);
 	return result;
 }
@@ -843,20 +854,22 @@ Size Widget::children_size()
 	Widget* child = m_children;
 	while (child)
 	{
-		size = child->marged_size();
-
-		// If the children height is greater than pane height
-		if(size.height_q6() > result.height_q6())
+		if (!child->collapsed())
 		{
-			// Keep the greater height
-			result.height_q6(size.height_q6());
-		}
+			size = child->marged_size();
+			// If the children height is greater than pane height
+			if(size.height_q6() > result.height_q6())
+			{
+				// Keep the greater height
+				result.height_q6(size.height_q6());
+			}
 
-		// If the children width is greater than pane width
-		if(size.width_q6() > result.width_q6())
-		{
-			// Keep the greater width
-			result.width_q6(size.width_q6());
+			// If the children width is greater than pane width
+			if(size.width_q6() > result.width_q6())
+			{
+				// Keep the greater width
+				result.width_q6(size.width_q6());
+			}
 		}
 		child = child->next();
 	}
@@ -982,12 +995,16 @@ void Widget::space_occupied(Point & min_position, Point & max_position)
 	Widget* child = m_children;
 	if (child)
 	{
-		Size marged = child->content_size();
+		Size marged;
 		while (child)
 		{
-			Point pos = child->position();
-			one_space_occupied(min_position, max_position, pos, marged);
-			child->space_occupied(min_position, max_position);
+			if (!child->collapsed())
+			{
+				marged = child->content_size();
+				Point pos = child->position();
+				one_space_occupied(min_position, max_position, pos, marged);
+				child->space_occupied(min_position, max_position);
+			}
 			child = child->next();
 		}
 	}
@@ -1162,7 +1179,7 @@ bool Widget::unserialize_children(JsonIterator & it)
 
 void Widget::focusables(Vector<Widget *> & lst)
 {
-	if (enabled() == false)
+	if (enabled() == false || collapsed())
 	{
 		return;
 	}
@@ -1172,7 +1189,7 @@ void Widget::focusables(Vector<Widget *> & lst)
 		while (child)
 		{
 			// Ignore hidden widget, in this case it cannot receive focus
-			if (child->hidden() == false)
+			if (child->hidden() == false && child->collapsed() == false)
 			{
 				child->focusables(lst);
 			}
@@ -1201,7 +1218,7 @@ void Widget::focus_to(Widget * & current_focus, Widget * new_focus)
 	if (new_focus)
 	{
 		Widget * ancestor = new_focus;
-		while (ancestor && ancestor->enabled())
+		while (ancestor && ancestor->enabled() && !ancestor->collapsed())
 		{
 			ancestor = ancestor->parent();
 		}
@@ -1211,7 +1228,8 @@ void Widget::focus_to(Widget * & current_focus, Widget * new_focus)
 		{
 			// Search the parent focusable
 			Widget * parent = new_focus->m_parent;
-			while (parent && (parent->m_focusable == 0 || parent->enabled() == false))
+			while (parent && (parent->m_focusable == 0 || parent->enabled() == false ||
+				parent->collapsed()))
 			{
 				parent = parent->m_parent;
 			}
@@ -1223,7 +1241,8 @@ void Widget::focus_to(Widget * & current_focus, Widget * new_focus)
 				new_focus = parent;
 			}
 		}
-		if (ancestor == nullptr && new_focus->m_focusable && new_focus->enabled())
+		if (ancestor == nullptr && new_focus->m_focusable && new_focus->enabled() &&
+			!new_focus->collapsed())
 		{
 			if (current_focus)
 			{
@@ -1389,7 +1408,7 @@ Widget * Widget::hovered(const Region & parent_region, const Point & position)
 {
 	Widget * result = 0;
 
-	if (hidden() == false)
+	if (hidden() == false && collapsed() == false)
 	{
 		// Create region with parent
 		Region region(parent_region);

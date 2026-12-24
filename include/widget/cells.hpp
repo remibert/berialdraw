@@ -114,6 +114,8 @@ namespace berialdraw
 		Dim m_columns_count = 0;
 		Dim m_horizontal_line_thickness = 0;
 		Dim m_vertical_line_thickness = 0;
+		Vector<Dim> m_row_map;
+		Vector<Dim> m_column_map;
 		Vector<Dim> m_column_width_overrides;
 /// @endcond
 	};

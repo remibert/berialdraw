@@ -2,6 +2,20 @@
 
 using namespace berialdraw;
 
+namespace
+{
+	// Dirty the containing layout chain when a widget enters or leaves collapsed state.
+	static void dirty_collapsed_layout(CommonStyle* style)
+	{
+		Widget* widget = dynamic_cast<Widget*>(style);
+		while (widget)
+		{
+			UIManager::invalidator()->dirty(widget, Invalidator::GEOMETRY);
+			widget = widget->parent();
+		}
+	}
+}
+
 /** Constructor */
 CommonStyle::CommonStyle()
 {
@@ -13,6 +27,7 @@ CommonStyle::CommonStyle()
 	m_borders = ALL_BORDERS;
 	m_light = 0;
 	m_hidden = false;
+	m_collapsed = false;
 	m_saturation = 0;
 }
 
@@ -27,6 +42,7 @@ void CommonStyle::serialize(JsonIterator & it)
 	it[StyleNames::COMMON_LIGHT]        = m_light;
 	it[StyleNames::COMMON_SATURATION]   = m_saturation;
 	it[StyleNames::COMMON_HIDDEN] = m_hidden;
+	it[StyleNames::COMMON_COLLAPSED] = m_collapsed;
 
 	it[q6(StyleNames::COMMON_ANGLE)]   = m_angle;
 	m_center.serialize(StyleNames::COMMON_CENTER,it);
@@ -36,6 +52,7 @@ void CommonStyle::serialize(JsonIterator & it)
 /** Unserialize the content of widget from json */
 void CommonStyle::unserialize(JsonIterator & it)
 {
+	bool collapsed_changed = false;
 	m_position.unserialize(StyleNames::COMMON_POSITION,it);
 	m_size.unserialize(StyleNames::COMMON_SIZE,it);
 	m_margin.unserialize(StyleNames::COMMON_MARGIN,it);
@@ -47,6 +64,9 @@ void CommonStyle::unserialize(JsonIterator & it)
 	m_saturation  = (int)(it[StyleNames::COMMON_SATURATION]   | (int)m_saturation);
 
 	m_hidden      = (int)(it[StyleNames::COMMON_HIDDEN] | (int)m_hidden);
+	bool collapsed = (int)(it[StyleNames::COMMON_COLLAPSED] | (int)m_collapsed) != 0;
+	collapsed_changed = m_collapsed != collapsed;
+	m_collapsed = collapsed;
 
 	Align align = m_align;
 	berialdraw::unserialize(StyleNames::COMMON_ALIGN,it, align);
@@ -56,6 +76,11 @@ void CommonStyle::unserialize(JsonIterator & it)
 	m_angle_modified = 1;
 	m_geometry_modified = 1;
 	m_style_modified = 1;
+	if (collapsed_changed)
+	{
+		dirty_collapsed_layout(this);
+		on_collapsed_changed();
+	}
 }
 
 /** Set properties with another */
@@ -64,6 +89,7 @@ void CommonStyle::set(const CommonStyle & other)
 	if (this != &other)
 	{
 		bool hidden_changed = m_hidden != other.m_hidden;
+		bool collapsed_changed = m_collapsed != other.m_collapsed;
 		m_color      = other.m_color;
 		m_margin     = other.m_margin;
 		m_angle      = other.m_angle;
@@ -75,10 +101,16 @@ void CommonStyle::set(const CommonStyle & other)
 		m_light      = other.m_light;
 		m_saturation = other.m_saturation;
 		m_hidden     = other.m_hidden;
+		m_collapsed = other.m_collapsed;
 		UIManager::invalidator()->dirty(this, Invalidator::ALL);
 		if (hidden_changed)
 		{
 			on_hidden_changed();
+		}
+		if (collapsed_changed)
+		{
+			dirty_collapsed_layout(this);
+			on_collapsed_changed();
 		}
 	}
 }
@@ -494,8 +526,26 @@ void CommonStyle::hidden(bool v)
 	}
 }
 
+// Set whether the widget is removed from layout and display.
+void CommonStyle::collapsed(bool v)
+{
+	bool changed = m_collapsed != (unsigned int)v;
+	if (changed)
+	{
+		m_collapsed = v;
+		dirty_collapsed_layout(this);
+		UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
+		on_collapsed_changed();
+	}
+}
+
 // Notify derived widgets when their hidden state changes
 void CommonStyle::on_hidden_changed()
+{
+}
+
+// Notify derived widgets when their collapsed state changes.
+void CommonStyle::on_collapsed_changed()
 {
 }
 

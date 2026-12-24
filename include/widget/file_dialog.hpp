@@ -33,10 +33,10 @@ namespace berialdraw
 
 		/** Open the file picker and clear any previous selection.
 		@return True when the dialog was opened successfully. */
-		bool show();
+		bool show() override;
 
 		/** Accept the selected files or the filename entered by the user. */
-		void accept();
+		void accept() override;
 
 		/** Cancel the dialog and emit a cancelled result. */
 		void cancel() override;

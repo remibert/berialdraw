@@ -6,7 +6,7 @@ static String empty_string;
 static bool has_other_focusable_widget(Widget * current, Widget * excluded)
 {
 	bool result = false;
-	if (current && current->enabled() && current->hidden() == false)
+	if (current && current->enabled() && current->hidden() == false && current->collapsed() == false)
 	{
 		if (current->focusable())
 		{

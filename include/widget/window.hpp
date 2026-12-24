@@ -46,6 +46,12 @@ namespace berialdraw
 		/** Set the window shadow color; zero disables the shadow */
 		void shadow_color(uint32_t color);
 
+		/** Get the shadow thickness in pixels, from 0 to 16. */
+		uint32_t shadow_thickness() const { return m_shadow_thickness; }
+
+		/** Set the shadow thickness in pixels, clamped to 0 through 16. */
+		void shadow_thickness(uint32_t thickness);
+
 	//protected:
 		/** Allocate the window */
 		void* operator new(size_t size);
@@ -79,6 +85,9 @@ namespace berialdraw
 		static void test7();
 		static void test8();
 		static void test9();
+		static void test10();
+		/** Enable or disable window shadows globally for tests. */
+		static void test_shadows(bool enabled);
 #endif
 	protected:
 		/** Return the size of content without marges */
@@ -112,6 +121,7 @@ namespace berialdraw
 
 		unsigned int m_allocated:1;
 		uint32_t m_shadow_color = Color::WINDOW_SHADOW_COLOR;
+		uint8_t m_shadow_thickness = 5;
 		Widget * m_with_focus = 0;
 		friend class Popup;
 		friend class ScrollableContent;

@@ -375,6 +375,12 @@
     <ClCompile Include="..\..\src\event\directory_dialog_event.cpp">
       <Filter>berialdraw\event</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\event\message_box_dialog_event.cpp">
+      <Filter>berialdraw\event</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\event\text_input_dialog_event.cpp">
+      <Filter>berialdraw\event</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\event\slide_event.cpp">
       <Filter>berialdraw\event</Filter>
     </ClCompile>
@@ -1114,6 +1120,15 @@
     <ClCompile Include="..\..\src\widget\directory_dialog.cpp">
       <Filter>berialdraw\widget</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\widget\dialog_base.cpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\widget\message_box_dialog.cpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\widget\text_input_dialog.cpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\widget\tree_item.cpp">
       <Filter>berialdraw\widget</Filter>
     </ClCompile>
@@ -1818,6 +1833,12 @@
     <ClInclude Include="..\..\include\event\directory_dialog_event.hpp">
       <Filter>berialdraw\event</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\event\message_box_dialog_event.hpp">
+      <Filter>berialdraw\event</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\event\text_input_dialog_event.hpp">
+      <Filter>berialdraw\event</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\event\slide_event.hpp">
       <Filter>berialdraw\event</Filter>
     </ClInclude>
@@ -2335,6 +2356,15 @@
       <Filter>berialdraw\widget</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\widget\directory_dialog.hpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\widget\dialog_base.hpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\widget\message_box_dialog.hpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\widget\text_input_dialog.hpp">
       <Filter>berialdraw\widget</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\widget\tree_item.hpp">

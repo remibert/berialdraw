@@ -45,16 +45,18 @@ void Row::flow_place(const Area & area)
 	// Scan all widget children
 	while (child)
 	{
-		Size size = child->marged_size();
-
-		linear_size += size.width_q6();
-		if (linear_size > area.width_q6())
+		if (!child->collapsed())
 		{
-			row = 0;
-			column ++;
-			linear_size = size.width_q6();
+			Size size = child->marged_size();
+			linear_size += size.width_q6();
+			if (linear_size > area.width_q6())
+			{
+				row = 0;
+				column ++;
+				linear_size = size.width_q6();
+			}
+			child->cell(column,row++);
 		}
-		child->cell(column,row++);
 		child = child->next();
 	}
 }
@@ -68,7 +70,10 @@ void Row::linear_place()
 	// Scan all widget children
 	while (child)
 	{
-		child->cell(0,row++);
+		if (!child->collapsed())
+		{
+			child->cell(0,row++);
+		}
 		child = child->next();
 	}
 }

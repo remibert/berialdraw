@@ -9,44 +9,42 @@ DirectoryDialog::DirectoryDialog(Window* owner) :
 {
 	m_allow_create_directory = false;
 	m_selected_directory.clear();
+	bind(this, &DirectoryDialog::on_create_directory_result);
 	bind_widgets();
 }
 
 // Destroy the directory picker.
 DirectoryDialog::~DirectoryDialog()
 {
+	if (m_create_directory_dialog)
+	{
+		m_create_directory_dialog->close();
+		delete m_create_directory_dialog;
+		m_create_directory_dialog = nullptr;
+	}
 }
 
 // Clear the previous result before opening the shared browser.
 bool DirectoryDialog::show()
 {
 	m_selected_directory.clear();
+	m_pending_directory_name.clear();
 	return FileSystemDialog::show();
 }
 
 // Load and bind controls specific to directory selection.
 void DirectoryDialog::bind_widgets()
 {
-	m_create_directory_row = dynamic_cast<Row*>(search(CREATE_DIRECTORY_ROW_ID));
-	m_new_directory_edit = dynamic_cast<Edit*>(search(NEW_DIRECTORY_EDIT_ID));
-	m_create_directory_button = dynamic_cast<Button*>(search(CREATE_DIRECTORY_BUTTON_ID));
 	m_select_button = dynamic_cast<Button*>(search(SELECT_BUTTON_ID));
-	bool complete = common_widgets_ready() && m_create_directory_row && m_new_directory_edit &&
-		m_create_directory_button && m_select_button;
+	bool complete = common_widgets_ready() && m_select_button && m_other_button;
 	if (complete)
 	{
 		m_file_grid->selection_mode(ListSelectionMode::LIST_SINGLE_SELECTION);
 		m_file_grid->bind(this, &DirectoryDialog::on_directory_selection);
 		m_file_grid->bind(this, &DirectoryDialog::on_directory_key);
-		m_new_directory_edit->place_holder(translate("directory_dialog_new_name"));
-		m_new_directory_edit->max_length(255);
-		m_new_directory_edit->bind(this, &DirectoryDialog::on_new_directory_key);
-		m_create_directory_button->text(translate("directory_dialog_create"));
-		m_create_directory_button->bind(this, &DirectoryDialog::on_create_directory_click);
 		m_select_button->text(translate("directory_dialog_select"));
-		m_select_button->bind(this, &DirectoryDialog::on_select_click);
-		m_create_directory_row->hidden(true);
-		UIManager::invalidator()->dirty(m_create_directory_row, Invalidator::GEOMETRY);
+		other_text(translate("directory_dialog_create_prompt"));
+		other_visible(m_allow_create_directory);
 	}
 	else
 	{
@@ -58,21 +56,21 @@ void DirectoryDialog::bind_widgets()
 void DirectoryDialog::allow_create_directory(bool enabled)
 {
 	m_allow_create_directory = enabled;
-	if (m_create_directory_row)
-	{
-		m_create_directory_row->hidden(!enabled);
-		// Hiding must also relayout so the row's space is removed
-		UIManager::invalidator()->dirty(m_create_directory_row, Invalidator::GEOMETRY);
-	}
+	other_visible(enabled);
 }
 
 // Create the entered folder directly beneath the currently browsed directory.
 bool DirectoryDialog::create_directory()
 {
+	return create_directory(m_pending_directory_name);
+}
+
+// Create the named folder directly beneath the currently browsed directory.
+bool DirectoryDialog::create_directory(const String& name)
+{
 	bool result = false;
-	if (m_allow_create_directory && m_new_directory_edit && m_current_directory.size() > 0)
+	if (m_allow_create_directory && m_current_directory.size() > 0)
 	{
-		String name = m_new_directory_edit->input();
 		bool valid_name = name.size() > 0 && name != "." && name != ".." &&
 			name.find("/", 0) == INT32_MAX && name.find("\\", 0) == INT32_MAX;
 		if (valid_name)
@@ -80,7 +78,6 @@ bool DirectoryDialog::create_directory()
 			String path = FileTools::join_path(m_current_directory, name);
 			if (!File::exists(path.c_str()) && !LocalDirectory::exists(path.c_str()) && bd_create_directory(path.c_str()))
 			{
-				m_new_directory_edit->text("");
 				rebuild_entries();
 				Vector<TreeItem*> items = m_file_grid->visible_items();
 				for (uint32_t index = 0; index < items.size(); index++)
@@ -119,6 +116,18 @@ void DirectoryDialog::cancel()
 	publish_result(false);
 }
 
+// Close the picker and discard any active folder-name prompt.
+void DirectoryDialog::close()
+{
+	if (m_create_directory_dialog)
+	{
+		m_create_directory_dialog->close();
+		delete m_create_directory_dialog;
+		m_create_directory_dialog = nullptr;
+	}
+	DialogBase::close();
+}
+
 // Populate the main grid with the current directory's folders and a parent row.
 void DirectoryDialog::rebuild_entries()
 {
@@ -132,16 +141,19 @@ void DirectoryDialog::rebuild_entries()
 // Close the picker and publish its accepted or cancelled directory.
 void DirectoryDialog::publish_result(bool accepted)
 {
-	m_accepted = accepted;
-	if (!accepted)
+	if (m_visible)
 	{
-		m_selected_directory.clear();
+		m_accepted = accepted;
+		if (!accepted)
+		{
+			m_selected_directory.clear();
+		}
+		UIManager::notifier()->push_event(new DirectoryDialogEvent(m_accepted, m_selected_directory, m_owner));
+		close();
 	}
-	UIManager::notifier()->push_event(new DirectoryDialogEvent(m_accepted, m_selected_directory, m_owner));
-	close();
 }
 
-// Accept the current directory from the Select button.
+// Accept the current directory from the Select action.
 void DirectoryDialog::on_select_click(Widget* widget, const ClickEvent& event)
 {
 	(void)widget;
@@ -149,21 +161,24 @@ void DirectoryDialog::on_select_click(Widget* widget, const ClickEvent& event)
 	accept();
 }
 
-// Create a folder from the optional creation button.
-void DirectoryDialog::on_create_directory_click(Widget* widget, const ClickEvent& event)
+// Open a text prompt to collect the new folder name.
+void DirectoryDialog::other()
 {
-	(void)widget;
-	(void)event;
-	create_directory();
-}
-
-// Create a folder when Enter is pressed in its name field.
-void DirectoryDialog::on_new_directory_key(Widget* widget, const KeyEvent& event)
-{
-	(void)widget;
-	if (event.state() == KeyEvent::KEY_DOWN && event.key() == (wchar_t)ReservedKey::KEY_ENTER)
+	if (m_allow_create_directory && m_visible)
 	{
-		create_directory();
+		if (m_create_directory_dialog)
+		{
+			m_create_directory_dialog->close();
+			delete m_create_directory_dialog;
+			m_create_directory_dialog = nullptr;
+		}
+		m_create_directory_dialog = new TextInputDialog(this);
+		m_create_directory_dialog->title(translate("directory_dialog_create_title"));
+		m_create_directory_dialog->prompt(translate("directory_dialog_new_name"));
+		m_create_directory_dialog->accept_text(translate("directory_dialog_create"));
+		m_create_directory_dialog->max_length(255);
+		m_create_directory_dialog->panel_size(Size(380, 190));
+		m_create_directory_dialog->show();
 	}
 }
 
@@ -198,4 +213,19 @@ void DirectoryDialog::on_directory_selection(Widget* widget, const TreeSelection
 			m_selection_directory = path;
 		}
 	}
+}
+
+// Create a folder from the accepted text prompt and release the prompt window.
+void DirectoryDialog::on_create_directory_result(Widget* widget, const TextInputDialogEvent& event)
+{
+	(void)widget;
+	TextInputDialog* prompt = m_create_directory_dialog;
+	m_create_directory_dialog = nullptr;
+	if (event.accepted())
+	{
+		m_pending_directory_name = event.text();
+		create_directory();
+		m_pending_directory_name.clear();
+	}
+	delete prompt;
 }

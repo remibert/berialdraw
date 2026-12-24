@@ -25,6 +25,12 @@
     "edit_copy_all": "Copy All",
     "edit_paste": "Paste",
     "edit_delete": "Delete",
+    "dialog_ok": "OK",
+    "dialog_cancel": "Cancel",
+    "dialog_retry": "Retry",
+    "dialog_other": "Other",
+    "message_box_title": "Message",
+    "text_input_dialog_title": "Text input",
     "file_dialog_title": "Open a file",
     "file_dialog_locations": "Locations",
     "file_dialog_home": "Home",
@@ -52,6 +58,8 @@
     "directory_dialog_name": "Folder",
     "directory_dialog_select": "Select",
     "directory_dialog_create": "Create folder",
+    "directory_dialog_create_prompt": "New folder…",
+    "directory_dialog_create_title": "Create folder",
     "directory_dialog_new_name": "New folder name",
     "directory_dialog_show_hidden_folders": "Show hidden folders"
   }

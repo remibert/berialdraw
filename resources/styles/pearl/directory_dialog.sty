@@ -1,102 +1,52 @@
 {
-	# Full-screen transient overlay for choosing an existing folder.
-	"color"              : 0x00000074, # FILE_DIALOG_OVERLAY_COLOR
-	"widget_layout"      :
+	# Directory picker-specific content inserted into dialog.sty's shared shell.
+	"dialog_content" :
 	{
+		"margin" : 0,
 		"children" :
 		[
+			# Current path editor.
 			{
-				"type"            : "pane",
-				"id"              : 7001,
-				"color"           : 0x00000075, # FILE_DIALOG_PANEL_COLOR
-				"border_color"    : 0x00000076, # FILE_DIALOG_PANEL_BORDER_COLOR
-				"children"        :
+				"type"       : "row",
+				"id"         : 7005,
+				"children"   :
+				[
+					{"type":"edit", "id":7008, "size_policy":"enlarge-width", "max_columns":1000}
+				]
+			},
+			# Location shortcuts and the directory listing share the available browser area.
+			{
+				"type"         : "row",
+				"id"           : 7010,
+				"size_policy"  : "enlarge-all",
+				"children"     :
 				[
 					{
-						"type"       : "column",
-						"id"         : 7002,
-						"margin"     : 0,
-						"extend"     : "all",
-						"children"   : [
-							{
-								"type"        : "pane",
-								"id"          : 7003,
-								"color"       : 0x00000077,
-								"thickness"   : 0,
-								"size"        : {"width":0,"height":50},
-								"children"    : [
-									{
-										"type"       : "label",
-										"id"         : 7004,
-										"text_color" : 0x00000078,
-										"align"      : "center",
-										"extend"     : "all",
-										"margin"     : 0
-									}
-								]
-							},
-							{
-								"type"      : "row",
-								"id"        : 7005,
-								"children"  : [
-									{"type":"edit", "id":7008, "size_policy":"enlarge-width", "max_columns":1000}
-								]
-							},
-							{
-								"type"        : "row",
-								"id"          : 7010,
-								"size_policy" : "enlarge-all",
-								"children"    : [
-									{
-										"type"               : "tree_grid",
-										"id"                 : 7011,
-										"selection_mode"     : "single-selection",
-										"indentation"        : 0,
-										"header_color"       : 0x00000077,
-										"text_color"         : 0x00000078,
-										"selected_color"     : 0x00000079,
-										"selected_text_color": 0x0000007A,
-										"grid_visible"       : False,
-										"show_icons"         : True,
-										"expanded_icon"      : "",
-										"collapsed_icon"     : "",
-										"leaf_icon"          : "$<'path':'.100,300;.450,300;.550,400;.900,400;.900,800;.100,800;~;','size':{'width':16,'height':16},'align':'center'>",
-										"hierarchy_column"   : 1,
-										"columns"            : [{"id":1,"title":""}]
-									},
-									{
-										"type"               : "tree_file",
-										"id"                 : 7012,
-										"size_policy"        : "enlarge-all",
-										"grid_visible"       : True,
-										"show_icons"         : True,
-										"font_size"          : {"width":18,"height":20},
-										"hierarchy_column"   : 1,
-										"columns"            : [{"id":1}]
-									}
-								]
-							},
-							{"type":"checkbox", "id":7022, "size_policy":"shrink-width"},
-							{
-								"type"        : "row",
-								"id"          : 7023,
-								"size_policy" : "shrink-height",
-								"children"    : [
-									{"type":"edit", "id":7024, "size_policy":"enlarge-width", "max_columns":255},
-									{"type":"button", "id":7025}
-								]
-							},
-							{
-								"type"      : "row",
-								"children"  : [
-									{"type":"label"},
-									{"type":"button", "id":7020},
-									{"type":"label"},
-									{"type":"button", "id":7021},
-									{"type":"label"}
-								]
-							}
-						]
+						"type"                : "tree_grid",
+						"id"                  : 7011,
+						"selection_mode"      : "single-selection",
+						"indentation"         : 0,
+						"header_color"        : 0x00000077,
+						"text_color"          : 0x00000078,
+						"selected_color"      : 0x00000079,
+						"selected_text_color" : 0x0000007A,
+						"grid_visible"        : False,
+						"show_icons"          : True,
+						"expanded_icon"       : "",
+						"collapsed_icon"      : "",
+						"leaf_icon"           : "$<'path':'.100,300;.450,300;.550,400;.900,400;.900,800;.100,800;~;','size':{'width':16,'height':16},'align':'center'>",
+						"hierarchy_column"    : 1,
+						"columns"             : [{"id":1,"title":""}]
+					},
+					{
+						"type"             : "tree_file",
+						"id"               : 7012,
+						"size_policy"      : "enlarge-all",
+						"grid_visible"     : True,
+						"show_icons"       : True,
+						"font_size"        : {"width":18,"height":20},
+						"hierarchy_column" : 1,
+						"columns"          : [{"id":1}]
 					}
 				]
 			}

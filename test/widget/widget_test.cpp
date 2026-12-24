@@ -28,6 +28,39 @@ void Widget::test1()
 	assert(dynamic_cast<Button*>(widget_tree->search(104)) != nullptr);
 	UIManager::desktop()->dispatch("$(ui.tests)/out/widget1.svg");
 
+	Column* layout_root = new Column(&window);
+	Label* first_label = new Label(layout_root);
+	Label* optional_label = new Label(layout_root);
+	Label* last_label = new Label(layout_root);
+	first_label->text("First");
+	optional_label->text("Optional");
+	last_label->text("Last");
+	UIManager::desktop()->dispatch();
+	assert(last_label->column() == 2);
+	optional_label->hidden(true);
+	UIManager::desktop()->dispatch();
+	assert(last_label->column() == 2);
+	optional_label->hidden(false);
+	optional_label->collapsed(true);
+	UIManager::desktop()->dispatch();
+	assert(last_label->column() == 1);
+	optional_label->collapsed(false);
+	UIManager::desktop()->dispatch();
+	assert(last_label->column() == 2);
+
+	Grid explicit_grid(nullptr);
+	Label* collapsed_cell = new Label(&explicit_grid);
+	Label* active_cell = new Label(&explicit_grid);
+	collapsed_cell->text("Removed row");
+	active_cell->text("Remaining row");
+	collapsed_cell->cell(0, 0);
+	active_cell->cell(1, 0);
+	explicit_grid.layout(Area(0, 0, 100, 100), true);
+	assert(explicit_grid.row_count() == 2);
+	collapsed_cell->collapsed(true);
+	explicit_grid.layout(Area(0, 0, 100, 100), true);
+	assert(explicit_grid.row_count() == 1);
+
 	Column calendar_tree_root(nullptr);
 	Json calendar_tree("{'children':[{'type':'calendar','id':105,'year':2026,'month':11,'day':19}]}");
 	JsonIterator calendar_tree_iterator(calendar_tree);

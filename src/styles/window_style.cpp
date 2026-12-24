@@ -11,12 +11,14 @@ Style * WindowStyle::create()
 void WindowStyle::serialize(JsonIterator & it)
 {
 	it[StyleNames::WINDOW_SHADOW_COLOR] = m_shadow_color;
+	it[StyleNames::WINDOW_SHADOW_THICKNESS] = m_shadow_thickness;
 }
 
 // Unserialize window-specific properties
 void WindowStyle::unserialize(JsonIterator & it)
 {
 	m_shadow_color = (uint32_t)(it[StyleNames::WINDOW_SHADOW_COLOR] | (int)m_shadow_color);
+	shadow_thickness((uint32_t)(it[StyleNames::WINDOW_SHADOW_THICKNESS] | (int)m_shadow_thickness));
 }
 
 // Get the property name for this style

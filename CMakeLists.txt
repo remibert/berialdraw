@@ -69,6 +69,7 @@ set(SRCS_LIB
 	src/widget/grid.cpp
 	src/widget/cells.cpp
 	src/widget/window.cpp
+	src/widget/dialog_base.cpp
 	src/widget/widget.cpp
 	src/widget/button.cpp
 	src/widget/canvas.cpp
@@ -100,6 +101,8 @@ set(SRCS_LIB
 	src/widget/file_dialog.cpp
 	src/widget/file_system_dialog.cpp
 	src/widget/directory_dialog.cpp
+	src/widget/message_box_dialog.cpp
+	src/widget/text_input_dialog.cpp
 	src/widget/tree_item.cpp
 	src/widget/timer.cpp
 
@@ -253,6 +256,8 @@ set(SRCS_LIB
 	src/event/tree_grid_event.cpp
 	src/event/file_dialog_event.cpp
 	src/event/directory_dialog_event.cpp
+	src/event/message_box_dialog_event.cpp
+	src/event/text_input_dialog_event.cpp
 	src/event/scroll_event.cpp
 	src/event/slide_event.cpp
 	src/event/focus_event.cpp

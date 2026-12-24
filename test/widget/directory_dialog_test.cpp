@@ -87,16 +87,33 @@ void DirectoryDialog::test2()
 
 	assert(dialog.show());
 	dialog.allow_create_directory(true);
-	Edit* name_edit = dynamic_cast<Edit*>(dialog.search(7024));
-	assert(name_edit != nullptr);
-	name_edit->text(created_name);
-	KeyEvent create_enter((wchar_t)ReservedKey::KEY_ENTER, KeyEvent::KEY_DOWN);
-	dialog.on_new_directory_key(name_edit, create_enter);
+	ClickEvent create_prompt_click(Point(0, 0), dialog.m_other_button);
+	dialog.on_other_click(dialog.m_other_button, create_prompt_click);
+	assert(dialog.m_create_directory_dialog != nullptr);
+	dialog.m_create_directory_dialog->text(created_name);
+	dialog.m_create_directory_dialog->accept();
+	UIManager::notifier()->dispatch();
 	assert(LocalDirectory::exists(created_path.c_str()));
-	name_edit->text(created_name);
-	ClickEvent create_click(Point(0, 0), dialog.m_create_directory_button);
-	dialog.on_create_directory_click(dialog.m_create_directory_button, create_click);
+	dialog.other();
+	assert(dialog.m_create_directory_dialog != nullptr);
+	dialog.m_create_directory_dialog->text(created_name);
+	dialog.m_create_directory_dialog->accept();
+	UIManager::notifier()->dispatch();
 	assert(!LocalDirectory::exists(FileTools::join_path(created_path, created_name).c_str()));
+	String cancelled_name = "berialdraw_cancelled_directory_dialog_test";
+	String cancelled_path = FileTools::join_path(home, cancelled_name);
+	uint32_t cancelled_suffix = 0;
+	while (LocalDirectory::exists(cancelled_path.c_str()) || File::exists(cancelled_path.c_str()))
+	{
+		cancelled_name.print("berialdraw_cancelled_directory_dialog_test_%u", (unsigned int)++cancelled_suffix);
+		cancelled_path = FileTools::join_path(home, cancelled_name);
+	}
+	dialog.other();
+	assert(dialog.m_create_directory_dialog != nullptr);
+	dialog.m_create_directory_dialog->text(cancelled_name);
+	dialog.m_create_directory_dialog->cancel();
+	UIManager::notifier()->dispatch();
+	assert(!LocalDirectory::exists(cancelled_path.c_str()));
 	TreeItem* created_item = nullptr;
 	Vector<TreeItem*> visible_items = dialog.m_file_grid->visible_items();
 	for (uint32_t item_index = 0; item_index < visible_items.size() && !created_item; item_index++)

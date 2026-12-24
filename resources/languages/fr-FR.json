@@ -25,6 +25,12 @@
     "edit_copy_all": "Tout copier",
     "edit_paste": "Coller",
     "edit_delete": "Supprimer",
+    "dialog_ok": "OK",
+    "dialog_cancel": "Annuler",
+    "dialog_retry": "Réessayer",
+    "dialog_other": "Autre",
+    "message_box_title": "Message",
+    "text_input_dialog_title": "Saisie",
     "file_dialog_title": "Ouvrir un fichier",
     "file_dialog_locations": "Emplacements",
     "file_dialog_home": "Accueil",
@@ -52,6 +58,8 @@
     "directory_dialog_name": "Dossier",
     "directory_dialog_select": "Sélectionner",
     "directory_dialog_create": "Créer un dossier",
+    "directory_dialog_create_prompt": "Créer…",
+    "directory_dialog_create_title": "Créer un dossier",
     "directory_dialog_new_name": "Nom du nouveau dossier",
     "directory_dialog_show_hidden_folders": "Afficher les dossiers cachés"
   }

@@ -4,6 +4,21 @@ using namespace berialdraw;
 
 namespace
 {
+	// Prevent hit-tests from targeting a widget inside a hidden or collapsed subtree.
+	static bool is_hit_test_visible(Widget* widget)
+	{
+		bool result = true;
+		while (widget && result)
+		{
+			if (widget->hidden() || widget->collapsed())
+			{
+				result = false;
+			}
+			widget = widget->parent();
+		}
+		return result;
+	}
+
 	enum class SnapshotFormat
 	{
 		UNSUPPORTED,
@@ -359,7 +374,7 @@ void Desktop::refresh(const char * snapshot)
 		for(uint32_t i = 0; i < m_windows.size(); i++)
 		{
 			Window * window = m_windows[i];
-			if (window)
+			if (window && !window->collapsed())
 			{
 				if(UIManager::invalidator()->is_dirty(window))
 				{
@@ -381,7 +396,7 @@ void Desktop::refresh(const char * snapshot)
 		for(int32_t i = m_windows.size()-1; i >= 0; i--)
 		{
 			Window * window = m_windows[i];
-			if (window)
+			if (window && !window->collapsed())
 			{
 				Region region;
 
@@ -389,7 +404,7 @@ void Desktop::refresh(const char * snapshot)
 				for(int32_t j = 0; j < i; j++)
 				{
 					Window * fore_window = m_windows[j];
-					if (fore_window)
+					if (fore_window && !fore_window->collapsed())
 					{
 						region.unite(fore_window->backclip());
 					}
@@ -426,9 +441,12 @@ void Desktop::refresh(const char * snapshot)
 Window * Desktop::front()
 {
 	Window * result = 0;
-	if (m_windows.size() > 0)
+	for (uint32_t index = 0; index < m_windows.size() && !result; index++)
 	{
-		result = m_windows[0];
+		if (m_windows[(int32_t)index] && !m_windows[(int32_t)index]->collapsed())
+		{
+			result = m_windows[(int32_t)index];
+		}
 	}
 	return result;
 }
@@ -443,10 +461,14 @@ Widget * Desktop::hovered(const Point & position)
 	for(uint32_t window_id = 0; window_id < m_windows.size(); window_id++)
 	{
 		Window * window = m_windows[window_id];
-		if (window)
+		if (window && !window->collapsed())
 		{
 			// Get the widget hovered
 			result = m_windows[window_id]->hovered(region, position);
+			if (result && !is_hit_test_visible(result))
+			{
+				result = window;
+			}
 
 			if (result)
 			{

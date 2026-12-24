@@ -152,7 +152,15 @@ void TreeGrid::test1()
 			{
 				return 0;
 			}
-			return left == "2" ? -1 : 1;
+			if (left == "2")
+			{
+				return -1;
+			}
+			if (right == "2")
+			{
+				return 1;
+			}
+			return strcmp(left.c_str(), right.c_str()) < 0 ? -1 : 1;
 		}));
 	tree->toggle_sort(id_column);
 	sorted_items = tree->visible_items();

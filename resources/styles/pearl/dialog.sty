@@ -1,0 +1,78 @@
+{
+	# Shared shell used by every dialog: dimmed backdrop plus centered panel.
+	"color"         : 0x00000074,
+	"widget_layout" :
+	{
+		"children" :
+		[
+			# Main panel. Its children are arranged vertically: title, content, separator, actions.
+			{
+				"type"         : "pane",
+				"id"           : 7001,
+				"size"         : {"width":396,"height":194},
+				"color"        : 0x00000075,
+				"border_color" : 0x00000076,
+				"children"     :
+				[
+					{
+						"type"     : "column",
+						"id"       : 7002,
+						"margin"   : 0,
+						"extend"   : "all",
+						"children" :
+						[
+							# Shared title bar; DialogBase can collapse it for individual dialogs.
+							{
+								"type"        : "pane",
+								"id"          : 7003,
+								"color"       : 0x00000077,
+								"thickness"   : 0,
+								"size"        : {"width":0,"height":40},
+								"children"    :
+								[
+									{
+										"type"       : "label",
+										"id"         : 7004,
+										"text_color" : 0x00000078,
+										"align"      : "center",
+										"extend"     : "all",
+										"margin"     : 0
+									}
+								]
+							},
+							# Content slot populated by each concrete dialog's *_dialog.sty layout.
+							{
+								"type"         : "column",
+								"id"           : 7006,
+								"size_policy"  : "enlarge-all",
+								"margin"       : 8
+							},
+							# Thin divider separating dialog content from its common action footer.
+							{
+								"type"      : "pane",
+								"id"        : 7007,
+								"color"     : 0x00000076,
+								"thickness" : 0,
+								"size"      : {"width":0,"height":1}
+							},
+							{
+								"type"        : "row",
+								"id"          : 7019,
+								"margin"      : {"top":8,"left":12,"bottom":12,"right":12},
+								"size_policy" : "shrink-height",
+								"children"    :
+								[
+									# Footer action IDs: Cancel, Other, Retry, then primary Accept.
+									{"type":"button", "id":7020, "size_policy":"shrink-width"},
+									{"type":"button", "id":7027, "size_policy":"shrink-width"},
+									{"type":"button", "id":7026, "size_policy":"shrink-width"},
+									{"type":"button", "id":7021, "size_policy":"shrink-width"}
+								]
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}
