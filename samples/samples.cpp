@@ -19,6 +19,8 @@ static const MenuBinding menu_bindings[] = {
 	{"Edit",        "$(ui.icons)/text_fields_alt.icn",    sample_edit        },
 	{"FileDlg",     "$(ui.icons)/file.icn",               sample_file_dialog },
 	{"DirDlg",      "$(ui.icons)/folder_open.icn",        sample_directory_dialog },
+	{"MessageDlg",  "$(ui.icons)/info.icn",               sample_message_dialog },
+	{"EntryDlg",    "$(ui.icons)/text_fields_alt.icn",    sample_entry_dialog },
 	{"Grid",        "$(ui.icons)/grid_on.icn",            sample_grid        },
 	{"Icon",        "$(ui.icons)/image.icn",              sample_icon        },
 	{"List",        "$(ui.icons)/sort.icn",               sample_list        },

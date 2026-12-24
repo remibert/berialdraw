@@ -9,7 +9,9 @@ from samples.sample_calendar import sample_calendar
 from samples.sample_column import sample_column
 from samples.sample_edit import sample_edit
 from samples.sample_directory_dialog import sample_directory_dialog
+from samples.sample_entry_dialog import sample_entry_dialog
 from samples.sample_file_dialog import sample_file_dialog
+from samples.sample_message_dialog import sample_message_dialog
 from samples.sample_grid import sample_grid
 from samples.sample_icon import sample_icon
 from samples.sample_keyboard import sample_keyboard
@@ -45,6 +47,8 @@ menu_bindings = [
 	("Edit",        "$(ui.icons)/text_fields_alt.icn",    sample_edit),
 	("FileDialog",  "$(ui.icons)/file.icn",               sample_file_dialog),
 	("DirDialog",   "$(ui.icons)/folder_open.icn",        sample_directory_dialog),
+	("MessageDlg",  "$(ui.icons)/info.icn",               sample_message_dialog),
+	("EntryDlg",    "$(ui.icons)/text_fields_alt.icn",    sample_entry_dialog),
 	("Grid",        "$(ui.icons)/grid_on.icn",            sample_grid),
 	("Icon",        "$(ui.icons)/image.icn",              sample_icon),
 	("List",        "$(ui.icons)/sort.icn",               sample_list),

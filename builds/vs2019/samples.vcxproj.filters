@@ -105,6 +105,12 @@
     <ClCompile Include="..\..\samples\sample_directory_dialog.cpp">
       <Filter>samples</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\samples\sample_message_dialog.cpp">
+      <Filter>samples</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\samples\sample_entry_dialog.cpp">
+      <Filter>samples</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\samples\sample_hello_world.cpp">
       <Filter>samples</Filter>
     </ClCompile>

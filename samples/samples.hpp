@@ -105,6 +105,12 @@ void sample_file_dialog(berialdraw::Widget * widget, const berialdraw::ClickEven
 // Sample function to show DirectoryDialog
 void sample_directory_dialog(berialdraw::Widget * widget, const berialdraw::ClickEvent & evt);
 
+// Sample function to show MessageBoxDialog
+void sample_message_dialog(berialdraw::Widget * widget, const berialdraw::ClickEvent & evt);
+
+// Sample function to show TextInputDialog
+void sample_entry_dialog(berialdraw::Widget * widget, const berialdraw::ClickEvent & evt);
+
 // Simple example of a window displaying a clickable button with the text "hello world",
 // the example contains the initialization of the library, as well as the deinitialization
 void sample_hello_world();

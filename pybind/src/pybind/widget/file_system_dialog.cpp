@@ -2,7 +2,7 @@
 
 void bind_file_system_dialog(py::module_& m)
 {
-	py::class_<berialdraw::FileSystemDialog, berialdraw::Window,
+	py::class_<berialdraw::FileSystemDialog, berialdraw::DialogBase,
 		std::unique_ptr<berialdraw::FileSystemDialog, py::nodelete>>(m, "FileSystemDialog")
 		.def_property("initial_directory",
 			[](const berialdraw::FileSystemDialog& self)
