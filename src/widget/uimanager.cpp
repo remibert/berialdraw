@@ -234,8 +234,7 @@ Device * UIManager::device()
 /** Return the window title */
 const String & UIManager::title()
 {
-	static const String empty;
-	return m_device ? m_device->title() : empty;
+	return m_device ? m_device->title() : String::empty;
 }
 
 /** Change the window title */

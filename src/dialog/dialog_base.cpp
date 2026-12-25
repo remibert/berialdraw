@@ -22,21 +22,6 @@ namespace
 		}
 	}
 
-	class DialogBackdrop : public Window
-	{
-	public:
-		DialogBackdrop() : Window()
-		{
-			m_classname = "dialog_backdrop";
-			color(Color::TRANSPARENT);
-			shadow_color(0);
-			shadow_thickness(0);
-			size(0, 0);
-			position(0, 0);
-		}
-
-		bool is_transient() const override { return true; }
-	};
 }
 
 // Create the shared dialog shell and load its concrete content layout.
@@ -58,12 +43,9 @@ DialogBase::DialogBase(Window* owner, const char* style_name, const char* title_
 	m_accept_button = dynamic_cast<Button*>(search(ACCEPT_BUTTON_ID));
 	m_retry_button = dynamic_cast<Button*>(search(RETRY_BUTTON_ID));
 	m_other_button = dynamic_cast<Button*>(search(OTHER_BUTTON_ID));
-	m_overlay_color = color();
 	color(Color::TRANSPARENT);
 	m_enabled_shadow_color = shadow_color();
 	m_enabled_shadow_thickness = shadow_thickness();
-	m_panel_size = m_panel ? m_panel->size() : Size(396, 194);
-	m_backdrop = new DialogBackdrop();
 
 	m_classname = style_name;
 	if (m_content)
@@ -106,8 +88,6 @@ DialogBase::DialogBase(Window* owner, const char* style_name, const char* title_
 // Destroy the shared dialog shell.
 DialogBase::~DialogBase()
 {
-	delete m_backdrop;
-	m_backdrop = nullptr;
 }
 
 // Open the dialog and place it above its owner.
@@ -118,11 +98,8 @@ bool DialogBase::show()
 	{
 		m_accepted = false;
 		m_visible = true;
-		update_backdrop();
-		m_backdrop->front();
 		Window::front();
 		UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
-		UIManager::invalidator()->dirty(m_backdrop, Invalidator::GEOMETRY);
 		focus_to(m_accept_button);
 		result = true;
 	}
@@ -136,13 +113,6 @@ void DialogBase::close()
 	{
 		m_visible = false;
 		UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
-		if (m_backdrop)
-		{
-			m_backdrop->size(0, 0);
-			m_backdrop->position(0, 0);
-			m_backdrop->back();
-			UIManager::invalidator()->dirty(m_backdrop, Invalidator::GEOMETRY);
-		}
 		Window::back();
 		if (m_owner)
 		{
@@ -194,8 +164,7 @@ void DialogBase::title(const String& text)
 // Return the current title text.
 const String& DialogBase::title() const
 {
-	static const String empty;
-	return m_title ? m_title->text() : empty;
+	return m_title ? m_title->text() : String::empty;
 }
 
 // Show or hide the shared title bar and relayout the panel.
@@ -214,16 +183,12 @@ bool DialogBase::title_visible() const
 	return m_title_bar && !m_title_bar->collapsed();
 }
 
-// Enable or disable the dimmed modal backdrop.
+// Enable or disable modal input blocking outside the dialog panel.
 void DialogBase::modal(bool enabled)
 {
 	if (m_modal != enabled)
 	{
 		m_modal = enabled;
-		color(Color::TRANSPARENT);
-		update_backdrop();
-		UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
-		UIManager::invalidator()->dirty(m_backdrop, Invalidator::GEOMETRY);
 	}
 }
 
@@ -252,6 +217,7 @@ void DialogBase::shadow(bool enabled)
 void DialogBase::panel_size(const Size& size)
 {
 	m_panel_size = size;
+	m_panel_size_explicit = true;
 	UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
 }
 
@@ -343,25 +309,53 @@ void DialogBase::place()
 	Size available = UIManager::renderer()->size();
 	if (m_visible)
 	{
-		Size panel = m_panel_size;
+		Size panel;
 		if (m_full_screen)
 		{
 			panel = available;
 		}
 		else
 		{
-			if (panel.width() > available.width())
+			if (m_panel_size_explicit)
 			{
-				panel.width(available.width());
+				panel = m_panel_size;
 			}
-			if (panel.height() > available.height())
+			else if (m_panel)
 			{
-				panel.height(available.height());
+				m_panel->size(Size());
+				Widget* panel_widget = m_panel;
+				panel = panel_widget->marged_size();
 			}
-		}
-		if (m_modal)
-		{
-			update_backdrop();
+			else
+			{
+				panel = Size(280, 160);
+			}
+
+			Dim maximum_width = available.width_q6() > (32u << 6) ?
+				available.width_q6() - (32u << 6) : available.width_q6();
+			Dim maximum_height = available.height_q6() > (32u << 6) ?
+				available.height_q6() - (32u << 6) : available.height_q6();
+			if (maximum_width > (720u << 6))
+			{
+				maximum_width = 720u << 6;
+			}
+			if (maximum_height > (600u << 6))
+			{
+				maximum_height = 600u << 6;
+			}
+			Dim minimum_width = maximum_width < (280u << 6) ? maximum_width : (280u << 6);
+			if (panel.width_q6() < minimum_width)
+			{
+				panel.width_q6(minimum_width);
+			}
+			if (panel.width_q6() > maximum_width)
+			{
+				panel.width_q6(maximum_width);
+			}
+			if (panel.height_q6() > maximum_height)
+			{
+				panel.height_q6(maximum_height);
+			}
 		}
 		size(panel);
 		position((available.width() - panel.width()) / 2, (available.height() - panel.height()) / 2);
@@ -375,13 +369,19 @@ void DialogBase::place()
 	{
 		size(0, 0);
 		position(0, 0);
-		if (m_backdrop)
-		{
-			m_backdrop->size(0, 0);
-			m_backdrop->position(0, 0);
-		}
 	}
 	Window::place();
+}
+
+// Capture pointer input outside a modal dialog without painting over windows behind it.
+Widget* DialogBase::hovered(const Region& parent_region, const Point& position)
+{
+	Widget* result = Window::hovered(parent_region, position);
+	if (!result && m_visible && m_modal && parent_region.is_inside(position) == Overlap::OUT)
+	{
+		result = this;
+	}
+	return result;
 }
 
 // Check the shell controls loaded from dialog.sty.
@@ -389,25 +389,6 @@ bool DialogBase::common_shell_ready() const
 {
 	return m_panel && m_title_bar && m_title && m_content && m_footer &&
 		m_cancel_button && m_accept_button;
-}
-
-// Size the modal backdrop to cover the screen, or hide it for non-modal dialogs.
-void DialogBase::update_backdrop()
-{
-	if (m_backdrop)
-	{
-		if (m_visible && m_modal)
-		{
-			m_backdrop->color(m_overlay_color);
-			m_backdrop->size(UIManager::renderer()->size());
-			m_backdrop->position(0, 0);
-		}
-		else
-		{
-			m_backdrop->size(0, 0);
-			m_backdrop->position(0, 0);
-		}
-	}
 }
 
 // Translate a message using the active UI language.

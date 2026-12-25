@@ -25,8 +25,8 @@ public:
 		spacer->size_policy(SizePolicy::ENLARGE_ALL);
 
 		m_message_box.title("Confirmation");
-		m_message_box.message("Delete the selected document?");
-		m_message_box.details("This action cannot be undone.");
+		m_message_box.message("The document could not be saved because the destination folder is read-only. Check the folder permissions and try saving again.");
+		m_message_box.details("Error: ACCESS_DENIED. The operating system refused the write request for the selected destination.");
 		m_message_box.cancel_text("Cancel");
 		m_message_box.other_text("Keep");
 		m_message_box.other_visible(true);

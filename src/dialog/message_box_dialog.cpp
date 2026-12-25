@@ -8,6 +8,14 @@ MessageBoxDialog::MessageBoxDialog(Window* owner) :
 {
 	m_message = dynamic_cast<Label*>(search(MESSAGE_ID));
 	m_details = dynamic_cast<Label*>(search(DETAILS_ID));
+	if (m_message)
+	{
+		m_message_text = m_message->text();
+	}
+	if (m_details)
+	{
+		m_details_text = m_details->text();
+	}
 	accept_text(translate("dialog_ok"));
 	cancel_text(translate("dialog_cancel"));
 }
@@ -17,15 +25,15 @@ void MessageBoxDialog::message(const String& text)
 {
 	if (m_message)
 	{
-		m_message->text(text);
+		m_message_text = text;
+		update_wrapped_text();
 	}
 }
 
 // Return the main message.
 const String& MessageBoxDialog::message() const
 {
-	static const String empty;
-	return m_message ? m_message->text() : empty;
+	return m_message ? m_message_text : String::empty;
 }
 
 // Set the optional explanation.
@@ -33,8 +41,9 @@ void MessageBoxDialog::details(const String& text)
 {
 	if (m_details)
 	{
-		m_details->text(text);
-		m_details->collapsed(text.size() == 0);
+		m_details_text = text;
+		m_details->collapsed(m_details_text.size() == 0);
+		update_wrapped_text();
 		UIManager::invalidator()->dirty(m_content, Invalidator::GEOMETRY);
 	}
 }
@@ -42,8 +51,14 @@ void MessageBoxDialog::details(const String& text)
 // Return the optional explanation.
 const String& MessageBoxDialog::details() const
 {
-	static const String empty;
-	return m_details ? m_details->text() : empty;
+	return m_details ? m_details_text : String::empty;
+}
+
+// Recalculate wrapping whenever the display width or text changes.
+bool MessageBoxDialog::show()
+{
+	update_wrapped_text();
+	return DialogBase::show();
 }
 
 // Accept the message box and publish its result.
@@ -85,5 +100,46 @@ void MessageBoxDialog::publish_result(MessageBoxResult result)
 	if (m_visible && m_owner)
 	{
 		UIManager::notifier()->push_event(new MessageBoxDialogEvent(result, m_owner));
+	}
+}
+
+// Apply a screen-constrained width to the message and details before panel sizing.
+void MessageBoxDialog::update_wrapped_text()
+{
+	if (m_message || m_details)
+	{
+		Size available = UIManager::renderer()->size();
+		Dim panel_width = available.width_q6() > (32u << 6) ?
+			available.width_q6() - (32u << 6) : available.width_q6();
+		if (panel_width > (720u << 6))
+		{
+			panel_width = 720u << 6;
+		}
+		Dim content_width = panel_width > (80u << 6) ? panel_width - (80u << 6) : panel_width;
+		if (m_message)
+		{
+			FontPtr font = UIManager::fonts()->select(m_message->font_familly(), m_message->font_size());
+			if (font.get())
+			{
+				m_message->text(TextBox::wrap(*font.get(), m_message_text, content_width));
+			}
+			else
+			{
+				m_message->text(m_message_text);
+			}
+		}
+		if (m_details)
+		{
+			FontPtr font = UIManager::fonts()->select(m_details->font_familly(), m_details->font_size());
+			if (font.get())
+			{
+				m_details->text(TextBox::wrap(*font.get(), m_details_text, content_width));
+			}
+			else
+			{
+				m_details->text(m_details_text);
+			}
+			m_details->collapsed(m_details_text.size() == 0);
+		}
 	}
 }

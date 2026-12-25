@@ -1,5 +1,5 @@
 #pragma once
-#include "widget/file_system_dialog.hpp"
+#include "dialog/file_system_dialog.hpp"
 namespace berialdraw
 {
 	class Combo;

@@ -220,16 +220,18 @@ extern "C" void bd_redirect_printf(void (*callback)(const char* format, va_list 
 #include "widget/tree_item.hpp"
 #include "widget/tree_grid.hpp"
 #include "widget/tree_file.hpp"
-#include "widget/dialog_base.hpp"
-#include "widget/message_box_dialog.hpp"
-#include "widget/text_input_dialog.hpp"
-#include "widget/file_system_dialog.hpp"
-#include "widget/file_dialog.hpp"
-#include "widget/directory_dialog.hpp"
 #include "widget/calendar.hpp"
 #include "widget/list_item.hpp"
 #include "widget/list.hpp"
 #include "widget/timer.hpp"
+
+// Dialog
+#include "dialog/dialog_base.hpp"
+#include "dialog/file_system_dialog.hpp"
+#include "dialog/file_dialog.hpp"
+#include "dialog/directory_dialog.hpp"
+#include "dialog/message_box_dialog.hpp"
+#include "dialog/text_input_dialog.hpp"
 
 #if defined(WIN32)
 	#define Polygon Polygon_

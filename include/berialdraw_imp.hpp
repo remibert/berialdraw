@@ -9,6 +9,7 @@
 #endif
 
 #include <assert.h>
+
 #include <stddef.h>
 #include <wchar.h>
 #include <stdarg.h>
@@ -101,6 +102,21 @@
 #include "tool/zip_file.hpp"
 #include "tool/zip_directory.hpp"
 #include "tool/bd_system.h"
+
+#if defined(__APPLE__)
+static inline void bd_assert_failed(const char * expression, const char * file, int line, const char * function)
+{
+	bd_printf("Assertion failed: %s (%s:%d, %s)\n", expression, file, line, function);
+	fflush(stdout);
+}
+
+#undef assert
+#ifdef NDEBUG
+	#define assert(expression) ((void)0)
+#else
+	#define assert(expression) ((expression) ? (void)0 : bd_assert_failed(#expression, __FILE__, __LINE__, __func__))
+#endif
+#endif
 
 
 namespace berialdraw

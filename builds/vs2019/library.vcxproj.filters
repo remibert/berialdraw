@@ -25,6 +25,9 @@
     <Filter Include="berialdraw\widget">
       <UniqueIdentifier>{b2bc94bf-9e55-4540-9960-418626e9975a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="berialdraw\dialog">
+      <UniqueIdentifier>{9c28e0a1-33bb-4b1f-8b27-9f8bb2d31101}</UniqueIdentifier>
+    </Filter>
     <Filter Include="berialdraw\tool">
       <UniqueIdentifier>{b4929c5e-4ca3-4450-ade4-ac88f5e2884d}</UniqueIdentifier>
     </Filter>
@@ -1111,23 +1114,23 @@
     <ClCompile Include="..\..\src\widget\tree_file.cpp">
       <Filter>berialdraw\widget</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\widget\file_dialog.cpp">
-      <Filter>berialdraw\widget</Filter>
+    <ClCompile Include="..\..\src\dialog\file_dialog.cpp">
+      <Filter>berialdraw\dialog</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\widget\file_system_dialog.cpp">
-      <Filter>berialdraw\widget</Filter>
+    <ClCompile Include="..\..\src\dialog\file_system_dialog.cpp">
+      <Filter>berialdraw\dialog</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\widget\directory_dialog.cpp">
-      <Filter>berialdraw\widget</Filter>
+    <ClCompile Include="..\..\src\dialog\directory_dialog.cpp">
+      <Filter>berialdraw\dialog</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\widget\dialog_base.cpp">
-      <Filter>berialdraw\widget</Filter>
+    <ClCompile Include="..\..\src\dialog\dialog_base.cpp">
+      <Filter>berialdraw\dialog</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\widget\message_box_dialog.cpp">
-      <Filter>berialdraw\widget</Filter>
+    <ClCompile Include="..\..\src\dialog\message_box_dialog.cpp">
+      <Filter>berialdraw\dialog</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\widget\text_input_dialog.cpp">
-      <Filter>berialdraw\widget</Filter>
+    <ClCompile Include="..\..\src\dialog\text_input_dialog.cpp">
+      <Filter>berialdraw\dialog</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\widget\tree_item.cpp">
       <Filter>berialdraw\widget</Filter>
@@ -2349,23 +2352,23 @@
     <ClInclude Include="..\..\include\widget\tree_file.hpp">
       <Filter>berialdraw\widget</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\widget\file_system_dialog.hpp">
-      <Filter>berialdraw\widget</Filter>
+    <ClInclude Include="..\..\include\dialog\file_system_dialog.hpp">
+      <Filter>berialdraw\dialog</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\widget\file_dialog.hpp">
-      <Filter>berialdraw\widget</Filter>
+    <ClInclude Include="..\..\include\dialog\file_dialog.hpp">
+      <Filter>berialdraw\dialog</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\widget\directory_dialog.hpp">
-      <Filter>berialdraw\widget</Filter>
+    <ClInclude Include="..\..\include\dialog\directory_dialog.hpp">
+      <Filter>berialdraw\dialog</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\widget\dialog_base.hpp">
-      <Filter>berialdraw\widget</Filter>
+    <ClInclude Include="..\..\include\dialog\dialog_base.hpp">
+      <Filter>berialdraw\dialog</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\widget\message_box_dialog.hpp">
-      <Filter>berialdraw\widget</Filter>
+    <ClInclude Include="..\..\include\dialog\message_box_dialog.hpp">
+      <Filter>berialdraw\dialog</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\widget\text_input_dialog.hpp">
-      <Filter>berialdraw\widget</Filter>
+    <ClInclude Include="..\..\include\dialog\text_input_dialog.hpp">
+      <Filter>berialdraw\dialog</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\widget\tree_item.hpp">
       <Filter>berialdraw\widget</Filter>

@@ -1,6 +1,7 @@
 	{
 		"type" : "window",
-		"shadow_color" : 0,
+		"shadow_color" : 123,
+		"shadow_thickness" : 5,
 		"position" : 
 		{
 			"x" : 0,
@@ -23,6 +24,7 @@
 		"light" : 0,
 		"saturation" : 0,
 		"hidden" : 0,
+		"collapsed" : 0,
 		"angle" : 0,
 		"center" : 
 		{
@@ -84,6 +86,7 @@
 				"light" : 0,
 				"saturation" : 0,
 				"hidden" : 0,
+				"collapsed" : 0,
 				"angle" : 0,
 				"center" : 
 				{
@@ -145,6 +148,7 @@
 						"light" : 0,
 						"saturation" : 0,
 						"hidden" : 0,
+						"collapsed" : 0,
 						"angle" : 0,
 						"center" : 
 						{
@@ -206,6 +210,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -288,6 +293,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -370,6 +376,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -452,6 +459,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -534,6 +542,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -616,6 +625,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -698,6 +708,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -780,6 +791,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -862,6 +874,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -944,6 +957,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -1028,6 +1042,7 @@
 						"light" : 0,
 						"saturation" : 0,
 						"hidden" : 0,
+						"collapsed" : 0,
 						"angle" : 0,
 						"center" : 
 						{
@@ -1089,6 +1104,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -1171,6 +1187,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -1253,6 +1270,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -1335,6 +1353,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -1417,6 +1436,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -1499,6 +1519,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -1581,6 +1602,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -1663,6 +1685,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -1745,6 +1768,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -1827,6 +1851,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -1911,6 +1936,7 @@
 						"light" : 0,
 						"saturation" : 0,
 						"hidden" : 0,
+						"collapsed" : 0,
 						"angle" : 0,
 						"center" : 
 						{
@@ -1972,6 +1998,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -2054,6 +2081,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -2136,6 +2164,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -2218,6 +2247,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -2300,6 +2330,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -2382,6 +2413,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -2464,6 +2496,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -2546,6 +2579,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -2628,6 +2662,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -2712,6 +2747,7 @@
 						"light" : 0,
 						"saturation" : 0,
 						"hidden" : 0,
+						"collapsed" : 0,
 						"angle" : 0,
 						"center" : 
 						{
@@ -2773,6 +2809,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -2855,6 +2892,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{
@@ -2937,6 +2975,7 @@
 								"light" : 0,
 								"saturation" : 0,
 								"hidden" : 0,
+								"collapsed" : 0,
 								"angle" : 0,
 								"center" : 
 								{

@@ -4066,7 +4066,7 @@
 		},
 		"$(ui.tests)/out/sample_icon_list_1.svg" : 
 		{
-			"scale_2" : 1050777423,
+			"scale_2" : 3352013210,
 			"scale_1" : 1971304011
 		},
 		"$(ui.tests)/out/sample_buton_1.svg" : 
@@ -4186,7 +4186,7 @@
 		},
 		"$(ui.tests)/out/sample_window_1.svg" : 
 		{
-			"scale_2" : 3893755376,
+			"scale_2" : 3222030852,
 			"scale_1" : 134581232
 		},
 		"$(ui.tests)/out/sample_speed_1.svg" : 
@@ -6064,5 +6064,29 @@
 		"$(ui.tests)/out/sample_tab_view_1.svg" : 
 		{
 			"scale_2" : 3694742592
+		},
+		"$(ui.tests)/out/dialog_base_1.svg" : 
+		{
+			"scale_2" : 165395558
+		},
+		"$(ui.tests)/out/text_input_dialog_1.svg" : 
+		{
+			"scale_2" : 500346536
+		},
+		"$(ui.tests)/out/message_box_dialog_1.svg" : 
+		{
+			"scale_2" : 255034958
+		},
+		"$(ui.tests)/out/directory_dialog_1.svg" : 
+		{
+			"scale_2" : 3269003698
+		},
+		"$(ui.tests)/out/file_dialog_1.svg" : 
+		{
+			"scale_2" : 1580956548
+		},
+		"$(ui.tests)/out/window10_0.svg" : 
+		{
+			"scale_2" : 1972424543
 		}
 	}

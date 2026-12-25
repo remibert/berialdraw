@@ -142,17 +142,17 @@ set(SRCS_PYBIND11_LIB
 	src/pybind/widget/label.cpp
 	src/pybind/widget/pane.cpp
 	src/pybind/widget/popup.cpp
-	src/pybind/widget/file_dialog.cpp
-	src/pybind/widget/directory_dialog.cpp
-	src/pybind/widget/dialog_base.cpp
-	src/pybind/widget/message_box_dialog.cpp
-	src/pybind/widget/text_input_dialog.cpp
-	src/pybind/widget/file_system_dialog.cpp
 	src/pybind/widget/progress_bar.cpp
 	src/pybind/widget/row.cpp
 	src/pybind/widget/scroll_view.cpp
 	src/pybind/widget/list.cpp
 	src/pybind/widget/list_item.cpp
+	src/pybind/dialog/dialog_base.cpp
+	src/pybind/dialog/file_system_dialog.cpp
+	src/pybind/dialog/file_dialog.cpp
+	src/pybind/dialog/directory_dialog.cpp
+	src/pybind/dialog/message_box_dialog.cpp
+	src/pybind/dialog/text_input_dialog.cpp
 	src/pybind/widget/table_view.cpp
 	src/pybind/widget/tree_item.cpp
 	src/pybind/widget/tree_grid.cpp

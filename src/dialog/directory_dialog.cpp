@@ -29,6 +29,7 @@ bool DirectoryDialog::show()
 {
 	m_selected_directory.clear();
 	m_pending_directory_name.clear();
+	other_text(translate("directory_dialog_create"));
 	return FileSystemDialog::show();
 }
 
@@ -43,7 +44,7 @@ void DirectoryDialog::bind_widgets()
 		m_file_grid->bind(this, &DirectoryDialog::on_directory_selection);
 		m_file_grid->bind(this, &DirectoryDialog::on_directory_key);
 		m_select_button->text(translate("directory_dialog_select"));
-		other_text(translate("directory_dialog_create_prompt"));
+		other_text(translate("directory_dialog_create"));
 		other_visible(m_allow_create_directory);
 	}
 	else
@@ -56,6 +57,7 @@ void DirectoryDialog::bind_widgets()
 void DirectoryDialog::allow_create_directory(bool enabled)
 {
 	m_allow_create_directory = enabled;
+	other_text(translate("directory_dialog_create"));
 	other_visible(enabled);
 }
 
@@ -102,7 +104,17 @@ bool DirectoryDialog::create_directory(const String& name)
 // Accept the currently browsed directory.
 void DirectoryDialog::accept()
 {
-	String path = m_selection_directory.size() > 0 ? m_selection_directory : m_current_directory;
+	String path = m_current_directory;
+	TreeItem* item = m_file_grid ? m_file_grid->selected_item() : nullptr;
+	if (item && m_file_grid)
+	{
+		String selected_path;
+		bool is_directory = false;
+		if (m_file_grid->entry(item->node_id(), selected_path, is_directory) && is_directory)
+		{
+			path = selected_path;
+		}
+	}
 	if (path.size() > 0 && LocalDirectory::exists(path.c_str()))
 	{
 		m_selected_directory = path;
@@ -177,7 +189,6 @@ void DirectoryDialog::other()
 		m_create_directory_dialog->prompt(translate("directory_dialog_new_name"));
 		m_create_directory_dialog->accept_text(translate("directory_dialog_create"));
 		m_create_directory_dialog->max_length(255);
-		m_create_directory_dialog->panel_size(Size(380, 190));
 		m_create_directory_dialog->show();
 	}
 }
@@ -201,16 +212,19 @@ void DirectoryDialog::on_directory_key(Widget* widget, const KeyEvent& event)
 // Select a directory without immediately navigating into it.
 void DirectoryDialog::on_directory_selection(Widget* widget, const TreeSelectionEvent& event)
 {
-	(void)widget;
-	m_selection_directory.clear();
-	const Vector<uint64_t>& ids = event.selected_ids();
-	for (uint32_t index = 0; index < ids.size(); index++)
+	(void)event;
+	if (widget == m_file_grid && m_file_grid)
 	{
-		String path;
-		bool is_directory = false;
-		if (m_file_grid->entry(ids[(int32_t)index], path, is_directory) && is_directory)
+		m_selection_directory.clear();
+		TreeItem* item = m_file_grid->selected_item();
+		if (item)
 		{
-			m_selection_directory = path;
+			String path;
+			bool is_directory = false;
+			if (m_file_grid->entry(item->node_id(), path, is_directory) && is_directory)
+			{
+				m_selection_directory = path;
+			}
 		}
 	}
 }

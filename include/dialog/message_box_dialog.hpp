@@ -1,5 +1,5 @@
 #pragma once
-#include "widget/dialog_base.hpp"
+#include "dialog/dialog_base.hpp"
 namespace berialdraw
 {
 	class Label;
@@ -19,6 +19,9 @@ namespace berialdraw
 		void details(const String& text);
 		const String& details() const;
 
+		/** Open the message box and wrap its text to the available display width. */
+		bool show() override;
+
 		/** Accept the message box and publish an accepted response. */
 		void accept() override;
 
@@ -32,11 +35,22 @@ namespace berialdraw
 		void other() override;
 
 	/// @cond DOXYGEN_IGNORE
+#ifdef _DEBUG
+		/** Run MessageBoxDialog unit tests. */
+		static void test();
+		static void test1();
+		static void test2();
+		static void test3();
+#endif
+
 	private:
 		Label* m_message = nullptr;
 		Label* m_details = nullptr;
+		String m_message_text;
+		String m_details_text;
 
 		void publish_result(MessageBoxResult result);
+		void update_wrapped_text();
 
 		static constexpr Dim MESSAGE_ID = 7101;
 		static constexpr Dim DETAILS_ID = 7102;

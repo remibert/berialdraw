@@ -36,6 +36,14 @@ namespace berialdraw
 		/** Handle the optional secondary action. */
 		virtual void other();
 
+	/// @cond DOXYGEN_IGNORE
+#ifdef _DEBUG
+		static void test();
+		static void test1();
+		static void test2();
+		static void test3();
+#endif
+
 		/** Return whether the most recent terminal action accepted the dialog. */
 		bool accepted() const { return m_accepted; }
 
@@ -47,7 +55,7 @@ namespace berialdraw
 		void title_visible(bool visible);
 		bool title_visible() const;
 
-		/** Enable or disable modal input blocking and its dimmed backdrop. */
+		/** Enable or disable modal input blocking outside the dialog panel. */
 		void modal(bool enabled);
 		bool modal() const { return m_modal; }
 
@@ -59,7 +67,7 @@ namespace berialdraw
 		void shadow(bool enabled);
 		bool shadow() const { return m_shadow_enabled; }
 
-		/** Set or return the panel size used when full_screen() is false. */
+		/** Explicitly set or return a panel size override. By default, the panel fits its content. */
 		void panel_size(const Size& size);
 		const Size& panel_size() const { return m_panel_size; }
 
@@ -87,18 +95,18 @@ namespace berialdraw
 		/** Load the common shell and the concrete dialog's dialog_content layout. */
 		DialogBase(Window* owner, const char* style_name, const char* title_id);
 
-		/** Place the modal backdrop and centered dialog panel. */
+		/** Place the centered dialog panel. */
 		void place() override;
+		/** Capture pointer input outside a visible modal panel. */
+		Widget* hovered(const Region& parent_region, const Point& position) override;
 
 		/** Return whether all shared shell controls were created. */
 		bool common_shell_ready() const;
-		void update_backdrop();
 
 		/** Translate a message using the active UI language. */
 		String translate(const char* message_id) const;
 
 		Window* m_owner = nullptr;
-		Window* m_backdrop = nullptr;
 		Pane* m_panel = nullptr;
 		Pane* m_title_bar = nullptr;
 		Label* m_title = nullptr;
@@ -120,7 +128,7 @@ namespace berialdraw
 		static constexpr Dim RETRY_BUTTON_ID = 7026;
 		static constexpr Dim OTHER_BUTTON_ID = 7027;
 		Size m_panel_size;
-		uint32_t m_overlay_color = 0;
+		bool m_panel_size_explicit = false;
 		uint32_t m_enabled_shadow_color = 0;
 		uint32_t m_enabled_shadow_thickness = 0;
 		bool m_modal = true;

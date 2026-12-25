@@ -208,6 +208,89 @@ void TextBox::parse(const Area & text_area, Font & font, String & text,
 	apply_alignment(text_area, text_align, cursor_pos);
 }
 
+// Wrap plain text to a maximum line width using the specified font metrics.
+String TextBox::wrap(Font & font, const String & text, Dim max_width_q6)
+{
+	String result;
+	uint32_t index = 0;
+	uint32_t count = text.count();
+	Dim line_width = 0;
+	String pending_space;
+	Dim pending_space_width = 0;
+
+	if (max_width_q6 > 0)
+	{
+		while (index < count)
+		{
+			wchar_t character = text.get((int32_t)index);
+			if (character == L'\n')
+			{
+				result += pending_space;
+				pending_space.clear();
+				pending_space_width = 0;
+				result += character;
+				line_width = 0;
+				index++;
+			}
+			else if (character == L' ' || character == L'\t')
+			{
+				pending_space += character;
+				pending_space_width += font.char_size(character).width_q6();
+				index++;
+			}
+			else
+			{
+				uint32_t word_end = index;
+				Dim word_width = 0;
+				while (word_end < count)
+				{
+					wchar_t word_character = text.get((int32_t)word_end);
+					if (word_character == L'\n' || word_character == L' ' || word_character == L'\t')
+					{
+						break;
+					}
+					word_width += font.char_size(word_character).width_q6();
+					word_end++;
+				}
+
+				uint64_t required_width = (uint64_t)line_width + pending_space_width + word_width;
+				if (line_width > 0 && required_width > max_width_q6)
+				{
+					result += L'\n';
+					line_width = 0;
+				}
+				else
+				{
+					result += pending_space;
+					line_width += pending_space_width;
+				}
+				pending_space.clear();
+				pending_space_width = 0;
+
+				while (index < word_end)
+				{
+					wchar_t word_character = text.get((int32_t)index);
+					Dim character_width = font.char_size(word_character).width_q6();
+					if (line_width > 0 && (uint64_t)line_width + character_width > max_width_q6)
+					{
+						result += L'\n';
+						line_width = 0;
+					}
+					result += word_character;
+					line_width += character_width;
+					index++;
+				}
+			}
+		}
+		result += pending_space;
+	}
+	else
+	{
+		result = text;
+	}
+	return result;
+}
+
 /** Process a normal (non-newline) character: track cursor position and advance the line width */
 void TextBox::process_character(uint32_t i, uint32_t cursor_pos, LineInfo & info, Dim & line_width, const Size & char_size)
 {

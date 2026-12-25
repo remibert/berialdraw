@@ -1,8 +1,6 @@
 #include "berialdraw_imp.hpp"
 using namespace berialdraw;
 
-static String empty_string;
-
 static bool has_other_focusable_widget(Widget * current, Widget * excluded)
 {
 	bool result = false;
@@ -368,7 +366,7 @@ void WidgetStyle::inherited_focus_color(bool v)
 /** Get the style string (empty string if not set) */
 const String & WidgetStyle::style() const
 {
-	return m_style ? *m_style : empty_string;
+	return m_style ? *m_style : String::empty;
 }
 
 /** Set the style string (creates String instance if needed) */

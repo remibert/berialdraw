@@ -5,24 +5,40 @@
 		"margin" : {"top":20,"left":22,"bottom":12,"right":22},
 		"children" :
 		[
-			# Primary message, typically a short question or status.
 			{
-				"type"        : "label",
-				"id"          : 7101,
-				"text_color"  : 0x00000019, # LABEL_TEXT_COLOR
-				"font_size"   : {"width":20,"height":22},
-				"text_align"  : "left",
-				"size_policy" : "enlarge-width"
-			},
-			# Optional explanatory text shown below the primary message.
-			{
-				"type"        : "label",
-				"id"          : 7102,
-				"text_color"  : 0x00000019, # LABEL_TEXT_COLOR
-				"font_size"   : {"width":16,"height":18},
-				"text_align"  : "left",
-				"size_policy" : "enlarge-width",
-				"collapsed"   : True
+				# Scroll the message body when long content reaches the screen height limit.
+				"type"            : "scroll_view",
+				"scroll_direction" : "vertical",
+				"size_policy"     : "enlarge-all",
+				"children"        :
+				[
+					{
+						"type"         : "column",
+						"size_policy"  : "enlarge-width",
+						"children"     :
+						[
+							# Primary message, typically a short question or status.
+							{
+								"type"        : "label",
+								"id"          : 7101,
+								"text_color"  : 0x00000019, # LABEL_TEXT_COLOR
+								"font_size"   : {"width":20,"height":22},
+								"text_align"  : "left",
+								"size_policy" : "enlarge-width"
+							},
+							# Optional explanatory text shown below the primary message.
+							{
+								"type"        : "label",
+								"id"          : 7102,
+								"text_color"  : 0x00000019, # LABEL_TEXT_COLOR
+								"font_size"   : {"width":16,"height":18},
+								"text_align"  : "left",
+								"size_policy" : "enlarge-width",
+								"collapsed"   : True
+							}
+						]
+					}
+				]
 			}
 		]
 	}

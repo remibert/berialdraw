@@ -25,6 +25,9 @@
     <Filter Include="test\widget">
       <UniqueIdentifier>{D0E1F2A3-B4C5-6789-3456-890123456789}</UniqueIdentifier>
     </Filter>
+    <Filter Include="test\dialog">
+      <UniqueIdentifier>{fc267acd-5101-4501-b675-bf6ea03c7fe3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="main">
       <UniqueIdentifier>{B2C3D4E5-F6A7-8901-BCDE-F12345678901}</UniqueIdentifier>
     </Filter>
@@ -147,11 +150,20 @@
     <ClCompile Include="..\..\test\widget\checkbox_test.cpp">
       <Filter>test\widget</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\test\widget\file_dialog_test.cpp">
-      <Filter>test\widget</Filter>
+    <ClCompile Include="..\..\test\dialog\file_dialog_test.cpp">
+      <Filter>test\dialog</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\test\widget\directory_dialog_test.cpp">
-      <Filter>test\widget</Filter>
+    <ClCompile Include="..\..\test\dialog\directory_dialog_test.cpp">
+      <Filter>test\dialog</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\test\dialog\message_box_dialog_test.cpp">
+      <Filter>test\dialog</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\test\dialog\text_input_dialog_test.cpp">
+      <Filter>test\dialog</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\test\dialog\dialog_base_test.cpp">
+      <Filter>test\dialog</Filter>
     </ClCompile>
     <ClCompile Include="..\..\test\widget\tree_file_test.cpp">
       <Filter>test\widget</Filter>

@@ -37,8 +37,7 @@ void TextInputDialog::prompt(const String& text)
 // Return the input prompt.
 const String& TextInputDialog::prompt() const
 {
-	static const String empty;
-	return m_prompt ? m_prompt->text() : empty;
+	return m_prompt ? m_prompt->text() : String::empty;
 }
 
 // Set the editor text.
@@ -53,8 +52,7 @@ void TextInputDialog::text(const String& text)
 // Return the editor text.
 const String& TextInputDialog::text() const
 {
-	static const String empty;
-	return m_edit ? m_edit->input() : empty;
+	return m_edit ? m_edit->input() : String::empty;
 }
 
 // Set the editor's maximum length.

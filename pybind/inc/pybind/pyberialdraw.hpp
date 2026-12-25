@@ -580,7 +580,6 @@ void bind_file_dialog_event(pybind11::module_& m);
 void bind_directory_dialog_event(pybind11::module_& m);
 void bind_message_box_dialog_event(pybind11::module_& m);
 void bind_text_input_dialog_event(pybind11::module_& m);
-void bind_file_system_dialog(pybind11::module_& m);
 void bind_event_managers(pybind11::module_& m);
 void bind_notifier(pybind11::module_& m);
 
@@ -591,7 +590,6 @@ void bind_tab(pybind11::module_& m);
 void bind_tab_view(pybind11::module_& m);
 void bind_label(pybind11::module_& m);
 void bind_window(pybind11::module_& m);
-void bind_dialog_base(pybind11::module_& m);
 void bind_canvas(pybind11::module& m);
 void bind_entry(pybind11::module_& m);
 void bind_edit(pybind11::module_& m);
@@ -606,10 +604,6 @@ void bind_radio(pybind11::module_& m);
 void bind_grid(pybind11::module_& m);
 void bind_pane(pybind11::module_& m);
 void bind_popup(pybind11::module_& m);
-void bind_file_dialog(pybind11::module_& m);
-void bind_directory_dialog(pybind11::module_& m);
-void bind_message_box_dialog(pybind11::module_& m);
-void bind_text_input_dialog(pybind11::module_& m);
 void bind_scrollable_content(pybind11::module_& m);
 void bind_scroll_view(pybind11::module_& m);
 void bind_table_view(pybind11::module_& m);
@@ -625,4 +619,13 @@ void bind_keyboard(pybind11::module_& m);
 void bind_desktop(pybind11::module_& m);
 void bind_timer(pybind11::module_& m);
 void bind_uimanager(pybind11::module_& m);
+
+// Dialog bindings
+void bind_dialog_base(pybind11::module_& m);
+void bind_file_system_dialog(pybind11::module_& m);
+void bind_file_dialog(pybind11::module_& m);
+void bind_directory_dialog(pybind11::module_& m);
+void bind_message_box_dialog(pybind11::module_& m);
+void bind_text_input_dialog(pybind11::module_& m);
+
 void redirect_print();

@@ -19,10 +19,13 @@ namespace berialdraw
 		// Disable window shadows for regular test snapshots.
 		Window::test_shadows(false);
 
-		// FileDialog::test();
-		Window::test();
+
+		Widget::test();
+		test_dialog();
+		
 
 		test_widget();
+		test_dialog();
 		test_samples();
 #endif
 	}
@@ -41,9 +44,7 @@ namespace berialdraw
 			Checkbox::test();
 			Column::test();
 			Combo::test();
-			DirectoryDialog::test();
 			Edit::test();
-			FileDialog::test();
 			Grid::test();
 			Icon::test();
 			Label::test();
@@ -92,6 +93,24 @@ namespace berialdraw
 		}
 #endif
 	}
+
+	void test_dialog()
+	{
+#if defined(_DEBUG) && defined(ALL_TESTS)
+		static bool done = false;
+		if (done == false)
+		{
+			MemoryLeakLog
+			done = true;
+			DialogBase::test();
+			TextInputDialog::test();
+			MessageBoxDialog::test();
+			DirectoryDialog::test();
+			FileDialog::test();
+		}
+#endif
+	}
+
 	void test_samples()
 	{
 #if defined(_DEBUG) && defined(ALL_TESTS)

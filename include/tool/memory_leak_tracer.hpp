@@ -135,9 +135,7 @@ namespace berialdraw
 	#include <intrin.h>
 	#define breakpoint() __debugbreak()
 #elif defined(__APPLE__)
-	#include <signal.h>
-	#include <unistd.h>
-	#define breakpoint() raise(SIGSTOP); kill(getpid(), SIGCONT);
+	#define breakpoint() __builtin_debugtrap()
 #elif defined(__GNUC__) || defined(__clang__)
 	#include <signal.h>
 	#define breakpoint() raise(SIGTRAP)

@@ -125,9 +125,23 @@ void DirectoryDialog::test2()
 	}
 	assert(created_item != nullptr);
 	dialog.m_file_grid->select(created_item);
+	dialog.accept();
 	UIManager::notifier()->dispatch();
-	assert(dialog.m_current_directory == home);
+	assert(receiver.accepted());
+	assert(receiver.path() == created_path);
 	assert(dialog.m_selection_directory == created_path);
+	assert(dialog.show());
+	assert(dialog.m_current_directory == home);
+	TreeItem* reopened_created_item = nullptr;
+	visible_items = dialog.m_file_grid->visible_items();
+	for (uint32_t item_index = 0; item_index < visible_items.size() && !reopened_created_item; item_index++)
+	{
+		if (visible_items[(int32_t)item_index]->text() == created_name)
+		{
+			reopened_created_item = visible_items[(int32_t)item_index];
+		}
+	}
+	assert(reopened_created_item != nullptr);
 
 	auto focus_directory_item = [&dialog](TreeItem* target)
 	{
@@ -149,9 +163,9 @@ void DirectoryDialog::test2()
 		assert(dialog.m_file_grid->focused_item() == target);
 	};
 
-	focus_directory_item(created_item);
+	focus_directory_item(reopened_created_item);
 	assert(dialog.m_current_directory == home);
-	UIManager::notifier()->push_event(new TreeActivationEvent(created_item->node_id(), dialog.m_file_grid));
+	UIManager::notifier()->push_event(new TreeActivationEvent(reopened_created_item->node_id(), dialog.m_file_grid));
 	UIManager::notifier()->dispatch();
 	assert(dialog.m_current_directory == created_path);
 
@@ -216,7 +230,7 @@ void DirectoryDialog::test3()
 	DirectoryDialog dialog(&owner);
 	dialog.initial_directory(root_path);
 	assert(dialog.show());
-	UIManager::desktop()->dispatch();
+	UIManager::desktop()->dispatch("$(ui.tests)/out/directory_dialog_1.svg");
 
 	TreeItem* child_item = nullptr;
 	Vector<TreeItem*> visible_items = dialog.m_file_grid->visible_items();
@@ -236,6 +250,9 @@ void DirectoryDialog::test3()
 	assert(dialog.m_file_grid->collapsed_icon().size() > 0);
 
 	dialog.m_file_grid->select(child_item);
+	UIManager::notifier()->dispatch();
+	UIManager::notifier()->dispatch();
+	UIManager::notifier()->dispatch();
 	UIManager::notifier()->dispatch();
 	assert(dialog.m_current_directory == root_path);
 	assert(dialog.m_selection_directory == child_path);

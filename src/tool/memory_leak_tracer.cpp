@@ -490,6 +490,7 @@ void MemoryLeakTracer::free(void* ptr) noexcept
 void * MemoryLeakTracer::alloc(std::size_t size)
 {
 	MemHeader* header = 0;
+	bool hit_break = false;
 	if (size > 0)
 	{
 		const bool mutex_locked = MemoryLeakTracer::m_started;
@@ -564,13 +565,19 @@ void * MemoryLeakTracer::alloc(std::size_t size)
 					// If block id is searched
 					if (header->id == MemoryLeakTracer::m_break_at)
 					{
-						breakpoint();
+						hit_break = true;
 					}
 				}
 			}
 		}
 		header++;
 		if (mutex_locked) m_mutex.unlock();
+	}
+
+	// Trap outside the lock: other threads allocate too and would deadlock
+	if (hit_break)
+	{
+		breakpoint();
 	}
 	return header;
 }
@@ -580,6 +587,7 @@ void MemoryLeakTracer::unalloc(void* ptr) noexcept
 {
 	if (ptr)
 	{
+		bool corrupted = false;
 		if (MemoryLeakTracer::m_started) m_mutex.lock();
 		MemHeader * header = (MemHeader*)ptr;
 		header--;
@@ -600,7 +608,7 @@ void MemoryLeakTracer::unalloc(void* ptr) noexcept
 		    ((char*)header)[alloc_size+3] != ']')
 		{
 			// Memory corrupted
-			breakpoint();
+			corrupted = true;
 		}
 
 		// If analysis started
@@ -612,7 +620,7 @@ void MemoryLeakTracer::unalloc(void* ptr) noexcept
 				// If block id is searched
 				if (header->id == MemoryLeakTracer::m_break_at)
 				{
-					breakpoint();
+					corrupted = true;
 				}
 
 				// Decrease counters
@@ -645,6 +653,12 @@ void MemoryLeakTracer::unalloc(void* ptr) noexcept
 		}
 		std::free(header);
 		if (MemoryLeakTracer::m_started) m_mutex.unlock();
+
+		// Trap outside the lock: other threads allocate too and would deadlock
+		if (corrupted)
+		{
+			breakpoint();
+		}
 	}
 }
 

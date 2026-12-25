@@ -1,0 +1,123 @@
+#include "berialdraw_imp.hpp"
+
+using namespace berialdraw;
+
+#ifdef _DEBUG
+namespace
+{
+	class MessageBoxDialogTestReceiver
+	{
+	public:
+		void on_result(Widget* widget, const MessageBoxDialogEvent& event)
+		{
+			(void)widget;
+			m_count++;
+			m_result = event.result();
+			m_source = event.widget();
+		}
+
+		uint32_t count() const { return m_count; }
+		MessageBoxResult result() const { return m_result; }
+		Widget* source() const { return m_source; }
+
+	private:
+		uint32_t m_count = 0;
+		MessageBoxResult m_result = MessageBoxResult::CANCELLED;
+		Widget* m_source = nullptr;
+	};
+}
+
+// Verify the message and details properties.
+void MessageBoxDialog::test1()
+{
+	MemoryLeakLog
+	Window owner;
+	MessageBoxDialog dialog(&owner);
+
+	assert(dialog.message().size() == 0);
+	assert(dialog.details().size() == 0);
+	dialog.message("Continue with this operation?");
+	dialog.details("The operation can be reversed later.");
+	assert(dialog.message() == "Continue with this operation?");
+	assert(dialog.details() == "The operation can be reversed later.");
+
+	Widget* details = dialog.search(7102);
+	assert(details != nullptr);
+	assert(details->collapsed() == false);
+	dialog.details("");
+	assert(dialog.details().size() == 0);
+	assert(details->collapsed());
+}
+
+// Verify accepted and cancelled results are sent to the owner.
+void MessageBoxDialog::test2()
+{
+	MemoryLeakLog
+	MessageBoxDialogTestReceiver receiver;
+	Window owner;
+	owner.size(480, 480);
+	MessageBoxDialog dialog(&owner);
+	owner.bind(&receiver, &MessageBoxDialogTestReceiver::on_result);
+	dialog.message("Continue with this operation?");
+	dialog.details("The operation can be reversed later.");
+
+	assert(dialog.show());
+	UIManager::desktop()->dispatch("$(ui.tests)/out/message_box_dialog_1.svg");
+	dialog.accept();
+	UIManager::notifier()->dispatch();
+	assert(receiver.count() == 1);
+	assert(receiver.result() == MessageBoxResult::ACCEPTED);
+	assert(receiver.source() == &owner);
+	assert(dialog.accepted());
+
+	assert(dialog.show());
+	UIManager::desktop()->dispatch();
+	dialog.cancel();
+	UIManager::notifier()->dispatch();
+	assert(receiver.count() == 2);
+	assert(receiver.result() == MessageBoxResult::CANCELLED);
+	assert(receiver.source() == &owner);
+	assert(dialog.accepted() == false);
+}
+
+// Verify Retry keeps the dialog open and Other closes it as accepted.
+void MessageBoxDialog::test3()
+{
+	MemoryLeakLog
+	MessageBoxDialogTestReceiver receiver;
+	Window owner;
+	owner.size(480, 480);
+	MessageBoxDialog dialog(&owner);
+	owner.bind(&receiver, &MessageBoxDialogTestReceiver::on_result);
+
+	assert(dialog.show());
+	UIManager::desktop()->dispatch();
+	dialog.retry();
+	UIManager::notifier()->dispatch();
+	assert(receiver.count() == 1);
+	assert(receiver.result() == MessageBoxResult::RETRY);
+	assert(dialog.m_visible);
+
+	dialog.other();
+	UIManager::notifier()->dispatch();
+	assert(receiver.count() == 2);
+	assert(receiver.result() == MessageBoxResult::OTHER);
+	assert(receiver.source() == &owner);
+	assert(dialog.m_visible == false);
+	assert(dialog.accepted());
+}
+
+// Run all MessageBoxDialog tests once.
+void MessageBoxDialog::test()
+{
+	static bool done = false;
+	if (!done)
+	{
+		MemoryLeakLog
+		done = true;
+		test3();
+		test2();
+		test1();
+	}
+}
+#endif

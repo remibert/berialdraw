@@ -1488,37 +1488,37 @@
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">berialdraw_imp.hpp</PrecompiledHeaderFile>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Release|x64'">berialdraw_imp.hpp</PrecompiledHeaderFile>
     </ClCompile>
-    <ClCompile Include="..\..\src\widget\file_dialog.cpp">
+    <ClCompile Include="..\..\src\dialog\file_dialog.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Use</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Use</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">berialdraw_imp.hpp</PrecompiledHeaderFile>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Release|x64'">berialdraw_imp.hpp</PrecompiledHeaderFile>
     </ClCompile>
-    <ClCompile Include="..\..\src\widget\file_system_dialog.cpp">
+    <ClCompile Include="..\..\src\dialog\file_system_dialog.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Use</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Use</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">berialdraw_imp.hpp</PrecompiledHeaderFile>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Release|x64'">berialdraw_imp.hpp</PrecompiledHeaderFile>
     </ClCompile>
-    <ClCompile Include="..\..\src\widget\directory_dialog.cpp">
+    <ClCompile Include="..\..\src\dialog\directory_dialog.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Use</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Use</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">berialdraw_imp.hpp</PrecompiledHeaderFile>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Release|x64'">berialdraw_imp.hpp</PrecompiledHeaderFile>
     </ClCompile>
-    <ClCompile Include="..\..\src\widget\dialog_base.cpp">
+    <ClCompile Include="..\..\src\dialog\dialog_base.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Use</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Use</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">berialdraw_imp.hpp</PrecompiledHeaderFile>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Release|x64'">berialdraw_imp.hpp</PrecompiledHeaderFile>
     </ClCompile>
-    <ClCompile Include="..\..\src\widget\message_box_dialog.cpp">
+    <ClCompile Include="..\..\src\dialog\message_box_dialog.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Use</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Use</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">berialdraw_imp.hpp</PrecompiledHeaderFile>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Release|x64'">berialdraw_imp.hpp</PrecompiledHeaderFile>
     </ClCompile>
-    <ClCompile Include="..\..\src\widget\text_input_dialog.cpp">
+    <ClCompile Include="..\..\src\dialog\text_input_dialog.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Use</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Use</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">berialdraw_imp.hpp</PrecompiledHeaderFile>
@@ -1994,12 +1994,12 @@
     <ClInclude Include="..\..\include\widget\table_view.hpp" />
     <ClInclude Include="..\..\include\widget\tree_grid.hpp" />
     <ClInclude Include="..\..\include\widget\tree_file.hpp" />
-    <ClInclude Include="..\..\include\widget\file_system_dialog.hpp" />
-    <ClInclude Include="..\..\include\widget\dialog_base.hpp" />
-    <ClInclude Include="..\..\include\widget\message_box_dialog.hpp" />
-    <ClInclude Include="..\..\include\widget\text_input_dialog.hpp" />
-    <ClInclude Include="..\..\include\widget\file_dialog.hpp" />
-    <ClInclude Include="..\..\include\widget\directory_dialog.hpp" />
+    <ClInclude Include="..\..\include\dialog\file_system_dialog.hpp" />
+    <ClInclude Include="..\..\include\dialog\dialog_base.hpp" />
+    <ClInclude Include="..\..\include\dialog\message_box_dialog.hpp" />
+    <ClInclude Include="..\..\include\dialog\text_input_dialog.hpp" />
+    <ClInclude Include="..\..\include\dialog\file_dialog.hpp" />
+    <ClInclude Include="..\..\include\dialog\directory_dialog.hpp" />
     <ClInclude Include="..\..\include\widget\tree_item.hpp" />
     <ClInclude Include="..\..\include\widget\table_layout.hpp" />
     <ClInclude Include="..\..\include\widget\calendar.hpp" />

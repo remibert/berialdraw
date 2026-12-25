@@ -49,6 +49,9 @@ namespace berialdraw
 			uint32_t sel_start, uint32_t sel_end, Align text_align, bool text_changed = true,
 			const Size * path_size_override = 0);
 
+		/** Wrap plain text to a maximum line width using the specified font metrics. */
+		static String wrap(Font & font, const String & text, Dim max_width_q6);
+
 		/** Get the cursor position according to the click location */
 		uint32_t cursor_position(const Point & click_location, const Area & text_area, const Point & text_shift,  Font & font, const String & text, Align text_align);
 

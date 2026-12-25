@@ -66,7 +66,7 @@ void FileSystemDialog::bind_common_widgets(const char* entry_column_title_id, co
 // Check the common style-owned browser controls.
 bool FileSystemDialog::common_widgets_ready() const
 {
-	return common_shell_ready() && m_path_edit && m_location_grid && m_file_grid && m_hidden_files_checkbox;
+	return common_shell_ready() && m_path_edit && m_location_grid && m_file_grid;
 }
 
 // Set the initial directory, navigating immediately if the picker is open.

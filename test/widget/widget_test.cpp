@@ -28,7 +28,8 @@ void Widget::test1()
 	assert(dynamic_cast<Button*>(widget_tree->search(104)) != nullptr);
 	UIManager::desktop()->dispatch("$(ui.tests)/out/widget1.svg");
 
-	Column* layout_root = new Column(&window);
+	Window layout_window;
+	Column* layout_root = new Column(&layout_window);
 	Label* first_label = new Label(layout_root);
 	Label* optional_label = new Label(layout_root);
 	Label* last_label = new Label(layout_root);
@@ -36,17 +37,17 @@ void Widget::test1()
 	optional_label->text("Optional");
 	last_label->text("Last");
 	UIManager::desktop()->dispatch();
-	assert(last_label->column() == 2);
+	assert(last_label->row() == 2);
 	optional_label->hidden(true);
 	UIManager::desktop()->dispatch();
-	assert(last_label->column() == 2);
+	assert(last_label->row() == 2);
 	optional_label->hidden(false);
 	optional_label->collapsed(true);
 	UIManager::desktop()->dispatch();
-	assert(last_label->column() == 1);
+	assert(last_label->row() == 1);
 	optional_label->collapsed(false);
 	UIManager::desktop()->dispatch();
-	assert(last_label->column() == 2);
+	assert(last_label->row() == 2);
 
 	Grid explicit_grid(nullptr);
 	Label* collapsed_cell = new Label(&explicit_grid);

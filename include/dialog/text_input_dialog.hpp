@@ -1,5 +1,5 @@
 #pragma once
-#include "widget/dialog_base.hpp"
+#include "dialog/dialog_base.hpp"
 namespace berialdraw
 {
 	class Edit;
@@ -33,6 +33,14 @@ namespace berialdraw
 		void cancel() override;
 
 	/// @cond DOXYGEN_IGNORE
+#ifdef _DEBUG
+		/** Run TextInputDialog unit tests. */
+		static void test();
+		static void test1();
+		static void test2();
+		static void test3();
+#endif
+
 	private:
 		Label* m_prompt = nullptr;
 		Edit* m_edit = nullptr;

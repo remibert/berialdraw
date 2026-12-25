@@ -36,6 +36,9 @@
     <Filter Include="pybind\widget">
       <UniqueIdentifier>{95fbee52-3a0b-4ee9-b699-fe96bfd974c3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="pybind\dialog">
+      <UniqueIdentifier>{b3f53dc0-5134-4a2d-b1ab-f58070fa2202}</UniqueIdentifier>
+    </Filter>
     <Filter Include="pybind\font">
       <UniqueIdentifier>{4b101bdb-3c73-4a25-b35b-6a41da1397eb}</UniqueIdentifier>
     </Filter>
@@ -86,14 +89,23 @@
     <ClCompile Include="..\..\pybind\src\pybind\widget\popup.cpp">
       <Filter>pybind\widget</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\pybind\src\pybind\widget\file_dialog.cpp">
-      <Filter>pybind\widget</Filter>
+    <ClCompile Include="..\..\pybind\src\pybind\dialog\file_dialog.cpp">
+      <Filter>pybind\dialog</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\pybind\src\pybind\widget\directory_dialog.cpp">
-      <Filter>pybind\widget</Filter>
+    <ClCompile Include="..\..\pybind\src\pybind\dialog\directory_dialog.cpp">
+      <Filter>pybind\dialog</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\pybind\src\pybind\widget\file_system_dialog.cpp">
-      <Filter>pybind\widget</Filter>
+    <ClCompile Include="..\..\pybind\src\pybind\dialog\file_system_dialog.cpp">
+      <Filter>pybind\dialog</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\dialog\dialog_base.cpp">
+      <Filter>pybind\dialog</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\dialog\message_box_dialog.cpp">
+      <Filter>pybind\dialog</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\dialog\text_input_dialog.cpp">
+      <Filter>pybind\dialog</Filter>
     </ClCompile>
     <ClCompile Include="..\..\pybind\src\pybind\widget\progress_bar.cpp">
       <Filter>pybind\widget</Filter>

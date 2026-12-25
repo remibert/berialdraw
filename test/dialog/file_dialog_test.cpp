@@ -172,7 +172,7 @@ void FileDialog::test4()
 	FileDialog dialog(&owner);
 	dialog.initial_directory(initial_directory);
 	assert(dialog.show());
-	UIManager::desktop()->dispatch();
+	UIManager::desktop()->dispatch("$(ui.tests)/out/file_dialog_1.svg");
 
 	// Updating the initial directory while visible must navigate immediately.
 	dialog.initial_directory(parent_directory);

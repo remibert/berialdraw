@@ -136,8 +136,6 @@ PYBIND11_MODULE(pyberialdraw, m) {
     bind_tab_view(m);
     bind_label(m);
     bind_window(m);
-    bind_dialog_base(m);
-    bind_file_system_dialog(m);
     bind_canvas(m);
     bind_entry(m);
     bind_edit(m);
@@ -152,10 +150,6 @@ PYBIND11_MODULE(pyberialdraw, m) {
     bind_grid(m);
     bind_pane(m);
     bind_popup(m);
-    bind_file_dialog(m);
-    bind_directory_dialog(m);
-    bind_message_box_dialog(m);
-    bind_text_input_dialog(m);
     bind_scrollable_content(m);
     bind_scroll_view(m);
     bind_table_view(m);
@@ -170,6 +164,14 @@ PYBIND11_MODULE(pyberialdraw, m) {
     bind_keyboard(m);
     bind_desktop(m);
     bind_timer(m);
+
+    // Bind dialog classes after their Window and DialogBase dependencies.
+    bind_dialog_base(m);
+    bind_file_system_dialog(m);
+    bind_file_dialog(m);
+    bind_directory_dialog(m);
+    bind_message_box_dialog(m);
+    bind_text_input_dialog(m);
     bind_uimanager(m);
     
     // Register atexit handler to automatically call UIManager.deinit() on exit
