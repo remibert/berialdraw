@@ -165,6 +165,12 @@
     <ClCompile Include="..\..\test\dialog\dialog_base_test.cpp">
       <Filter>test\dialog</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\test\dialog\menu_dialog_base_test.cpp">
+      <Filter>test\dialog</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\test\dialog\menu_dialog_test.cpp">
+      <Filter>test\dialog</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\test\widget\tree_file_test.cpp">
       <Filter>test\widget</Filter>
     </ClCompile>

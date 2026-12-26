@@ -26,10 +26,9 @@ namespace
 
 // Create the shared dialog shell and load its concrete content layout.
 DialogBase::DialogBase(Window* owner, const char* style_name, const char* title_id) :
-	Window(),
-	m_owner(owner)
+	OverlayBase(owner)
 {
-	m_classname = "dialog";
+	m_classname = StyleNames::TYPE_DIALOG;
 	UIManager::styles()->apply(this, (CommonStyle*)this);
 	UIManager::styles()->apply(this, (WidgetStyle*)this);
 	UIManager::styles()->apply_widget_layout(this);
@@ -82,7 +81,6 @@ DialogBase::DialogBase(Window* owner, const char* style_name, const char* title_
 	bind(this, &DialogBase::on_key);
 	position(0, 0);
 	size(0, 0);
-	Window::back();
 }
 
 // Destroy the shared dialog shell.
@@ -97,11 +95,11 @@ bool DialogBase::show()
 	if (m_owner && common_shell_ready())
 	{
 		m_accepted = false;
-		m_visible = true;
-		Window::front();
-		UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
-		focus_to(m_accept_button);
-		result = true;
+		result = OverlayBase::show();
+		if (result)
+		{
+			focus_to(m_accept_button);
+		}
 	}
 	return result;
 }
@@ -109,16 +107,7 @@ bool DialogBase::show()
 // Hide the dialog and restore its owner to the front.
 void DialogBase::close()
 {
-	if (m_visible)
-	{
-		m_visible = false;
-		UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
-		Window::back();
-		if (m_owner)
-		{
-			m_owner->front();
-		}
-	}
+	OverlayBase::close();
 }
 
 // Accept the dialog and close its current session.
@@ -186,20 +175,13 @@ bool DialogBase::title_visible() const
 // Enable or disable modal input blocking outside the dialog panel.
 void DialogBase::modal(bool enabled)
 {
-	if (m_modal != enabled)
-	{
-		m_modal = enabled;
-	}
+	OverlayBase::modal(enabled);
 }
 
 // Use a screen-sized panel or the configured compact panel size.
 void DialogBase::full_screen(bool enabled)
 {
-	if (m_full_screen != enabled)
-	{
-		m_full_screen = enabled;
-		UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
-	}
+	OverlayBase::full_screen(enabled);
 }
 
 // Enable or disable the themed window shadow.
@@ -371,17 +353,6 @@ void DialogBase::place()
 		position(0, 0);
 	}
 	Window::place();
-}
-
-// Capture pointer input outside a modal dialog without painting over windows behind it.
-Widget* DialogBase::hovered(const Region& parent_region, const Point& position)
-{
-	Widget* result = Window::hovered(parent_region, position);
-	if (!result && m_visible && m_modal && parent_region.is_inside(position) == Overlap::OUT)
-	{
-		result = this;
-	}
-	return result;
 }
 
 // Check the shell controls loaded from dialog.sty.

@@ -51,6 +51,10 @@ public:
 			Label * label = new Label(column);
 			label->text(index < 3 ? labels[index] : "Bottom"); // Sets the label text
 			label->margin(5); // Adds a margin around the label
+			if (index < 3)
+			{
+				m_counter_labels[index] = label;
+			}
 
 			// Add a button inside the column
 			Button * button = new Button(column);
@@ -61,9 +65,28 @@ public:
 			window->bind(this, &SampleWindow::on_window_click);
 			bind_drag_handlers(window);
 		}
+
+		m_timer = new Timer(&m_windows[1]);
+		m_timer->interval(1000);
+		m_timer->recurring(true);
+		m_timer->bind(this, &SampleWindow::on_timer);
+		m_timer->start();
 	}
 
 protected:
+	// Increment all overlapping window labels once per timer period.
+	void on_timer(Widget * widget, const TimerEvent & event)
+	{
+		(void)widget;
+		for (uint32_t index = 0; index < 3; index++)
+		{
+			m_counters[index] += event.elapsed_ticks();
+			String text;
+			text.print("%u", (unsigned int)m_counters[index]);
+			m_counter_labels[index]->text(text);
+		}
+	}
+
 	// Bind touch handling to a widget and all of its descendants
 	void bind_drag_handlers(Widget * widget)
 	{
@@ -144,6 +167,9 @@ protected:
 	}
 
 	Window m_windows[4]; // Three overlapping windows and one bottom-aligned window
+	Timer * m_timer = 0; // Timer that updates the overlapping window labels
+	Label * m_counter_labels[3] = { 0, 0, 0 }; // Labels displaying elapsed seconds
+	uint32_t m_counters[3] = { 1, 2, 3 }; // Incrementing values for the three windows
 	Window * m_drag_window = 0; // Window currently being dragged
 	Point m_last_touch_position; // Last pointer position during dragging
 	Point m_drag_window_position; // Current window position during dragging

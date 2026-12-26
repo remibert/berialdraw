@@ -1,7 +1,7 @@
 #pragma once
 namespace berialdraw
 {
-	/** Dialog box to display a menu with a list of icons, a title and a button to cancel */
+	/** Shared helper window used by interactive widget samples. */
 	class Dialog
 	{
 	public:
@@ -11,30 +11,29 @@ namespace berialdraw
 			PLAIN
 		};
 
-		/** Create dialog */
-		Dialog(ContentMode content_mode = ContentMode::SCROLLABLE);
+		/** Create a sample window with scrollable or plain content. */
+		explicit Dialog(ContentMode content_mode = ContentMode::SCROLLABLE);
 
-		/** Add title menu */
-		void title(const String & title);
+		/** Add a title to the sample header. */
+		void title(const String& title);
 
-		/** Add close button */
-		void add_back_button(const String & text);
+		/** Add a button that exits the sample loop. */
+		void add_back_button(const String& text);
 
-		/** Execute dialog menu and return the string selected */
-		const String & exec();
-	
+		/** Run the sample event loop and return its selected value. */
+		const String& exec();
 	protected:
-		/** Callback on click on menu item */
-		void on_menu_quit(Widget * widget, const ClickEvent & evt);
+		/** Stop the sample loop when the Back button is clicked. */
+		void on_menu_quit(Widget* widget, const ClickEvent& event);
 
-		/** Return next resolved palette color */
+		/** Return the next color from the active palette. */
 		uint32_t next_backcolor();
 
-		Window   m_window;
-		String   m_selected;
-		Pane   * m_header = 0;
-		Widget * m_main_layout = 0;
-		Widget * m_content = 0;
+		Window m_window;
+		String m_selected;
+		Pane* m_header = nullptr;
+		Widget* m_main_layout = nullptr;
+		Widget* m_content = nullptr;
 		uint32_t m_backcolor = Color::FIRST_PALETTE_COLOR;
 	};
 }

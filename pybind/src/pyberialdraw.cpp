@@ -124,6 +124,7 @@ PYBIND11_MODULE(pyberialdraw, m) {
     bind_calendar_event(m);
     bind_file_dialog_event(m);
     bind_directory_dialog_event(m);
+    bind_menu_dialog_event(m);
     bind_message_box_dialog_event(m);
     bind_text_input_dialog_event(m);
     bind_event_managers(m);
@@ -165,7 +166,10 @@ PYBIND11_MODULE(pyberialdraw, m) {
     bind_desktop(m);
     bind_timer(m);
 
-    // Bind dialog classes after their Window and DialogBase dependencies.
+    // Bind dialog classes after their Window and overlay dependencies.
+    bind_overlay_base(m);
+    bind_menu_dialog_base(m);
+    bind_menu_dialog(m);
     bind_dialog_base(m);
     bind_file_system_dialog(m);
     bind_file_dialog(m);

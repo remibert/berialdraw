@@ -3,6 +3,7 @@
 using namespace berialdraw;
 
 // Create a supported child widget from its serialized type.
+// Top-level windows and dialogs are intentionally excluded: they require a Window owner and are not child widgets.
 static Widget * create_child_widget(const String & type, Widget * parent)
 {
 	Widget * result = nullptr;

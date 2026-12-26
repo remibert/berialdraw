@@ -808,8 +808,15 @@ void Notifier::push_event(Event * evt)
 		// If a space in events list
 		if (m_events.size() < 128)
 		{
-			// Push the event
-			m_events.push_or_reuse(evt);
+			// Keep events raised during dispatch after the active cursor.
+			if (m_proof != 0)
+			{
+				m_events.push_back(evt);
+			}
+			else
+			{
+				m_events.push_or_reuse(evt);
+			}
 		}
 		// If the space not saturated
 		else if (m_events.size() < 256)
@@ -817,8 +824,15 @@ void Notifier::push_event(Event * evt)
 			// If the event can be ignored
 			if (is_touch_move(evt) == false)
 			{
-				// Push the event
-				m_events.push_or_reuse(evt);
+				// Keep events raised during dispatch after the active cursor.
+				if (m_proof != 0)
+				{
+					m_events.push_back(evt);
+				}
+				else
+				{
+					m_events.push_or_reuse(evt);
+				}
 			}
 			else
 			{

@@ -2,16 +2,13 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="samples">
+    <ClCompile Include="..\..\samples\dialog.cpp">
+      <Filter>samples</Filter>
+    </ClCompile>
       <UniqueIdentifier>{4380c91b-f870-4331-b028-42227519dbd8}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\samples\icon_menu_dialog.cpp">
-      <Filter>samples</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\samples\menu_dialog.cpp">
-      <Filter>samples</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\samples\sample_speedometer.cpp">
       <Filter>samples</Filter>
     </ClCompile>
@@ -66,9 +63,6 @@
     <ClCompile Include="..\..\samples\sample_imp.cpp">
       <Filter>samples</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\samples\dialog.cpp">
-      <Filter>samples</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\samples\sample_theme.cpp">
       <Filter>samples</Filter>
     </ClCompile>
@@ -119,16 +113,10 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\samples\icon_menu_dialog.hpp">
-      <Filter>samples</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\samples\menu_dialog.hpp">
+    <ClInclude Include="..\..\samples\dialog.hpp">
       <Filter>samples</Filter>
     </ClInclude>
     <ClInclude Include="..\..\samples\samples.hpp">
-      <Filter>samples</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\samples\dialog.hpp">
       <Filter>samples</Filter>
     </ClInclude>
   </ItemGroup>

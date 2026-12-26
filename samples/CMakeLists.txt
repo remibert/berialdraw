@@ -3,8 +3,6 @@
 set(SRCS_SAMPLE
 	sample_speedometer.cpp
 	dialog.cpp
-	icon_menu_dialog.cpp
-	menu_dialog.cpp
 	samples.cpp
 	sample_button.cpp
 	sample_column.cpp
@@ -46,6 +44,7 @@ target_compile_definitions(${BD_SAMPLE_LIB} PRIVATE ${COMPILE_DEF})
 target_link_libraries(${BD_SAMPLE_LIB} PRIVATE ${BD_LIB} ${DEVICE_LIBRARIES})
 
 # Unitary test application
+# New test/dialog/*_test.cpp files are included automatically and trigger reconfiguration.
 file(GLOB_RECURSE SRCS_TEST CONFIGURE_DEPENDS ../test/*_test.cpp)
 set(SRCS_TEST_DEBUG)
 foreach(test_source IN LISTS SRCS_TEST)

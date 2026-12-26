@@ -1,11 +1,84 @@
 #include "pybind/pyberialdraw.hpp"
 
+void bind_overlay_base(py::module_& m)
+{
+	py::class_<berialdraw::OverlayBase, berialdraw::Window,
+		std::unique_ptr<berialdraw::OverlayBase, py::nodelete>>(m, "OverlayBase")
+		.def("show", &berialdraw::OverlayBase::show)
+		.def("close", &berialdraw::OverlayBase::close)
+		.def_property("modal",
+			[](const berialdraw::OverlayBase& self) { return self.modal(); },
+			[](berialdraw::OverlayBase& self, bool enabled) { self.modal(enabled); })
+		.def_property("full_screen",
+			[](const berialdraw::OverlayBase& self) { return self.full_screen(); },
+			[](berialdraw::OverlayBase& self, bool enabled) { self.full_screen(enabled); });
+}
+
+void bind_menu_dialog_base(py::module_& m)
+{
+	py::class_<berialdraw::MenuDialogBase, berialdraw::OverlayBase,
+		std::unique_ptr<berialdraw::MenuDialogBase, py::nodelete>>(m, "MenuDialogBase")
+		.def("navigate_back", &berialdraw::MenuDialogBase::navigate_back)
+		.def_property("title",
+			[](const berialdraw::MenuDialogBase& self)
+			{
+				return std::string(self.title().c_str());
+			},
+			[](berialdraw::MenuDialogBase& self, const std::string& value)
+			{
+				self.title(berialdraw::String(value.c_str()));
+			})
+		.def("back_text", [](berialdraw::MenuDialogBase& self, const std::string& value)
+		{
+			self.back_text(berialdraw::String(value.c_str()));
+		});
+}
+
+void bind_menu_dialog_event(py::module_& m)
+{
+	py::enum_<berialdraw::MenuDialogResult>(m, "MenuDialogResult")
+		.value("SELECTED", berialdraw::MenuDialogResult::SELECTED)
+		.value("CANCELLED", berialdraw::MenuDialogResult::CANCELLED);
+
+	py::class_<berialdraw::MenuDialogEvent, berialdraw::Event>(m, "MenuDialogEvent")
+		.def_property_readonly("result", &berialdraw::MenuDialogEvent::result)
+		.def_property_readonly("choice_id", &berialdraw::MenuDialogEvent::choice_id)
+		.def_property_readonly("position", [](const berialdraw::MenuDialogEvent& self)
+		{
+			return self.position();
+		})
+		.def_static("type_id", &berialdraw::MenuDialogEvent::type_id);
+}
+
+void bind_menu_dialog(py::module_& m)
+{
+	py::enum_<berialdraw::MenuPresentation>(m, "MenuPresentation")
+		.value("LIST", berialdraw::MenuPresentation::LIST)
+		.value("ICON_GRID", berialdraw::MenuPresentation::ICON_GRID);
+
+	py::class_<berialdraw::MenuDialog, berialdraw::MenuDialogBase,
+		std::unique_ptr<berialdraw::MenuDialog, py::nodelete>>(m, "MenuDialog")
+		.def(py::init<berialdraw::Window*, berialdraw::MenuPresentation>(),
+			py::arg("owner"), py::arg("presentation") = berialdraw::MenuPresentation::LIST,
+			py::return_value_policy::reference_internal, py::keep_alive<1, 2>())
+		.def("add_choice", [](berialdraw::MenuDialog& self, uint32_t id,
+			const std::string& text, const std::string& icon_filename, uint32_t background_color)
+		{
+			return self.add_choice(id, berialdraw::String(text.c_str()),
+				berialdraw::String(icon_filename.c_str()), background_color);
+		}, py::arg("id"), py::arg("text"), py::arg("icon_filename") = "",
+			py::arg("background_color") = berialdraw::Color::TRANSPARENT,
+			py::return_value_policy::reference_internal)
+		.def("clear_choices", &berialdraw::MenuDialog::clear_choices)
+		.def("choice_widget", &berialdraw::MenuDialog::choice_widget,
+			py::return_value_policy::reference_internal)
+		.def_property_readonly("choice_count", &berialdraw::MenuDialog::choice_count);
+}
+
 void bind_dialog_base(py::module_& m)
 {
-	py::class_<berialdraw::DialogBase, berialdraw::Window,
+	py::class_<berialdraw::DialogBase, berialdraw::OverlayBase,
 		std::unique_ptr<berialdraw::DialogBase, py::nodelete>>(m, "DialogBase")
-		.def("show", &berialdraw::DialogBase::show)
-		.def("close", &berialdraw::DialogBase::close)
 		.def("accept", &berialdraw::DialogBase::accept)
 		.def("cancel", &berialdraw::DialogBase::cancel)
 		.def_property_readonly("accepted", &berialdraw::DialogBase::accepted)
@@ -21,12 +94,6 @@ void bind_dialog_base(py::module_& m)
 		.def_property("title_visible",
 			[](const berialdraw::DialogBase& self) { return self.title_visible(); },
 			[](berialdraw::DialogBase& self, bool visible) { self.title_visible(visible); })
-		.def_property("modal",
-			[](const berialdraw::DialogBase& self) { return self.modal(); },
-			[](berialdraw::DialogBase& self, bool enabled) { self.modal(enabled); })
-		.def_property("full_screen",
-			[](const berialdraw::DialogBase& self) { return self.full_screen(); },
-			[](berialdraw::DialogBase& self, bool enabled) { self.full_screen(enabled); })
 		.def_property("shadow",
 			[](const berialdraw::DialogBase& self) { return self.shadow(); },
 			[](berialdraw::DialogBase& self, bool enabled) { self.shadow(enabled); })

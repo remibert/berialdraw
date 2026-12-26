@@ -20,9 +20,9 @@ namespace berialdraw
 		Window::test_shadows(false);
 
 
-		Widget::test();
 		test_dialog();
 		
+		Widget::test();
 
 		test_widget();
 		test_dialog();
@@ -102,6 +102,8 @@ namespace berialdraw
 		{
 			MemoryLeakLog
 			done = true;
+			MenuDialog::test();
+			MenuDialogBase::test();
 			DialogBase::test();
 			TextInputDialog::test();
 			MessageBoxDialog::test();

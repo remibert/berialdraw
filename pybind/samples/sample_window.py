@@ -12,27 +12,35 @@ class SampleWindow(Dialog):
 		self.window2 = Window()                                # Second sub-window
 		self.window3 = Window()                                # Third sub-window
 		self.bottom_window = Window()                          # Bottom-aligned sub-window
+		self.counter_labels = []
+		self.counters = [1, 2, 3]
 
 		# Configure the first overlapping sub-window
 		self.window1.size = (280, 190)
 		self.window1.position = (40, 70)
-		self._configure_window(self.window1, "1")
+		self.counter_labels.append(self._configure_window(self.window1, "1"))
 
 		# Configure the second overlapping sub-window
 		self.window2.size = (280, 190)
 		self.window2.position = (100, 130)
-		self._configure_window(self.window2, "2")
+		self.counter_labels.append(self._configure_window(self.window2, "2"))
 
 		# Configure the third overlapping sub-window
 		self.window3.size = (280, 190)
 		self.window3.position = (160, 190)
-		self._configure_window(self.window3, "3")
+		self.counter_labels.append(self._configure_window(self.window3, "3"))
 
 		# Configure a window aligned to the bottom and extended to screen width
 		self.bottom_window.size = (100, 90)
 		self.bottom_window.align = Align.ALIGN_BOTTOM
 		self.bottom_window.extend = Extend.EXTEND_WIDTH
 		self._configure_window(self.bottom_window, "Bottom")
+
+		self.timer = Timer(self.window1)
+		self.timer.interval = 1000
+		self.timer.recurring = True
+		self.timer.on_timeout = self._on_timer
+		self.timer.start()
 
 		# Bring any clicked top-level window to the foreground
 		for window in (self.window1, self.window2, self.window3, self.bottom_window):
@@ -55,6 +63,12 @@ class SampleWindow(Dialog):
 		button = Button(column)                                # Adds a button inside the column
 		button.text = "Front"                                  # Sets the button text
 		button.margin = 5                                      # Adds a margin around the button
+		return label
+
+	def _on_timer(self, _widget, event):
+		for index, label in enumerate(self.counter_labels):
+			self.counters[index] += event.elapsed_ticks
+			label.text = str(self.counters[index])
 
 	def _on_window_click(self, widget, _event):
 		window = widget.root                                   # Gets the clicked top-level window
@@ -65,6 +79,7 @@ class SampleWindow(Dialog):
 	def _on_menu_quit(self, widget, event):
 		if isinstance(widget, Button):
 			# These extra top-level windows aren't cleaned up by Dialog.exec()
+			self.timer.stop()
 			UIManager.desktop().remove(self.window1)
 			UIManager.desktop().remove(self.window2)
 			UIManager.desktop().remove(self.window3)

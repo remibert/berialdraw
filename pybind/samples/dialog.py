@@ -1,10 +1,9 @@
-"""Python port of samples/dialog.cpp / dialog.hpp"""
+"""Shared sample dialog used by the Python widget demonstrations."""
 from pyberialdraw import *
 
 
 class Dialog:
-	"""Dialog box to display a menu with a list of icons, a title and a button to cancel"""
-	# Cycle of theme colors, equivalent of Color::FIRST_PALETTE_COLOR..Color::LAST_PALETTE_COLOR
+	"""Simple sample window with a header, content area, and blocking demo loop."""
 	_PALETTE_COLORS = [
 		Color.PALETTE_RED, Color.PALETTE_ORANGE, Color.PALETTE_YELLOW, Color.PALETTE_LIME,
 		Color.PALETTE_GREEN, Color.PALETTE_JADE, Color.PALETTE_CYAN, Color.PALETTE_AZURE,
@@ -15,24 +14,23 @@ class Dialog:
 
 	def __init__(self, scrollable_content=True):
 		self.window = Window()
+		self.main_layout = Column(self.window)
 
-		self.main_layout = Column(self.window)             # Sets up a main layout as a vertical column
-
-		self.header = Pane(self.main_layout)               # Creates a header pane within the main layout
-		self.header.color = Color.HEADER_COLOR             # Sets header background color
-		self.header.size_policy = SizePolicy.SHRINK_HEIGHT # Shrinks header height based on content
+		self.header = Pane(self.main_layout)
+		self.header.color = Color.HEADER_COLOR
+		self.header.size_policy = SizePolicy.SHRINK_HEIGHT
 
 		if scrollable_content:
-			scroll = ScrollView(self.main_layout)              # Adds a scrollable view for menu items
+			scroll = ScrollView(self.main_layout)
 			scroll.scroll_direction = ScrollDirection.SCROLL_VERTICAL
 			self.content = scroll
-			self.content.align = Align.ALIGN_TOP               # Aligns scroll view to the top
+			self.content.align = Align.ALIGN_TOP
 		else:
-			self.content = Column(self.main_layout)            # Adds a non-scrollable content area
+			self.content = Column(self.main_layout)
 			self.content.size_policy = SizePolicy.ENLARGE_ALL
 
 		self.selected = ""
-		self._backcolor_index = 0                            # Hue index for automatic back color of icons
+		self._backcolor_index = 0
 
 	def _next_backcolor(self):
 		color = UIManager.colors().color(self._PALETTE_COLORS[self._backcolor_index])
@@ -41,32 +39,29 @@ class Dialog:
 
 	def _on_menu_quit(self, widget, event):
 		if isinstance(widget, Button):
-			self.selected = "<quit>"                       # Stores the text of the selected button
-			UIManager.desktop().remove(self.window)        # Destroys the window (mirrors C++ Dialog's RAII ~Window)
-		UIManager.desktop().quit()                         # Exits the main loop, closing the dialog
+			self.selected = "<quit>"
+			UIManager.desktop().remove(self.window)
+		UIManager.desktop().quit()
 
 	def title(self, text):
-		"""Add title menu"""
-		label = Label(self.header)                         # Creates a label inside the header pane
-		label.text = text                                  # Sets the title text
-		label.text_color = Color.HEADER_TEXT_COLOR         # Sets text color to white
+		label = Label(self.header)
+		label.text = text
+		label.text_color = Color.HEADER_TEXT_COLOR
 
 	def add_back_button(self, text):
-		"""Add close button"""
-		button = Button(self.header)                       # Creates a button inside the header pane
-		button.text = f"< {text}"                          # Sets button text with a back arrow
-		button.text_color = Color.HEADER_TEXT_COLOR        # Sets text color to white
-		button.text_align = Align.ALIGN_LEFT               # Aligns text to the left
-		button.border_color = Color.TRANSPARENT            # Sets border color to transparent
-		button.color = Color.TRANSPARENT                   # Sets background color to transparent
-		button.thickness = 0                              # Removes border thickness
-		button.align = Align.ALIGN_LEFT                    # Aligns button to the left
-		button.extend = Extend.EXTEND_HEIGHT               # Extends button height to fill available space
-		button.on_click = self._on_menu_quit               # Binds the click event to the quit handler
-		button.focusable = False                           # Remove button focus border
+		button = Button(self.header)
+		button.text = f"< {text}"
+		button.text_color = Color.HEADER_TEXT_COLOR
+		button.text_align = Align.ALIGN_LEFT
+		button.border_color = Color.TRANSPARENT
+		button.color = Color.TRANSPARENT
+		button.thickness = 0
+		button.align = Align.ALIGN_LEFT
+		button.extend = Extend.EXTEND_HEIGHT
+		button.on_click = self._on_menu_quit
+		button.focusable = False
 
 	def exec(self):
-		"""Execute dialog menu and return the string selected"""
-		self.selected = ""                                 # Initializes selected item to an empty string
-		UIManager.desktop().mainloop()                     # Runs the main event loop for the desktop
-		return self.selected                               # Returns the selected item after loop ends
+		self.selected = ""
+		UIManager.desktop().mainloop()
+		return self.selected

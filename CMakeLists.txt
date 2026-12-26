@@ -100,12 +100,16 @@ set(SRCS_LIB
 	src/widget/tree_item.cpp
 	src/widget/timer.cpp
 
+	src/dialog/overlay_base.cpp
+	src/dialog/menu_dialog_base.cpp
+	src/dialog/menu_dialog.cpp
 	src/dialog/dialog_base.cpp
 	src/dialog/file_system_dialog.cpp
 	src/dialog/file_dialog.cpp
 	src/dialog/directory_dialog.cpp
 	src/dialog/message_box_dialog.cpp
 	src/dialog/text_input_dialog.cpp
+	src/event/menu_dialog_event.cpp
 
 	src/styles/invalidator.cpp
 	src/styles/border_style.cpp

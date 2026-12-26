@@ -41,9 +41,12 @@ void MessageBoxDialog::test1()
 	assert(dialog.message() == "Continue with this operation?");
 	assert(dialog.details() == "The operation can be reversed later.");
 
-	Widget* details = dialog.search(7102);
+	Label* details = dynamic_cast<Label*>(dialog.search(7102));
 	assert(details != nullptr);
 	assert(details->collapsed() == false);
+	String fallback_text("Preserve the original details when no font is available.");
+	MessageBoxDialog::set_wrapped_text(details, fallback_text, 200, nullptr);
+	assert(details->text() == fallback_text);
 	dialog.details("");
 	assert(dialog.details().size() == 0);
 	assert(details->collapsed());

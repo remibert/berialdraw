@@ -4,7 +4,7 @@ using namespace berialdraw;
 
 // Create a message box and bind the message-specific text widgets.
 MessageBoxDialog::MessageBoxDialog(Window* owner) :
-	DialogBase(owner, "message_box", "message_box_title")
+	DialogBase(owner, StyleNames::TYPE_MESSAGE_BOX_DIALOG, "message_box_title")
 {
 	m_message = dynamic_cast<Label*>(search(MESSAGE_ID));
 	m_details = dynamic_cast<Label*>(search(DETAILS_ID));
@@ -119,27 +119,29 @@ void MessageBoxDialog::update_wrapped_text()
 		if (m_message)
 		{
 			FontPtr font = UIManager::fonts()->select(m_message->font_familly(), m_message->font_size());
-			if (font.get())
-			{
-				m_message->text(TextBox::wrap(*font.get(), m_message_text, content_width));
-			}
-			else
-			{
-				m_message->text(m_message_text);
-			}
+			set_wrapped_text(m_message, m_message_text, content_width, font.get());
 		}
 		if (m_details)
 		{
 			FontPtr font = UIManager::fonts()->select(m_details->font_familly(), m_details->font_size());
-			if (font.get())
-			{
-				m_details->text(TextBox::wrap(*font.get(), m_details_text, content_width));
-			}
-			else
-			{
-				m_details->text(m_details_text);
-			}
+			set_wrapped_text(m_details, m_details_text, content_width, font.get());
 			m_details->collapsed(m_details_text.size() == 0);
+		}
+	}
+}
+
+// Wrap text when a font is available, otherwise preserve the original string.
+void MessageBoxDialog::set_wrapped_text(Label* label, const String& text, Dim width, Font* font)
+{
+	if (label)
+	{
+		if (font)
+		{
+			label->text(TextBox::wrap(*font, text, width));
+		}
+		else
+		{
+			label->text(text);
 		}
 	}
 }

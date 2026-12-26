@@ -4,7 +4,7 @@ using namespace berialdraw;
 
 // Create a text input dialog and bind its prompt and editor.
 TextInputDialog::TextInputDialog(Window* owner) :
-	DialogBase(owner, "text_input_dialog", "text_input_dialog_title")
+	DialogBase(owner, StyleNames::TYPE_TEXT_INPUT_DIALOG, "text_input_dialog_title")
 {
 	m_prompt = dynamic_cast<Label*>(search(PROMPT_ID));
 	m_edit = dynamic_cast<Edit*>(search(INPUT_ID));

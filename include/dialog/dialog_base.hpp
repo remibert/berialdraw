@@ -1,5 +1,5 @@
 #pragma once
-#include "widget/window.hpp"
+#include "dialog/overlay_base.hpp"
 namespace berialdraw
 {
 	class Button;
@@ -10,8 +10,8 @@ namespace berialdraw
 	class Pane;
 	class Row;
 
-	/** Shared presentation and lifecycle for top-level dialogs. */
-	class DialogBase : public Window
+	/** Shared title, content and footer shell for top-level dialogs. */
+	class DialogBase : public OverlayBase
 	{
 	public:
 		/** Destroy the dialog. */
@@ -19,10 +19,10 @@ namespace berialdraw
 
 		/** Open the dialog.
 		@return True when the dialog has an owner and its shared style is available. */
-		virtual bool show();
+		bool show() override;
 
 		/** Hide the dialog without publishing an application-specific result. */
-		virtual void close();
+		void close() override;
 
 		/** Accept and close the dialog. Derived dialogs may publish their own result first. */
 		virtual void accept();
@@ -56,12 +56,12 @@ namespace berialdraw
 		bool title_visible() const;
 
 		/** Enable or disable modal input blocking outside the dialog panel. */
-		void modal(bool enabled);
-		bool modal() const { return m_modal; }
+		void modal(bool enabled) override;
+		bool modal() const { return OverlayBase::modal(); }
 
 		/** Use the full screen for the dialog panel instead of centering its styled size. */
-		void full_screen(bool enabled);
-		bool full_screen() const { return m_full_screen; }
+		void full_screen(bool enabled) override;
+		bool full_screen() const { return OverlayBase::full_screen(); }
 
 		/** Enable or disable the window shadow. */
 		void shadow(bool enabled);
@@ -83,9 +83,6 @@ namespace berialdraw
 		void other_visible(bool visible);
 		bool other_visible() const;
 
-		/** Exclude transient dialogs from persistent UI serialization. */
-		bool is_transient() const override { return true; }
-
 		/** Serialize the transient-window representation. */
 		void serialize(JsonIterator& it) override;
 		void unserialize(JsonIterator& it) override;
@@ -97,16 +94,12 @@ namespace berialdraw
 
 		/** Place the centered dialog panel. */
 		void place() override;
-		/** Capture pointer input outside a visible modal panel. */
-		Widget* hovered(const Region& parent_region, const Point& position) override;
-
 		/** Return whether all shared shell controls were created. */
 		bool common_shell_ready() const;
 
 		/** Translate a message using the active UI language. */
 		String translate(const char* message_id) const;
 
-		Window* m_owner = nullptr;
 		Pane* m_panel = nullptr;
 		Pane* m_title_bar = nullptr;
 		Label* m_title = nullptr;
@@ -131,10 +124,7 @@ namespace berialdraw
 		bool m_panel_size_explicit = false;
 		uint32_t m_enabled_shadow_color = 0;
 		uint32_t m_enabled_shadow_thickness = 0;
-		bool m_modal = true;
-		bool m_full_screen = false;
 		bool m_shadow_enabled = true;
-		bool m_visible = false;
 		bool m_accepted = false;
 
 		void on_key(Widget* widget, const KeyEvent& event);

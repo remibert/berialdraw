@@ -134,6 +134,7 @@ extern "C" void bd_redirect_printf(void (*callback)(const char* format, va_list 
 #include "event/tree_grid_event.hpp"
 #include "event/file_dialog_event.hpp"
 #include "event/directory_dialog_event.hpp"
+#include "event/menu_dialog_event.hpp"
 #include "event/message_box_dialog_event.hpp"
 #include "event/text_input_dialog_event.hpp"
 #include "event/slide_event.hpp"
@@ -226,6 +227,9 @@ extern "C" void bd_redirect_printf(void (*callback)(const char* format, va_list 
 #include "widget/timer.hpp"
 
 // Dialog
+#include "dialog/overlay_base.hpp"
+#include "dialog/menu_dialog_base.hpp"
+#include "dialog/menu_dialog.hpp"
 #include "dialog/dialog_base.hpp"
 #include "dialog/file_system_dialog.hpp"
 #include "dialog/file_dialog.hpp"

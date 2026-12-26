@@ -3,6 +3,7 @@
 namespace berialdraw
 {
 	class Label;
+	class Font;
 
 	/** A message dialog with configurable text and standard response actions. */
 	class MessageBoxDialog : public DialogBase
@@ -51,6 +52,7 @@ namespace berialdraw
 
 		void publish_result(MessageBoxResult result);
 		void update_wrapped_text();
+		static void set_wrapped_text(Label* label, const String& text, Dim width, Font* font);
 
 		static constexpr Dim MESSAGE_ID = 7101;
 		static constexpr Dim DETAILS_ID = 7102;

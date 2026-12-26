@@ -2,8 +2,6 @@
 
 #include "berialdraw.hpp"
 #include "dialog.hpp"
-#include "menu_dialog.hpp"
-#include "icon_menu_dialog.hpp"
 
 
 /** Sample of icon menu */

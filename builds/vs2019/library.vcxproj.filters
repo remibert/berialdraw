@@ -1123,6 +1123,18 @@
     <ClCompile Include="..\..\src\dialog\directory_dialog.cpp">
       <Filter>berialdraw\dialog</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\dialog\overlay_base.cpp">
+      <Filter>berialdraw\dialog</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\dialog\menu_dialog_base.cpp">
+      <Filter>berialdraw\dialog</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\dialog\menu_dialog.cpp">
+      <Filter>berialdraw\dialog</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\event\menu_dialog_event.cpp">
+      <Filter>berialdraw\event</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\dialog\dialog_base.cpp">
       <Filter>berialdraw\dialog</Filter>
     </ClCompile>
@@ -2360,6 +2372,18 @@
     </ClInclude>
     <ClInclude Include="..\..\include\dialog\directory_dialog.hpp">
       <Filter>berialdraw\dialog</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\dialog\overlay_base.hpp">
+      <Filter>berialdraw\dialog</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\dialog\menu_dialog_base.hpp">
+      <Filter>berialdraw\dialog</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\dialog\menu_dialog.hpp">
+      <Filter>berialdraw\dialog</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\event\menu_dialog_event.hpp">
+      <Filter>berialdraw\event</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\dialog\dialog_base.hpp">
       <Filter>berialdraw\dialog</Filter>

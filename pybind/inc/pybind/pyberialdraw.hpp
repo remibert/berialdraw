@@ -621,6 +621,10 @@ void bind_timer(pybind11::module_& m);
 void bind_uimanager(pybind11::module_& m);
 
 // Dialog bindings
+void bind_overlay_base(pybind11::module_& m);
+void bind_menu_dialog_base(pybind11::module_& m);
+void bind_menu_dialog(pybind11::module_& m);
+void bind_menu_dialog_event(pybind11::module_& m);
 void bind_dialog_base(pybind11::module_& m);
 void bind_file_system_dialog(pybind11::module_& m);
 void bind_file_dialog(pybind11::module_& m);

@@ -12,6 +12,7 @@ void bind_window(pybind11::module_& m) {
         BIND_ROOT_EVENT_PROPERTY(berialdraw::Window, berialdraw::TouchEvent, on_touch)
         BIND_ROOT_EVENT_PROPERTY(berialdraw::Window, berialdraw::FileDialogEvent, on_file_dialog_result)
         BIND_ROOT_EVENT_PROPERTY(berialdraw::Window, berialdraw::DirectoryDialogEvent, on_directory_dialog_result)
+        BIND_ROOT_EVENT_PROPERTY(berialdraw::Window, berialdraw::MenuDialogEvent, on_menu_dialog_result)
         BIND_ROOT_EVENT_PROPERTY(berialdraw::Window, berialdraw::MessageBoxDialogEvent, on_message_box_dialog_result)
         BIND_ROOT_EVENT_PROPERTY(berialdraw::Window, berialdraw::TextInputDialogEvent, on_text_input_dialog_result);
 }

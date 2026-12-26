@@ -1,0 +1,82 @@
+{
+	# Full-screen menu shell with a persistent back/title header and content slot.
+	"widget_layout" :
+	{
+		"children" :
+		[
+			{
+				"type"         : "pane",
+				"id"           : 7201,
+				"color"        : 0x00000075,
+				"border_color" : 0x00000076,
+				"thickness"    : 0,
+				"children"     :
+				[
+					{
+						"type"     : "column",
+						"id"       : 7202,
+						"margin"   : 0,
+						"extend"   : "all",
+						"children" :
+						[
+							{
+								"type"      : "pane",
+								"id"        : 7203,
+								"color"     : 0x00000077,
+								"thickness" : 0,
+								"size"      : {"width":0,"height":48},
+								"children"  :
+								[
+									{
+										"type"     : "row",
+										"id"       : 7204,
+										"margin"   : 0,
+										"extend"   : "all",
+										"children" :
+										[
+											{
+												"type"         : "button",
+												"id"           : 7205,
+												"size_policy"  : "shrink-width",
+												"color"        : 0x00000000,
+												"border_color" : 0x00000000,
+												"text_color"   : 0x00000078,
+												"thickness"    : 0,
+												"radius"       : 0,
+												"margin"       : 0,
+												"padding"      : 0,
+												"align"        : "left",
+												"text_align"   : "left",
+												"extend"       : "height",
+												"focusable"    : False
+											},
+											{
+												"type"       : "label",
+												"id"         : 7206,
+												"extend"     : "all",
+												"text_align" : "left",
+												"text_color" : 0x00000078, # DIALOG_TITLE_TEXT_COLOR
+												"margin"     : {"left":12,"right":8}
+											}
+										]
+									}
+								]
+							},
+							{
+								"type"        : "column",
+								"id"          : 7207,
+								"size_policy" : "enlarge-all",
+								"margin"      : 0
+							}
+						]
+					}
+				]
+			}
+		]
+	},
+	"menu_content" :
+	{
+		"margin"      : 8,
+		"size_policy" : "enlarge-all"
+	}
+}

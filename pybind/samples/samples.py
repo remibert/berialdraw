@@ -1,7 +1,5 @@
 """Python port of samples/samples.cpp"""
 from pyberialdraw import *
-from samples.icon_menu_dialog import IconMenuDialog
-from samples.menu_dialog import MenuDialog
 
 from samples.sample_button import sample_button
 from samples.sample_canvas import sample_canvas
@@ -36,66 +34,93 @@ from samples.sample_popup import sample_popup
 from samples.sample_chart import sample_line_chart, sample_bar_chart, sample_pie_chart
 
 
-# Menu items configuration (shared between icon and plain menus)
+# Shared menu choices: ID, label, icon, tile color, callback.
 menu_bindings = [
-	("BarChart",    "$(ui.icons)/bar_chart.icn",          sample_bar_chart),
-	("Button",      "$(ui.icons)/view_agenda.icn",        sample_button),
-	("Canvas",      "$(ui.icons)/draw_abstract.icn",      sample_canvas),
-	("Calendar",    "$(ui.icons)/calendar_month.icn",     sample_calendar),
-	("Column",      "$(ui.icons)/table_rows_narrow.icn",  sample_column),
-	("Combo",       "$(ui.icons)/sort.icn",                sample_combo),
-	("Edit",        "$(ui.icons)/text_fields_alt.icn",    sample_edit),
-	("FileDialog",  "$(ui.icons)/file.icn",               sample_file_dialog),
-	("DirDialog",   "$(ui.icons)/folder_open.icn",        sample_directory_dialog),
-	("MessageDlg",  "$(ui.icons)/info.icn",               sample_message_dialog),
-	("EntryDlg",    "$(ui.icons)/text_fields_alt.icn",    sample_entry_dialog),
-	("Grid",        "$(ui.icons)/grid_on.icn",            sample_grid),
-	("Icon",        "$(ui.icons)/image.icn",              sample_icon),
-	("List",        "$(ui.icons)/sort.icn",               sample_list),
-	("Keyboard",    "$(ui.icons)/keyboard.icn",           sample_keyboard),
-	("Label",       "$(ui.icons)/format_size.icn",        sample_label),
-	("LineChart",   "$(ui.icons)/bar_chart.icn",          sample_line_chart),
-	("Pane",        "$(ui.icons)/featured_video.icn",     sample_pane),
-	("Picture",     "$(ui.icons)/image.icn",              sample_picture),
-	("PieChart",    "$(ui.icons)/filter_vintage.icn",     sample_pie_chart),
-	("Popup",       "$(ui.icons)/more_vert.icn",          sample_popup),
-	("ProgressBar", "$(ui.icons)/sliders.icn",            sample_progress_bar),
-	("Row",         "$(ui.icons)/calendar_view_week.icn", sample_row),
-	("ScrollView",  "$(ui.icons)/scrollable_header.icn",  sample_scroll_view),
-	("Slider",      "$(ui.icons)/tune.icn",               sample_slider),
-	("Switch",      "$(ui.icons)/toggle_on.icn",          sample_switch),
-	("Window",      "$(ui.icons)/select_window.icn",      sample_window),
-	("Speedometer", "$(ui.icons)/speed.icn",              sample_speedometer),
-	("TableView",   "$(ui.icons)/grid_on.icn",            sample_tableview),
-	("TreeGrid",    "$(ui.icons)/account_tree.icn",       sample_treegrid),
-	("TreeFile",    "$(ui.icons)/folder_open.icn",      sample_treefile),
-	("TabView",     "$(ui.icons)/tab_group.icn",          sample_tab_view),
-	("Theme",       "$(ui.icons)/filter_vintage.icn",     sample_palette),
+	(1, "BarChart",    "$(ui.icons)/bar_chart.icn",          Color.PALETTE_RED,      sample_bar_chart),
+	(2, "Button",      "$(ui.icons)/view_agenda.icn",        Color.PALETTE_ORANGE,   sample_button),
+	(3, "Canvas",      "$(ui.icons)/draw_abstract.icn",      Color.PALETTE_YELLOW,   sample_canvas),
+	(4, "Calendar",    "$(ui.icons)/calendar_month.icn",     Color.PALETTE_LIME,     sample_calendar),
+	(5, "Column",      "$(ui.icons)/table_rows_narrow.icn",  Color.PALETTE_GREEN,    sample_column),
+	(6, "Combo",       "$(ui.icons)/sort.icn",               Color.PALETTE_JADE,     sample_combo),
+	(7, "Edit",        "$(ui.icons)/text_fields_alt.icn",    Color.PALETTE_CYAN,     sample_edit),
+	(8, "FileDialog",  "$(ui.icons)/file.icn",               Color.PALETTE_AZURE,    sample_file_dialog),
+	(9, "DirDialog",   "$(ui.icons)/folder_open.icn",        Color.PALETTE_BLUE,     sample_directory_dialog),
+	(10, "MessageDlg", "$(ui.icons)/info.icn",               Color.PALETTE_INDIGO,   sample_message_dialog),
+	(11, "EntryDlg",   "$(ui.icons)/text_fields_alt.icn",    Color.PALETTE_PURPLE,   sample_entry_dialog),
+	(12, "Grid",       "$(ui.icons)/grid_on.icn",            Color.PALETTE_VIOLET,   sample_grid),
+	(13, "Icon",       "$(ui.icons)/image.icn",              Color.PALETTE_FUSHIA,   sample_icon),
+	(14, "List",       "$(ui.icons)/sort.icn",               Color.PALETTE_PINK,     sample_list),
+	(15, "Keyboard",   "$(ui.icons)/keyboard.icn",           Color.PALETTE_ROSEWOOD, sample_keyboard),
+	(16, "Label",      "$(ui.icons)/format_size.icn",        Color.PALETTE_SAND,     sample_label),
+	(17, "LineChart",  "$(ui.icons)/bar_chart.icn",          Color.PALETTE_ASH,      sample_line_chart),
+	(18, "Pane",       "$(ui.icons)/featured_video.icn",     Color.PALETTE_GRAY,     sample_pane),
+	(19, "Picture",    "$(ui.icons)/image.icn",              Color.PALETTE_ZINC,     sample_picture),
+	(20, "PieChart",   "$(ui.icons)/filter_vintage.icn",     Color.PALETTE_SLATE,    sample_pie_chart),
+	(21, "Popup",      "$(ui.icons)/more_vert.icn",          Color.PALETTE_RED,      sample_popup),
+	(22, "ProgressBar","$(ui.icons)/sliders.icn",            Color.PALETTE_ORANGE,   sample_progress_bar),
+	(23, "Row",        "$(ui.icons)/calendar_view_week.icn", Color.PALETTE_YELLOW,   sample_row),
+	(24, "ScrollView", "$(ui.icons)/scrollable_header.icn",  Color.PALETTE_LIME,     sample_scroll_view),
+	(25, "Slider",     "$(ui.icons)/tune.icn",               Color.PALETTE_GREEN,    sample_slider),
+	(26, "Switch",     "$(ui.icons)/toggle_on.icn",          Color.PALETTE_JADE,     sample_switch),
+	(27, "Window",     "$(ui.icons)/select_window.icn",      Color.PALETTE_CYAN,     sample_window),
+	(28, "Speedometer","$(ui.icons)/speed.icn",              Color.PALETTE_AZURE,    sample_speedometer),
+	(29, "TableView",  "$(ui.icons)/grid_on.icn",            Color.PALETTE_BLUE,     sample_tableview),
+	(30, "TreeGrid",   "$(ui.icons)/account_tree.icn",       Color.PALETTE_INDIGO,   sample_treegrid),
+	(31, "TreeFile",   "$(ui.icons)/folder_open.icn",        Color.PALETTE_PURPLE,   sample_treefile),
+	(32, "TabView",    "$(ui.icons)/tab_group.icn",          Color.PALETTE_VIOLET,   sample_tab_view),
+	(33, "Theme",      "$(ui.icons)/filter_vintage.icn",     Color.PALETTE_FUSHIA,   sample_palette),
 ]
 
 
-def populate_menu(dialog):
-	"""Populate dialog with all menu bindings"""
-	for text, icon, callback in menu_bindings:
-		dialog.bind(text, icon, callback)
+class SampleMenuState:
+	def __init__(self):
+		self.result = None
+		self.choice_id = 0
+		self.position = Point()
+
+	def on_menu_result(self, widget, event):
+		self.result = event.result
+		self.choice_id = event.choice_id
+		self.position = event.position
+		UIManager.desktop().quit()
+
+
+def run_sample_menu(presentation):
+	owner = Window()
+	owner.size = (0, 0)
+	dialog = MenuDialog(owner, presentation)
+	state = SampleMenuState()
+	owner.on_menu_dialog_result = state.on_menu_result
+	dialog.title = "Samples"
+
+	widgets = {}
+	callbacks = {}
+	for choice_id, text, icon, background_color, callback in menu_bindings:
+		widgets[choice_id] = dialog.add_choice(
+			choice_id, text, icon, UIManager.colors().color(background_color))
+		callbacks[choice_id] = callback
+
+	while True:
+		state.result = None
+		if not dialog.show():
+			break
+		UIManager.desktop().mainloop()
+		if state.result != MenuDialogResult.SELECTED:
+			break
+		widget = widgets.get(state.choice_id)
+		callback = callbacks.get(state.choice_id)
+		if widget is not None and callback is not None:
+			callback(widget, ClickEvent(state.position, widget))
 
 
 def sample_icon_menu():
-	"""Sample of icon menu"""
+	"""Sample of icon-grid menu"""
 	# UIManager.notifier().log()                   # Log all user events if it uncommented
 	UIManager.style = "pearl"                       # Select the style pearl
 	UIManager.appearance = "light"                  # Select the light appearance
 	UIManager.palette = Color.PALETTE_LIME          # Select the color palette
 
-	dialog = IconMenuDialog()
-
-	dialog.title("Samples")
-	dialog.add_back_button("Back")
-
-	populate_menu(dialog)
-
-	while dialog.exec() != "<quit>":
-		pass
+	run_sample_menu(MenuPresentation.ICON_GRID)
 
 
 def sample_menu():
@@ -104,11 +129,4 @@ def sample_menu():
 	UIManager.appearance = "light"                  # Select the light appearance
 	UIManager.palette = Color.PALETTE_LIME          # Select the color palette
 
-	dialog = MenuDialog()
-
-	dialog.title("Samples")
-	dialog.add_back_button("Back")
-	populate_menu(dialog)
-
-	while dialog.exec() != "<quit>":
-		pass
+	run_sample_menu(MenuPresentation.LIST)
