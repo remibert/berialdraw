@@ -57,6 +57,9 @@
     <ClCompile Include="..\..\samples\sample_spacer.cpp">
       <Filter>samples</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\samples\sample_separator.cpp">
+      <Filter>samples</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\samples\sample_switch.cpp">
       <Filter>samples</Filter>
     </ClCompile>

@@ -19,6 +19,7 @@ from samples.sample_progress_bar import sample_progress_bar
 from samples.sample_row import sample_row
 from samples.sample_scrollview import sample_scroll_view
 from samples.sample_slider import sample_slider
+from samples.sample_separator import sample_separator
 from samples.sample_spacer import sample_spacer
 from samples.sample_switch import sample_switch
 from samples.sample_window import sample_window
@@ -61,6 +62,7 @@ menu_bindings = [
 	("ProgressBar", "$(ui.icons)/sliders.icn",            Color.PALETTE_ORANGE,   sample_progress_bar),
 	("Row",         "$(ui.icons)/calendar_view_week.icn", Color.PALETTE_YELLOW,   sample_row),
 	("ScrollView",  "$(ui.icons)/scrollable_header.icn",  Color.PALETTE_LIME,     sample_scroll_view),
+	("Separator",   "$(ui.icons)/remove.icn",             Color.PALETTE_AZURE,    sample_separator),
 	("Slider",      "$(ui.icons)/tune.icn",               Color.PALETTE_GREEN,    sample_slider),
 	("Spacer",      "$(ui.icons)/calendar_view_week.icn", Color.PALETTE_VIOLET,   sample_spacer),
 	("Speedometer", "$(ui.icons)/speed.icn",              Color.PALETTE_AZURE,    sample_speedometer),

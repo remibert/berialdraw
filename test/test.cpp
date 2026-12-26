@@ -19,6 +19,7 @@ namespace berialdraw
 		// Disable window shadows for regular test snapshots.
 		Window::test_shadows(false);
 
+		Separator::test();
 		Spacer::test();
 
 		test_widget();
@@ -54,6 +55,7 @@ namespace berialdraw
 			Radio::test();
 			Row::test();
 			ScrollView::test();
+			Separator::test();
 			Spacer::test();
 			Slider::test();
 			Switch::test();

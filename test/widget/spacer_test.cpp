@@ -19,6 +19,7 @@ void Spacer::test1()
 
 		UIManager::desktop()->dispatch("$(ui.tests)/out/spacer1.svg");
 		assert(spacer->direction() == SpacerDirection::HORIZONTAL);
+		assert(spacer->style_cascade_mode() == StyleCascadeMode::NONE);
 		Area first_area = first->area();
 		Area second_area = second->area();
 		Area spacer_area = spacer->area();
@@ -33,13 +34,31 @@ void Spacer::test1()
 		assert(iterator[StyleNames::SPACER_DIRECTION] == "horizontal");
 	}
 
-	Json spacer_tree("{'children':[{'type':'spacer','direction':'vertical','id':51}]}");
+	Json spacer_tree("{'children':["
+		"{'type':'spacer','direction':'vertical','id':51},"
+		"{'type':'spacer','direction':'both','id':52},"
+		"{'type':'spacer','direction':'horizontal','id':53}"
+	"]}");
 	JsonIterator tree_iterator(spacer_tree);
 	Column container(nullptr);
 	assert(container.unserialize_children(tree_iterator));
 	Spacer* restored = dynamic_cast<Spacer*>(container.search(51));
+	Spacer* restored_both = dynamic_cast<Spacer*>(container.search(52));
+	Spacer* restored_horizontal = dynamic_cast<Spacer*>(container.search(53));
 	assert(restored != nullptr);
+	assert(restored_both != nullptr);
+	assert(restored_horizontal != nullptr);
 	assert(restored->direction() == SpacerDirection::VERTICAL);
+	assert(restored_both->direction() == SpacerDirection::BOTH);
+	assert(restored_horizontal->direction() == SpacerDirection::HORIZONTAL);
+	Json restored_json;
+	JsonIterator restored_iterator(restored_json);
+	restored->serialize(restored_iterator);
+	assert(restored_iterator[StyleNames::SPACER_DIRECTION] == "vertical");
+	Json restored_both_json;
+	JsonIterator restored_both_iterator(restored_both_json);
+	restored_both->serialize(restored_both_iterator);
+	assert(restored_both_iterator[StyleNames::SPACER_DIRECTION] == "both");
 
 	{
 		Window vertical_window;
@@ -64,6 +83,9 @@ void Spacer::test1()
 		both_window.position(0, 0);
 		both_window.size(120, 80);
 		Spacer* both_spacer = new Spacer(&both_window, SpacerDirection::BOTH);
+		both_spacer->direction(SpacerDirection::HORIZONTAL);
+		both_spacer->direction(SpacerDirection::VERTICAL);
+		both_spacer->direction(SpacerDirection::BOTH);
 		UIManager::desktop()->dispatch("$(ui.tests)/out/spacer3.svg");
 		Area both_spacer_area = both_spacer->area();
 		assert(both_spacer_area.width() > 0);

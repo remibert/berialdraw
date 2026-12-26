@@ -116,6 +116,9 @@
     <ClCompile Include="..\..\pybind\src\pybind\widget\spacer.cpp">
       <Filter>pybind\widget</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\widget\separator.cpp">
+      <Filter>pybind\widget</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\pybind\src\pybind\widget\scroll_view.cpp">
       <Filter>pybind\widget</Filter>
     </ClCompile>

@@ -19,6 +19,9 @@ void sample_column(berialdraw::Widget * widget, const berialdraw::ClickEvent & e
 // Sample function to show Row widget
 void sample_row(berialdraw::Widget * widget, const berialdraw::ClickEvent & evt);
 
+// Sample function to show Separator widget
+void sample_separator(berialdraw::Widget * widget, const berialdraw::ClickEvent & evt);
+
 // Sample function to show Spacer widget
 void sample_spacer(berialdraw::Widget * widget, const berialdraw::ClickEvent & evt);
 

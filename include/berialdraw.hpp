@@ -209,6 +209,7 @@ extern "C" void bd_redirect_printf(void (*callback)(const char* format, va_list 
 #include "widget/keyboard.hpp"
 #include "widget/scrollable_content.hpp"
 #include "widget/scroll_view.hpp"
+#include "widget/separator.hpp"
 #include "widget/tab.hpp"
 #include "widget/tab_view.hpp"
 #include "widget/switch.hpp"

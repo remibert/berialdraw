@@ -210,6 +210,9 @@
     <ClCompile Include="..\..\test\widget\spacer_test.cpp">
       <Filter>test\widget</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\test\widget\separator_test.cpp">
+      <Filter>test\widget</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\test\widget\radio_test.cpp">
       <Filter>test\widget</Filter>
     </ClCompile>

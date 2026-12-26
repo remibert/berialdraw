@@ -4066,7 +4066,7 @@
 		},
 		"$(ui.tests)/out/sample_icon_list_1.svg" : 
 		{
-			"scale_2" : 3352013210,
+			"scale_2" : 3851510746,
 			"scale_1" : 1971304011
 		},
 		"$(ui.tests)/out/sample_buton_1.svg" : 
@@ -6067,26 +6067,62 @@
 		},
 		"$(ui.tests)/out/dialog_base_1.svg" : 
 		{
-			"scale_2" : 165395558
+			"scale_2" : 3826148734
 		},
 		"$(ui.tests)/out/text_input_dialog_1.svg" : 
 		{
-			"scale_2" : 500346536
+			"scale_2" : 2001964131
 		},
 		"$(ui.tests)/out/message_box_dialog_1.svg" : 
 		{
-			"scale_2" : 255034958
+			"scale_2" : 728434042
 		},
 		"$(ui.tests)/out/directory_dialog_1.svg" : 
 		{
-			"scale_2" : 3269003698
+			"scale_2" : 2098138176
 		},
 		"$(ui.tests)/out/file_dialog_1.svg" : 
 		{
-			"scale_2" : 1580956548
+			"scale_2" : 1492807033
 		},
 		"$(ui.tests)/out/window10_0.svg" : 
 		{
 			"scale_2" : 1972424543
+		},
+		"$(ui.tests)/out/separator1.svg" : 
+		{
+			"scale_2" : 1378761345
+		},
+		"$(ui.tests)/out/separator2.svg" : 
+		{
+			"scale_2" : 2183074038
+		},
+		"$(ui.tests)/out/spacer1.svg" : 
+		{
+			"scale_2" : 3230247928
+		},
+		"$(ui.tests)/out/spacer2.svg" : 
+		{
+			"scale_2" : 1846604228
+		},
+		"$(ui.tests)/out/spacer3.svg" : 
+		{
+			"scale_2" : 4237362627
+		},
+		"$(ui.tests)/out/spacer4.svg" : 
+		{
+			"scale_2" : 1677747366
+		},
+		"$(ui.tests)/out/menu_dialog_list_1.svg" : 
+		{
+			"scale_2" : 1210235503
+		},
+		"$(ui.tests)/out/menu_dialog_grid_1.svg" : 
+		{
+			"scale_2" : 336252202
+		},
+		"$(ui.tests)/out/menu_dialog_base_1.svg" : 
+		{
+			"scale_2" : 3601515507
 		}
 	}

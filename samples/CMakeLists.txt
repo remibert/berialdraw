@@ -10,6 +10,7 @@ set(SRCS_SAMPLE
 	sample_canvas.cpp
 	sample_progress_bar.cpp
 	sample_slider.cpp
+	sample_separator.cpp
 	sample_spacer.cpp
 	sample_grid.cpp
 	sample_label.cpp
