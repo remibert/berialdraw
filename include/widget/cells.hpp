@@ -10,6 +10,9 @@ namespace berialdraw
 		Dim m_marged = 0;
 		Dim m_placed = 0;
 		SizePolicy m_size_policy = SizePolicy::NORMAL_SIZE;
+		bool m_has_spacer = false;
+		bool m_has_non_spacer = false;
+		bool m_flexible_spacer = false;
 	};
 	class Widget;
 	class Cells

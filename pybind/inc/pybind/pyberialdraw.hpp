@@ -598,6 +598,7 @@ void bind_slider(pybind11::module_& m);
 void bind_progress_bar(pybind11::module_& m);
 void bind_row(pybind11::module_& m);
 void bind_column(pybind11::module_& m);
+void bind_spacer(pybind11::module_& m);
 void bind_switch(pybind11::module_& m);
 void bind_checkbox(pybind11::module_& m);
 void bind_radio(pybind11::module_& m);

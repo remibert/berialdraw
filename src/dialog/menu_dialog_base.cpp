@@ -81,13 +81,7 @@ void MenuDialogBase::back_text(const String& text)
 {
 	if (m_back_button)
 	{
-		String label;
-		label.print(
-			"$<'sketch':'$(ui.icons)/arrow_back.icn',"
-			"'size':{'width':20,'height':20},"
-			"'align':'center',"
-			"'color':%d> %s", UIManager::colors()->color(Color::HEADER_TEXT_COLOR), text.c_str());
-		m_back_button->text(label);
+		m_back_button->text("< %s", text.c_str());
 	}
 }
 

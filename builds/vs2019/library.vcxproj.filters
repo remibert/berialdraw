@@ -267,6 +267,9 @@
     <ClCompile Include="..\..\src\widget\row.cpp">
       <Filter>berialdraw\widget</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\widget\spacer.cpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\widget\scroll_view.cpp">
       <Filter>berialdraw\widget</Filter>
     </ClCompile>
@@ -1708,6 +1711,9 @@
       <Filter>berialdraw\widget</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\widget\row.hpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\widget\spacer.hpp">
       <Filter>berialdraw\widget</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\widget\scroll_view.hpp">

@@ -87,6 +87,7 @@ set(SRCS_LIB
 	src/widget/slider.cpp
 	src/widget/row.cpp
 	src/widget/column.cpp
+	src/widget/spacer.cpp
 	src/widget/progress_bar.cpp
 	src/widget/icon.cpp
 	src/widget/picture.cpp

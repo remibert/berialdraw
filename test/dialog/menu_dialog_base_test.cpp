@@ -26,6 +26,7 @@ void MenuDialogBase::test1()
 	MenuDialogBaseTestMenu menu(&owner);
 	assert(menu.menu_shell_ready());
 	assert(menu.title().size() != 0);
+	assert(menu.m_back_button->text().find("<") == 0);
 	menu.title("Themed menu title");
 	assert(menu.title() == "Themed menu title");
 	assert(menu.show());

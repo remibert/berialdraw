@@ -14,6 +14,11 @@ class SampleWindow(Dialog):
 		self.bottom_window = Window()                          # Bottom-aligned sub-window
 		self.counter_labels = []
 		self.counters = [1, 2, 3]
+		self.drag_window = None
+		self.last_touch_position = None
+		self.drag_window_position = None
+		self.drag_window_size = None
+		self.drag_started = False
 
 		# Configure the first overlapping sub-window
 		self.window1.size = (280, 190)
@@ -22,12 +27,12 @@ class SampleWindow(Dialog):
 
 		# Configure the second overlapping sub-window
 		self.window2.size = (280, 190)
-		self.window2.position = (100, 130)
+		self.window2.position = (90, 110)
 		self.counter_labels.append(self._configure_window(self.window2, "2"))
 
 		# Configure the third overlapping sub-window
 		self.window3.size = (280, 190)
-		self.window3.position = (160, 190)
+		self.window3.position = (140, 150)
 		self.counter_labels.append(self._configure_window(self.window3, "3"))
 
 		# Configure a window aligned to the bottom and extended to screen width
@@ -42,9 +47,10 @@ class SampleWindow(Dialog):
 		self.timer.on_timeout = self._on_timer
 		self.timer.start()
 
-		# Bring any clicked top-level window to the foreground
+		# Bind activation and drag handling to each top-level window.
 		for window in (self.window1, self.window2, self.window3, self.bottom_window):
 			window.on_click = self._on_window_click
+			window.on_touch = self._on_window_touch
 
 	# Configure the pane, label, and button shared by all sample windows.
 	def _configure_window(self, window, title):
@@ -63,6 +69,8 @@ class SampleWindow(Dialog):
 		button = Button(column)                                # Adds a button inside the column
 		button.text = "Front"                                  # Sets the button text
 		button.margin = 5                                      # Adds a margin around the button
+		for widget in (pane, column, label, button):
+			widget.on_touch = self._on_window_touch
 		return label
 
 	def _on_timer(self, _widget, event):
@@ -75,6 +83,35 @@ class SampleWindow(Dialog):
 		window.front()                                         # Moves the clicked window to the foreground
 		# Reassigning the color requests a redraw after changing z-order.
 		window.color = window.color
+
+	def _on_window_touch(self, widget, event):
+		if event.state() == TouchState.TOUCH_DOWN:
+			window = widget.root
+			if window in (self.window1, self.window2, self.window3, self.bottom_window):
+				window.front()
+				window.color = window.color
+				self.drag_window = window
+				self.last_touch_position = (event.position().x, event.position().y)
+				self.drag_window_position = window.visible_position
+				self.drag_window_size = window.visible_size
+				self.drag_started = False
+				UIManager.notifier().capture_touch(widget)
+		elif self.drag_window is not None and event.state() == TouchState.TOUCH_MOVE:
+			position = (event.position().x, event.position().y)
+			delta_x = position[0] - self.last_touch_position[0]
+			delta_y = position[1] - self.last_touch_position[1]
+			self.drag_window_position = (
+				self.drag_window_position[0] + delta_x,
+				self.drag_window_position[1] + delta_y)
+			if not self.drag_started:
+				self.drag_window.size = self.drag_window_size
+				self.drag_started = True
+			self.drag_window.position = self.drag_window_position
+			self.last_touch_position = position
+		elif self.drag_window is not None and event.state() == TouchState.TOUCH_UP:
+			UIManager.notifier().release_touch(widget)
+			self.drag_window = None
+			self.drag_started = False
 
 	def _on_menu_quit(self, widget, event):
 		if isinstance(widget, Button):

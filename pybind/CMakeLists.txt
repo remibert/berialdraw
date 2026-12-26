@@ -144,6 +144,7 @@ set(SRCS_PYBIND11_LIB
 	src/pybind/widget/popup.cpp
 	src/pybind/widget/progress_bar.cpp
 	src/pybind/widget/row.cpp
+	src/pybind/widget/spacer.cpp
 	src/pybind/widget/scroll_view.cpp
 	src/pybind/widget/list.cpp
 	src/pybind/widget/list_item.cpp

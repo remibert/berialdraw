@@ -145,6 +145,7 @@ PYBIND11_MODULE(pyberialdraw, m) {
     bind_progress_bar(m);
     bind_row(m);
     bind_column(m);
+    bind_spacer(m);
     bind_switch(m);
     bind_checkbox(m);
     bind_radio(m);

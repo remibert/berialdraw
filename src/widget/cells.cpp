@@ -1,4 +1,5 @@
 #include "berialdraw_imp.hpp"
+#include "widget/spacer.hpp"
 
 using namespace berialdraw;
 
@@ -59,6 +60,9 @@ void Cells::reallocate(Dim rows_count, Dim columns_count)
 			m_heights[row].m_maxi       = Size::MAX_SIZE;
 			m_heights[row].m_mini       = 0;
 			m_heights[row].m_size_policy = SizePolicy::NORMAL_SIZE;
+			m_heights[row].m_has_spacer = false;
+			m_heights[row].m_has_non_spacer = false;
+			m_heights[row].m_flexible_spacer = false;
 		}
 		for (Dim column = 0; column < columns_count; column++)
 		{
@@ -66,6 +70,9 @@ void Cells::reallocate(Dim rows_count, Dim columns_count)
 			m_widths[column].m_maxi       = Size::MAX_SIZE;
 			m_widths[column].m_mini       = 0;
 			m_widths[column].m_size_policy = SizePolicy::NORMAL_SIZE;
+			m_widths[column].m_has_spacer = false;
+			m_widths[column].m_has_non_spacer = false;
+			m_widths[column].m_flexible_spacer = false;
 		}
 	}
 	if (columns_count > m_column_width_overrides.size())
@@ -141,6 +148,18 @@ Size Cells::calc_sizes(Widget * widget)
 		Size marged_size;
 		Dim row, column;
 		Widget * current;
+		for (column = 0; column < m_columns_count; column++)
+		{
+			m_widths[column].m_has_spacer = false;
+			m_widths[column].m_has_non_spacer = false;
+			m_widths[column].m_flexible_spacer = false;
+		}
+		for (row = 0; row < m_rows_count; row++)
+		{
+			m_heights[row].m_has_spacer = false;
+			m_heights[row].m_has_non_spacer = false;
+			m_heights[row].m_flexible_spacer = false;
+		}
 
 		// Iterate through all widgets directly (single traversal)
 		current = widget->m_children;
@@ -156,6 +175,14 @@ Size Cells::calc_sizes(Widget * widget)
 			if (!current->collapsed() && row != UNDEFINED_CELL && column != UNDEFINED_CELL &&
 				row < m_rows_count && column < m_columns_count)
 			{
+				Spacer* spacer = dynamic_cast<Spacer*>(current);
+				bool spacer_width = spacer && (spacer->direction() == SpacerDirection::HORIZONTAL || spacer->direction() == SpacerDirection::BOTH);
+				bool spacer_height = spacer && (spacer->direction() == SpacerDirection::VERTICAL || spacer->direction() == SpacerDirection::BOTH);
+				m_widths[column].m_has_spacer |= spacer_width;
+				m_widths[column].m_has_non_spacer |= !spacer_width;
+				m_heights[row].m_has_spacer |= spacer_height;
+				m_heights[row].m_has_non_spacer |= !spacer_height;
+
 				min_size = current->min_size();
 				max_size = current->max_size();
 
@@ -264,6 +291,14 @@ Size Cells::calc_sizes(Widget * widget)
 				}
 			}
 			current = current->m_next;
+		}
+		for (column = 0; column < m_columns_count; column++)
+		{
+			m_widths[column].m_flexible_spacer = m_widths[column].m_has_spacer && !m_widths[column].m_has_non_spacer;
+		}
+		for (row = 0; row < m_rows_count; row++)
+		{
+			m_heights[row].m_flexible_spacer = m_heights[row].m_has_spacer && !m_heights[row].m_has_non_spacer;
 		}
 
 			for (column = 0; column < m_columns_count; column++)
@@ -639,6 +674,74 @@ Dim Cells::resize_dim(Cell * cells, Dim count, Dim area_size, bool on_width)
 				cells[i].m_placed += (reclaimed_space/policy);
 			}
 			result += cells[i].m_placed;
+		}
+	}
+
+	// Give exclusive spacer tracks the space left after ordinary tracks have been laid out.
+	Dim spacer_count = 0;
+	Dim ordinary_placed = 0;
+	Dim ordinary_minimum = 0;
+	for (Dim i = 0; i < count; i++)
+	{
+		if (cells[i].m_flexible_spacer)
+		{
+			spacer_count++;
+		}
+		else
+		{
+			ordinary_placed += cells[i].m_placed;
+			ordinary_minimum += cells[i].m_mini;
+		}
+	}
+	if (spacer_count > 0)
+	{
+		if (ordinary_minimum > area_size || ordinary_placed > area_size)
+		{
+			// If ordinary widgets cannot fit at their minimum sizes, collapse spacers first.
+			Dim weight_total = ordinary_minimum > 0 ? ordinary_minimum : ordinary_placed;
+			Dim distributed = 0;
+			for (Dim i = 0; i < count; i++)
+			{
+				if (cells[i].m_flexible_spacer)
+				{
+					cells[i].m_placed = 0;
+				}
+				else
+				{
+					Dim weight = ordinary_minimum > 0 ? cells[i].m_mini : cells[i].m_placed;
+					cells[i].m_placed = weight_total > 0 ? (Dim)(((uint64_t)weight * area_size) / weight_total) : 0;
+					distributed += cells[i].m_placed;
+				}
+			}
+			Dim remainder = area_size > distributed ? area_size - distributed : 0;
+			for (Dim i = 0; i < count && remainder > 0; i++)
+			{
+				if (!cells[i].m_flexible_spacer)
+				{
+					cells[i].m_placed++;
+					remainder--;
+				}
+			}
+			result = area_size - remainder;
+		}
+		else
+		{
+			Dim spacer_space = area_size - ordinary_placed;
+			Dim each_spacer = spacer_space / spacer_count;
+			Dim remainder = spacer_space % spacer_count;
+			for (Dim i = 0; i < count; i++)
+			{
+				if (cells[i].m_flexible_spacer)
+				{
+					cells[i].m_placed = each_spacer;
+					if (remainder > 0)
+					{
+						cells[i].m_placed++;
+						remainder--;
+					}
+				}
+			}
+			result = ordinary_placed + spacer_space;
 		}
 	}
  	return result;

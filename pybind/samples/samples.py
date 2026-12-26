@@ -19,6 +19,7 @@ from samples.sample_progress_bar import sample_progress_bar
 from samples.sample_row import sample_row
 from samples.sample_scrollview import sample_scroll_view
 from samples.sample_slider import sample_slider
+from samples.sample_spacer import sample_spacer
 from samples.sample_switch import sample_switch
 from samples.sample_window import sample_window
 from samples.sample_speedometer import sample_speedometer
@@ -36,39 +37,40 @@ from samples.sample_chart import sample_line_chart, sample_bar_chart, sample_pie
 
 # Shared menu choices: ID, label, icon, tile color, callback.
 menu_bindings = [
-	(1, "BarChart",    "$(ui.icons)/bar_chart.icn",          Color.PALETTE_RED,      sample_bar_chart),
-	(2, "Button",      "$(ui.icons)/view_agenda.icn",        Color.PALETTE_ORANGE,   sample_button),
-	(3, "Canvas",      "$(ui.icons)/draw_abstract.icn",      Color.PALETTE_YELLOW,   sample_canvas),
-	(4, "Calendar",    "$(ui.icons)/calendar_month.icn",     Color.PALETTE_LIME,     sample_calendar),
-	(5, "Column",      "$(ui.icons)/table_rows_narrow.icn",  Color.PALETTE_GREEN,    sample_column),
-	(6, "Combo",       "$(ui.icons)/sort.icn",               Color.PALETTE_JADE,     sample_combo),
-	(7, "Edit",        "$(ui.icons)/text_fields_alt.icn",    Color.PALETTE_CYAN,     sample_edit),
-	(8, "FileDialog",  "$(ui.icons)/file.icn",               Color.PALETTE_AZURE,    sample_file_dialog),
-	(9, "DirDialog",   "$(ui.icons)/folder_open.icn",        Color.PALETTE_BLUE,     sample_directory_dialog),
-	(10, "MessageDlg", "$(ui.icons)/info.icn",               Color.PALETTE_INDIGO,   sample_message_dialog),
-	(11, "EntryDlg",   "$(ui.icons)/text_fields_alt.icn",    Color.PALETTE_PURPLE,   sample_entry_dialog),
-	(12, "Grid",       "$(ui.icons)/grid_on.icn",            Color.PALETTE_VIOLET,   sample_grid),
-	(13, "Icon",       "$(ui.icons)/image.icn",              Color.PALETTE_FUSHIA,   sample_icon),
-	(14, "List",       "$(ui.icons)/sort.icn",               Color.PALETTE_PINK,     sample_list),
-	(15, "Keyboard",   "$(ui.icons)/keyboard.icn",           Color.PALETTE_ROSEWOOD, sample_keyboard),
-	(16, "Label",      "$(ui.icons)/format_size.icn",        Color.PALETTE_SAND,     sample_label),
-	(17, "LineChart",  "$(ui.icons)/bar_chart.icn",          Color.PALETTE_ASH,      sample_line_chart),
-	(18, "Pane",       "$(ui.icons)/featured_video.icn",     Color.PALETTE_GRAY,     sample_pane),
-	(19, "Picture",    "$(ui.icons)/image.icn",              Color.PALETTE_ZINC,     sample_picture),
-	(20, "PieChart",   "$(ui.icons)/filter_vintage.icn",     Color.PALETTE_SLATE,    sample_pie_chart),
-	(21, "Popup",      "$(ui.icons)/more_vert.icn",          Color.PALETTE_RED,      sample_popup),
-	(22, "ProgressBar","$(ui.icons)/sliders.icn",            Color.PALETTE_ORANGE,   sample_progress_bar),
-	(23, "Row",        "$(ui.icons)/calendar_view_week.icn", Color.PALETTE_YELLOW,   sample_row),
-	(24, "ScrollView", "$(ui.icons)/scrollable_header.icn",  Color.PALETTE_LIME,     sample_scroll_view),
-	(25, "Slider",     "$(ui.icons)/tune.icn",               Color.PALETTE_GREEN,    sample_slider),
-	(26, "Switch",     "$(ui.icons)/toggle_on.icn",          Color.PALETTE_JADE,     sample_switch),
-	(27, "Window",     "$(ui.icons)/select_window.icn",      Color.PALETTE_CYAN,     sample_window),
-	(28, "Speedometer","$(ui.icons)/speed.icn",              Color.PALETTE_AZURE,    sample_speedometer),
-	(29, "TableView",  "$(ui.icons)/grid_on.icn",            Color.PALETTE_BLUE,     sample_tableview),
-	(30, "TreeGrid",   "$(ui.icons)/account_tree.icn",       Color.PALETTE_INDIGO,   sample_treegrid),
-	(31, "TreeFile",   "$(ui.icons)/folder_open.icn",        Color.PALETTE_PURPLE,   sample_treefile),
-	(32, "TabView",    "$(ui.icons)/tab_group.icn",          Color.PALETTE_VIOLET,   sample_tab_view),
-	(33, "Theme",      "$(ui.icons)/filter_vintage.icn",     Color.PALETTE_FUSHIA,   sample_palette),
+	("BarChart",    "$(ui.icons)/bar_chart.icn",          Color.PALETTE_RED,      sample_bar_chart),
+	("Button",      "$(ui.icons)/view_agenda.icn",        Color.PALETTE_ORANGE,   sample_button),
+	("Calendar",    "$(ui.icons)/calendar_month.icn",     Color.PALETTE_LIME,     sample_calendar),
+	("Canvas",      "$(ui.icons)/draw_abstract.icn",      Color.PALETTE_YELLOW,   sample_canvas),
+	("Column",      "$(ui.icons)/table_rows_narrow.icn",  Color.PALETTE_GREEN,    sample_column),
+	("Combo",       "$(ui.icons)/sort.icn",               Color.PALETTE_JADE,     sample_combo),
+	("DirDialog",   "$(ui.icons)/folder_open.icn",        Color.PALETTE_BLUE,     sample_directory_dialog),
+	("Edit",        "$(ui.icons)/text_fields_alt.icn",    Color.PALETTE_CYAN,     sample_edit),
+	("EntryDlg",    "$(ui.icons)/text_fields_alt.icn",    Color.PALETTE_PURPLE,   sample_entry_dialog),
+	("FileDialog",  "$(ui.icons)/file.icn",               Color.PALETTE_AZURE,    sample_file_dialog),
+	("Grid",        "$(ui.icons)/grid_on.icn",            Color.PALETTE_VIOLET,   sample_grid),
+	("Icon",        "$(ui.icons)/image.icn",              Color.PALETTE_FUSHIA,   sample_icon),
+	("Keyboard",    "$(ui.icons)/keyboard.icn",           Color.PALETTE_ROSEWOOD, sample_keyboard),
+	("Label",       "$(ui.icons)/format_size.icn",        Color.PALETTE_SAND,     sample_label),
+	("LineChart",   "$(ui.icons)/bar_chart.icn",          Color.PALETTE_ASH,      sample_line_chart),
+	("List",        "$(ui.icons)/sort.icn",               Color.PALETTE_PINK,     sample_list),
+	("MessageDlg",  "$(ui.icons)/info.icn",               Color.PALETTE_INDIGO,   sample_message_dialog),
+	("Pane",        "$(ui.icons)/featured_video.icn",     Color.PALETTE_GRAY,     sample_pane),
+	("Picture",     "$(ui.icons)/image.icn",              Color.PALETTE_ZINC,     sample_picture),
+	("PieChart",    "$(ui.icons)/filter_vintage.icn",     Color.PALETTE_SLATE,    sample_pie_chart),
+	("Popup",       "$(ui.icons)/more_vert.icn",          Color.PALETTE_RED,      sample_popup),
+	("ProgressBar", "$(ui.icons)/sliders.icn",            Color.PALETTE_ORANGE,   sample_progress_bar),
+	("Row",         "$(ui.icons)/calendar_view_week.icn", Color.PALETTE_YELLOW,   sample_row),
+	("ScrollView",  "$(ui.icons)/scrollable_header.icn",  Color.PALETTE_LIME,     sample_scroll_view),
+	("Slider",      "$(ui.icons)/tune.icn",               Color.PALETTE_GREEN,    sample_slider),
+	("Spacer",      "$(ui.icons)/calendar_view_week.icn", Color.PALETTE_VIOLET,   sample_spacer),
+	("Speedometer", "$(ui.icons)/speed.icn",              Color.PALETTE_AZURE,    sample_speedometer),
+	("Switch",      "$(ui.icons)/toggle_on.icn",          Color.PALETTE_JADE,     sample_switch),
+	("TableView",   "$(ui.icons)/grid_on.icn",            Color.PALETTE_BLUE,     sample_tableview),
+	("TabView",     "$(ui.icons)/tab_group.icn",          Color.PALETTE_VIOLET,   sample_tab_view),
+	("TreeFile",    "$(ui.icons)/folder_open.icn",        Color.PALETTE_PURPLE,   sample_treefile),
+	("TreeGrid",    "$(ui.icons)/account_tree.icn",       Color.PALETTE_INDIGO,   sample_treegrid),
+	("Window",      "$(ui.icons)/select_window.icn",      Color.PALETTE_CYAN,     sample_window),
+	("Theme",       "$(ui.icons)/filter_vintage.icn",     Color.PALETTE_FUSHIA,   sample_palette),
 ]
 
 
@@ -95,7 +97,7 @@ def run_sample_menu(presentation):
 
 	widgets = {}
 	callbacks = {}
-	for choice_id, text, icon, background_color, callback in menu_bindings:
+	for choice_id, (text, icon, background_color, callback) in enumerate(menu_bindings, 1):
 		widgets[choice_id] = dialog.add_choice(
 			choice_id, text, icon, UIManager.colors().color(background_color))
 		callbacks[choice_id] = callback

@@ -27,6 +27,7 @@ static Widget * create_child_widget(const String & type, Widget * parent)
 	else if (type == StyleNames::TYPE_ROW)          result = new Row(parent);
 	else if (type == StyleNames::TYPE_SCROLL_VIEW)  result = new ScrollView(parent);
 	else if (type == StyleNames::TYPE_SLIDER)       result = new Slider(parent);
+	else if (type == StyleNames::TYPE_SPACER)       result = new Spacer(parent);
 	else if (type == StyleNames::TYPE_SWITCH)       result = new Switch(parent);
 	else if (type == StyleNames::TYPE_TAB)          result = new Tab(parent);
 	else if (type == StyleNames::TYPE_TABLE_VIEW)   result = new TableView(parent);

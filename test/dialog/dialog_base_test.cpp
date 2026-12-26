@@ -139,6 +139,9 @@ void DialogBase::test3()
 	DialogBaseTestDialog dialog(&owner);
 	assert(dialog.show());
 	UIManager::desktop()->dispatch("$(ui.tests)/out/dialog_base_1.svg");
+	Area panel_area = dialog.m_panel->area();
+	Area accept_area = dialog.m_accept_button->area();
+	assert(accept_area.x() > panel_area.x() + (Coord)(panel_area.width() / 2));
 
 	Framebuf* offscreen_framebuf = Framebuf::create(900, 800, Framebuf::ARGB8888);
 	assert(offscreen_framebuf != nullptr);

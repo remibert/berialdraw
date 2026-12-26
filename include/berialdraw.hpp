@@ -202,6 +202,7 @@ extern "C" void bd_redirect_printf(void (*callback)(const char* format, va_list 
 #include "widget/grid.hpp"
 #include "widget/column.hpp"
 #include "widget/row.hpp"
+#include "widget/spacer.hpp"
 #include "widget/button.hpp"
 #include "widget/edit.hpp"
 #include "widget/combo.hpp"

@@ -14,7 +14,7 @@ const int SCREEN_HEIGHT = 280*ZOOM;
 #endif
 /*
 palette,qr,clavier numeric, gradient,
-treeview, spacer, horizontal line, vertical line
+spacer, horizontal line, vertical line
 
 -exec watchpoint set expression -w write -- &m_thickness
 */

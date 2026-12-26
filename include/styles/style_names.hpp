@@ -338,6 +338,7 @@ namespace berialdraw
 		static constexpr char TYPE_ROW[] = "row";
 		static constexpr char TYPE_SCROLL_VIEW[] = "scroll_view";
 		static constexpr char TYPE_SLIDER[] = "slider";
+		static constexpr char TYPE_SPACER[] = "spacer";
 		static constexpr char TYPE_SWITCH[] = "switch";
 		static constexpr char TYPE_TEXT_INPUT_DIALOG[] = "text_input_dialog";
 		static constexpr char TYPE_TAB[] = "tab";
@@ -354,6 +355,7 @@ namespace berialdraw
 		static constexpr char WIDGET_CHILDREN[] = "children";
 		static constexpr char WIDGET_LAYOUT[] = "widget_layout";
 		static constexpr char WIDGET_POPUP_LAYOUT[] = "popup_layout";
+		static constexpr char SPACER_DIRECTION[] = "direction";
 		static constexpr char EDIT_MASK[] = "mask";
 	};
 }

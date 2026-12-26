@@ -23,6 +23,8 @@ void bind_notifier(pybind11::module_& m) {
         .def("click", static_cast<void(berialdraw::Notifier::*)(berialdraw::Coord, berialdraw::Coord, berialdraw::Widget*, berialdraw::KeyEvent::Modifier)>(&berialdraw::Notifier::click),
              pybind11::arg("x"), pybind11::arg("y"), pybind11::arg("widget") = nullptr,
              pybind11::arg("modifier") = berialdraw::KeyEvent::MODIFIER_NONE)
+        .def("capture_touch", &berialdraw::Notifier::capture_touch, pybind11::arg("widget"))
+        .def("release_touch", &berialdraw::Notifier::release_touch, pybind11::arg("widget"))
         .def("check", static_cast<void(berialdraw::Notifier::*)(bool, berialdraw::Widget*)>(&berialdraw::Notifier::check),
              pybind11::arg("state"), pybind11::arg("widget"))
         .def("slide", static_cast<void(berialdraw::Notifier::*)(int32_t, berialdraw::Widget*)>(&berialdraw::Notifier::slide),
