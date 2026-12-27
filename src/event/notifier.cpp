@@ -903,6 +903,12 @@ void Notifier::dispatch()
 		}
 	}
 
+	// Trim consumed tail slots: nested dispatch loops never reach clear() and would saturate the queue
+	while (m_events.size() > 0 && m_events[(int32_t)m_events.size() - 1] == 0)
+	{
+		m_events.remove((int32_t)m_events.size() - 1);
+	}
+
 	m_proof --;
 	if (m_proof == 0)
 	{
