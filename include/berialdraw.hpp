@@ -57,6 +57,7 @@ extern "C" void bd_redirect_printf(void (*callback)(const char* format, va_list 
 #include "vector/point.hpp"
 #include "vector/margin.hpp"
 #include "vector/linear.hpp"
+#include "vector/linear_gradient.hpp"
 #include "vector/area.hpp"
 #include "vector/border.hpp"
 

@@ -159,6 +159,9 @@
     <ClCompile Include="..\..\src\vector\linear.cpp">
       <Filter>berialdraw\vector</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\vector\linear_gradient.cpp">
+      <Filter>berialdraw\vector</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\vector\margin.cpp">
       <Filter>berialdraw\vector</Filter>
     </ClCompile>
@@ -1597,6 +1600,9 @@
       <Filter>berialdraw\vector</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\vector\linear.hpp">
+      <Filter>berialdraw\vector</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\vector\linear_gradient.hpp">
       <Filter>berialdraw\vector</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\vector\margin.hpp">

@@ -13,6 +13,7 @@ set(SRCS_SAMPLE
 	sample_separator.cpp
 	sample_spacer.cpp
 	sample_grid.cpp
+	sample_gradient.cpp
 	sample_label.cpp
 	sample_edit.cpp
 	sample_icon.cpp

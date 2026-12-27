@@ -112,6 +112,61 @@ void SvgOut::add_path(Outline & outline_, uint32_t color)
 	}
 }
 
+/** Add a path filled with an SVG linear gradient. */
+void SvgOut::add_gradient_path(Outline & outline_, uint32_t fallback_color,
+	const LinearGradient& gradient)
+{
+	FT_Outline & outline = outline_.get();
+	if (gradient.valid() && outline.n_contours > 0 && outline.n_points > 0 && m_closed == false)
+	{
+		auto write_normalized = [&](uint32_t value)
+		{
+			uint32_t scaled = (uint32_t)(((uint64_t)value * 100000u + LinearGradient::MAX_VALUE / 2) / LinearGradient::MAX_VALUE);
+			m_content.write_format("%u.%05u", scaled / 100000u, scaled % 100000u);
+		};
+
+		int32_t gradient_id = m_id++;
+		m_content.write_format("<defs><linearGradient id=\"gradient_%d\" gradientUnits=\"objectBoundingBox\" color-interpolation=\"sRGB\" x1=\"", gradient_id);
+		write_normalized(gradient.start().x);
+		m_content.write_format("\" y1=\"");
+		write_normalized(gradient.start().y);
+		m_content.write_format("\" x2=\"");
+		write_normalized(gradient.end().x);
+		m_content.write_format("\" y2=\"");
+		write_normalized(gradient.end().y);
+		m_content.write_format("\">");
+
+		for (uint32_t index = 0; index < gradient.stop_count(); index++)
+		{
+			const GradientStop& stop = gradient.stop(index);
+			uint32_t color = UIManager::colors()->color(stop.color);
+			uint32_t alpha = color >> 24;
+			uint32_t opacity = (alpha * 100000u + 127u) / 255u;
+			m_content.write_format("<stop offset=\"");
+			write_normalized(stop.offset);
+			m_content.write_format("\" stop-color=\"#%06X\" stop-opacity=\"%u.%05u\" />",
+				color & 0x00FFFFFF, opacity / 100000u, opacity % 100000u);
+		}
+		m_content.write_format("</linearGradient></defs>\r");
+		FT_Outline_Funcs decompose_ctx =
+		{
+			move_to,
+			line_to,
+			conic_to,
+			cubic_to,
+			0,
+			0
+		};
+		m_content.write_format("<path fill=\"url(#gradient_%d)\" d=\"", gradient_id);
+		FT_Outline_Decompose(&outline, &decompose_ctx, this);
+		m_content.write_format("Z\" />\r");
+	}
+	else
+	{
+		add_path(outline_, fallback_color);
+	}
+}
+
 // Determine MIME type from filename extension
 static const char * mime_type_from_filename(const char * filename)
 {

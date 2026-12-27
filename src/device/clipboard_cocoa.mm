@@ -120,18 +120,8 @@ bool berialdraw::ClipboardProviderCocoa::has_changed() const
 		NSPasteboard * pasteboard = [NSPasteboard generalPasteboard];
 		NSInteger current_count = [pasteboard changeCount];
 		
-		// Quick check: if count changed, clipboard changed
-		if (current_count != m_last_change_count)
-		{
-			changed = true;
-		}
-		else
-		{
-			// Fallback: compare actual content only if count hasn't changed
-			String current_content;
-			get_text(current_content);
-			changed = (current_content != m_last_content);
-		}
+		// changeCount only: reading content on every poll stalls the main thread in the pasteboard server
+		changed = (current_count != m_last_change_count);
 	}
 	
 	return changed;

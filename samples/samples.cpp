@@ -23,6 +23,7 @@ static const MenuBinding menu_bindings[] =
 	{"Edit",        "$(ui.icons)/text_fields_alt.icn",    Color::PALETTE_CYAN,     sample_edit        },
 	{"EntryDlg",    "$(ui.icons)/text_fields_alt.icn",    Color::PALETTE_PURPLE,   sample_entry_dialog },
 	{"FileDlg",     "$(ui.icons)/file.icn",               Color::PALETTE_AZURE,    sample_file_dialog },
+	{"Gradient",    "$(ui.icons)/filter_vintage.icn",     Color::PALETTE_ROSEWOOD, sample_gradient    },
 	{"Grid",        "$(ui.icons)/grid_on.icn",            Color::PALETTE_VIOLET,   sample_grid        },
 	{"Icon",        "$(ui.icons)/image.icn",              Color::PALETTE_FUSHIA,   sample_icon        },
 	{"Keyboard",    "$(ui.icons)/keyboard.icn",           Color::PALETTE_ROSEWOOD, sample_keyboard    },

@@ -11,6 +11,7 @@ from samples.sample_entry_dialog import sample_entry_dialog
 from samples.sample_file_dialog import sample_file_dialog
 from samples.sample_message_dialog import sample_message_dialog
 from samples.sample_grid import sample_grid
+from samples.sample_gradient import sample_gradient
 from samples.sample_icon import sample_icon
 from samples.sample_keyboard import sample_keyboard
 from samples.sample_label import sample_label
@@ -48,6 +49,7 @@ menu_bindings = [
 	("Edit",        "$(ui.icons)/text_fields_alt.icn",    Color.PALETTE_CYAN,     sample_edit),
 	("EntryDlg",    "$(ui.icons)/text_fields_alt.icn",    Color.PALETTE_PURPLE,   sample_entry_dialog),
 	("FileDialog",  "$(ui.icons)/file.icn",               Color.PALETTE_AZURE,    sample_file_dialog),
+	("Gradient",    "$(ui.icons)/filter_vintage.icn",     Color.PALETTE_ROSEWOOD, sample_gradient),
 	("Grid",        "$(ui.icons)/grid_on.icn",            Color.PALETTE_VIOLET,   sample_grid),
 	("Icon",        "$(ui.icons)/image.icn",              Color.PALETTE_FUSHIA,   sample_icon),
 	("Keyboard",    "$(ui.icons)/keyboard.icn",           Color.PALETTE_ROSEWOOD, sample_keyboard),

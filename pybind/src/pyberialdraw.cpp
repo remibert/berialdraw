@@ -22,6 +22,7 @@ PYBIND11_MODULE(pyberialdraw, m) {
     bind_language(m);
     bind_date(m);
     bind_clipboard(m);
+    bind_hsl(m);
     
     // Bind vector classes next (fundamental classes)
     bind_point(m);
@@ -29,6 +30,7 @@ PYBIND11_MODULE(pyberialdraw, m) {
     bind_area(m);
     bind_margin(m);
     bind_size_policy(m);
+    bind_linear_gradient(m);
     bind_extend(m);
     bind_align(m);
     bind_image_fit_mode(m);

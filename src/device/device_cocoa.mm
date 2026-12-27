@@ -781,6 +781,12 @@ bool berialdraw::DeviceCocoaImpl::initialize_app()
 			[NSApp finishLaunching];
 			[NSApp activateIgnoringOtherApps:YES];
 
+			// Polling loop with 1 ms sleeps: opt out of App Nap and timer coalescing
+			static id activity = [[NSProcessInfo processInfo]
+				beginActivityWithOptions:(NSActivityUserInitiated | NSActivityLatencyCritical)
+				reason:@"BerialDraw interactive UI"];
+			(void)activity;
+
 			m_app_initialized = true;
 			result = true;
 		}

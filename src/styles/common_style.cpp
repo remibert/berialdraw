@@ -39,6 +39,30 @@ void CommonStyle::serialize(JsonIterator & it)
 	m_margin.serialize (StyleNames::COMMON_MARGIN,it);
 	berialdraw::serialize(StyleNames::COMMON_ALIGN,it, m_align);
 	it[StyleNames::COMMON_COLOR]        = m_color;
+	if (m_linear_gradient.get())
+	{
+		JsonIterator gradient = it[StyleNames::COMMON_LINEAR_GRADIENT];
+		gradient[StyleNames::GRADIENT_TYPE] = "linear";
+		gradient[StyleNames::GRADIENT_FROM][StyleNames::GRADIENT_X] = (unsigned int)m_linear_gradient->start().x;
+		gradient[StyleNames::GRADIENT_FROM][StyleNames::GRADIENT_Y] = (unsigned int)m_linear_gradient->start().y;
+		gradient[StyleNames::GRADIENT_TO][StyleNames::GRADIENT_X] = (unsigned int)m_linear_gradient->end().x;
+		gradient[StyleNames::GRADIENT_TO][StyleNames::GRADIENT_Y] = (unsigned int)m_linear_gradient->end().y;
+		if (gradient.exists(StyleNames::GRADIENT_STOPS))
+		{
+			gradient[StyleNames::GRADIENT_STOPS].remove();
+		}
+		JsonIterator stops = gradient[StyleNames::GRADIENT_STOPS];
+		for (uint32_t index = 0; index < m_linear_gradient->stop_count(); index++)
+		{
+			const GradientStop& stop = m_linear_gradient->stop(index);
+			stops[(int)index][StyleNames::GRADIENT_OFFSET] = (unsigned int)stop.offset;
+			stops[(int)index][StyleNames::GRADIENT_COLOR] = stop.color;
+		}
+	}
+	else if (it.exists(StyleNames::COMMON_LINEAR_GRADIENT))
+	{
+		it[StyleNames::COMMON_LINEAR_GRADIENT].remove();
+	}
 	it[StyleNames::COMMON_LIGHT]        = m_light;
 	it[StyleNames::COMMON_SATURATION]   = m_saturation;
 	it[StyleNames::COMMON_HIDDEN] = m_hidden;
@@ -59,6 +83,47 @@ void CommonStyle::unserialize(JsonIterator & it)
 
 	m_angle       = (int)(it[q6(StyleNames::COMMON_ANGLE)]   | (int)m_angle);
 	m_color       = (int)(it[StyleNames::COMMON_COLOR]        | (int)m_color);
+	if (it.exists(StyleNames::COMMON_LINEAR_GRADIENT))
+	{
+		bool valid = false;
+		JsonIterator gradient = it[StyleNames::COMMON_LINEAR_GRADIENT];
+		if (gradient[StyleNames::GRADIENT_TYPE] == "linear" &&
+			gradient[StyleNames::GRADIENT_FROM].type() == JsonType::OBJECT &&
+			gradient[StyleNames::GRADIENT_TO].type() == JsonType::OBJECT &&
+			gradient[StyleNames::GRADIENT_STOPS].type() == JsonType::ARRAY)
+		{
+			unsigned int from_x = gradient[StyleNames::GRADIENT_FROM][StyleNames::GRADIENT_X];
+			unsigned int from_y = gradient[StyleNames::GRADIENT_FROM][StyleNames::GRADIENT_Y];
+			unsigned int to_x = gradient[StyleNames::GRADIENT_TO][StyleNames::GRADIENT_X];
+			unsigned int to_y = gradient[StyleNames::GRADIENT_TO][StyleNames::GRADIENT_Y];
+			JsonIterator stops = gradient[StyleNames::GRADIENT_STOPS];
+			if (from_x <= LinearGradient::MAX_VALUE && from_y <= LinearGradient::MAX_VALUE &&
+				to_x <= LinearGradient::MAX_VALUE && to_y <= LinearGradient::MAX_VALUE && stops.count() >= 2)
+			{
+				LinearGradient candidate;
+				GradientPoint start = { (uint16_t)from_x, (uint16_t)from_y };
+				GradientPoint end = { (uint16_t)to_x, (uint16_t)to_y };
+				candidate.endpoints(start, end);
+				valid = true;
+				for (int32_t index = 0; index < stops.count() && valid; index++)
+				{
+					unsigned int offset = stops[index][StyleNames::GRADIENT_OFFSET];
+					unsigned int color = stops[index][StyleNames::GRADIENT_COLOR];
+					valid = offset <= LinearGradient::MAX_VALUE &&
+						candidate.add_stop((uint16_t)offset, color);
+				}
+				valid = valid && candidate.valid();
+				if (valid)
+				{
+					linear_gradient(candidate);
+				}
+			}
+		}
+		if (valid == false)
+		{
+			clear_linear_gradient();
+		}
+	}
 
 	m_light       = (int)(it[StyleNames::COMMON_LIGHT]        | (int)m_light);
 	m_saturation  = (int)(it[StyleNames::COMMON_SATURATION]   | (int)m_saturation);
@@ -91,6 +156,7 @@ void CommonStyle::set(const CommonStyle & other)
 		bool hidden_changed = m_hidden != other.m_hidden;
 		bool collapsed_changed = m_collapsed != other.m_collapsed;
 		m_color      = other.m_color;
+		m_linear_gradient = other.m_linear_gradient;
 		m_margin     = other.m_margin;
 		m_angle      = other.m_angle;
 		m_position   = other.m_position;
@@ -443,6 +509,48 @@ void CommonStyle::color(Color col)
 {
 	UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
 	m_color = (uint32_t)col;
+}
+
+/** Set the linear gradient fill by copying its definition. */
+void CommonStyle::linear_gradient(const LinearGradient& gradient)
+{
+	if (gradient.valid())
+	{
+		SharedPtr<const LinearGradient> shared(new LinearGradient(gradient));
+		linear_gradient(shared);
+	}
+	else
+	{
+		clear_linear_gradient();
+	}
+}
+
+/** Share an existing immutable gradient definition. */
+void CommonStyle::linear_gradient(const SharedPtr<const LinearGradient>& gradient)
+{
+	const LinearGradient* valid_gradient = gradient.get() && gradient->valid() ? gradient.get() : nullptr;
+	if (m_linear_gradient.get() != valid_gradient)
+	{
+		UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
+		if (valid_gradient)
+		{
+			m_linear_gradient = gradient;
+		}
+		else
+		{
+			m_linear_gradient = SharedPtr<const LinearGradient>();
+		}
+	}
+}
+
+/** Remove the gradient and restore the solid color fill. */
+void CommonStyle::clear_linear_gradient()
+{
+	if (m_linear_gradient.get())
+	{
+		UIManager::invalidator()->dirty(this, Invalidator::REDRAW);
+		m_linear_gradient = SharedPtr<const LinearGradient>();
+	}
 }
 
 /** Enlighten the back color

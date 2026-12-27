@@ -475,6 +475,7 @@ void bind_settings(py::module& m);
 void bind_language(py::module& m);
 void bind_date(py::module& m);
 void bind_clipboard(py::module& m);
+void bind_hsl(py::module_& m);
 
 // Vector bindings
 void bind_point(py::module& m);
@@ -482,6 +483,7 @@ void bind_size(py::module& m);
 void bind_area(py::module& m);
 void bind_margin(py::module& m);
 void bind_size_policy(py::module& m);
+void bind_linear_gradient(py::module& m);
 void bind_extend(py::module& m);
 void bind_align(py::module& m);
 void bind_image_fit_mode(py::module& m);

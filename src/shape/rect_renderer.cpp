@@ -14,10 +14,10 @@ void RectRenderer::paint_rect(const Area& area, uint32_t color)
 // Paint a rectangle with border and optional rounded corners
 void RectRenderer::paint_border_round_rect(const Area& area, Dim radius,
 	Dim thickness, Dim gap, uint8_t borders, uint32_t backcolor, uint32_t bordercolor,
-	Dim focus_thickness)
+	Dim focus_thickness, const SharedPtr<const LinearGradient>& gradient)
 {
 	// If back color defined
-	if (backcolor || (bordercolor && thickness > 0) || (focus_thickness > 0))
+	if (backcolor || gradient.get() || (bordercolor && thickness > 0) || (focus_thickness > 0))
 	{
 		Size  siz = area.size();
 		Point pos = area.position();
@@ -50,9 +50,13 @@ void RectRenderer::paint_border_round_rect(const Area& area, Dim radius,
 		rect.size(siz);
 
 		// If back color defined
-		if (backcolor)
+		if (backcolor || (gradient.get() && radius == 0 && focus_thickness == 0))
 		{
 			rect.color(backcolor);
+			if (radius == 0 && focus_thickness == 0 && gradient.get())
+			{
+				rect.linear_gradient(gradient);
+			}
 			rect.borders(borders | Borders::INNER_AREA);
 			rect.paint(pos, true);
 		}
@@ -60,6 +64,7 @@ void RectRenderer::paint_border_round_rect(const Area& area, Dim radius,
 		// If border defined
 		if (bordercolor && (thickness || focus_thickness))
 		{
+			rect.clear_linear_gradient();
 			rect.color(bordercolor);
 			rect.borders(borders);
 			rect.paint(pos, true);
@@ -113,9 +118,10 @@ void RectRenderer::paint_focused_round_rect(const Area& area,
 	Dim focus_thickness,
 	Dim focus_gap_q6,
 	uint32_t focus_border_color,
-	bool focused)
+	bool focused,
+	const SharedPtr<const LinearGradient>& gradient)
 {
-	if (color || border_color || focus_border_color)
+	if (color || border_color || focus_border_color || gradient.get())
 	{
 		// If focus present
 		if (focused)
@@ -123,7 +129,8 @@ void RectRenderer::paint_focused_round_rect(const Area& area,
 			RectRenderer::paint_focus(area, borders, radius_q6, thickness_q6, focus_thickness, focus_gap_q6, focus_border_color);
 		}
 		// Draw background with border
-		RectRenderer::paint_border_round_rect(area, radius_q6, thickness_q6, 0, borders, color, border_color, 0);
+		RectRenderer::paint_border_round_rect(area, radius_q6, thickness_q6, 0, borders,
+			color, border_color, 0, gradient);
 	}
 }
 

@@ -2,6 +2,22 @@
 
 using namespace berialdraw;
 
+namespace
+{
+	// Compute numerator/denominator in signed Q16 without multiplying numerator by 65536.
+	static int64_t ratio_q16(int64_t numerator, int64_t denominator)
+	{
+		int64_t result = 0;
+		if (denominator != 0)
+		{
+			int64_t whole = numerator / denominator;
+			int64_t remainder = numerator % denominator;
+			result = whole * 65536 + (remainder * 65536) / denominator;
+		}
+		return result;
+	}
+}
+
 static Coord scaled_coord(Coord value, Dim scale)
 {
 	int64_t product = (int64_t)value * (int64_t)scale;
@@ -198,7 +214,14 @@ void Renderer::paint(int y, int count, const FT_Span* spans)
 
 	for (; count > 0; count--, spans++)
 	{
-		draw_line(spans->x, y, spans->len, spans->coverage, alpha, color);
+		if (m_active_gradient)
+		{
+			draw_gradient_span(y, *spans);
+		}
+		else
+		{
+			draw_line(spans->x, y, spans->len, spans->coverage, alpha, color);
+		}
 	}
 }
 
@@ -247,7 +270,163 @@ void Renderer::draw(const Shape & shape, const Point & shift)
 {
 	// Copy and create polygon
 	Polygon copy_poly(shape.polygon());
-	draw_outline(shape.position(), shape.margin(), shift, shape.center(), shape.color(), shape.angle_q6(), copy_poly.outline());
+	draw_outline(shape.position(), shape.margin(), shift, shape.center(), shape.color(),
+		shape.angle_q6(), copy_poly.outline(), shape.linear_gradient());
+}
+
+/** Interpolate one precomputed premultiplied ARGB segment using integer arithmetic. */
+uint32_t Renderer::gradient_color(int64_t position_q16, uint32_t segment_index) const
+{
+	uint32_t result = 0;
+	if (m_gradient_segments.size() > 0)
+	{
+		const GradientSegment& segment = m_gradient_segments[(int32_t)segment_index];
+		int64_t start_position_q16 = (int64_t)segment.m_start_offset << 16;
+		int64_t end_position_q16 = (int64_t)segment.m_end_offset << 16;
+		if (segment.m_end_offset == segment.m_start_offset)
+		{
+			result = segment.m_end_color;
+		}
+		else if (position_q16 <= start_position_q16)
+		{
+			result = segment.m_start_color;
+		}
+		else if (position_q16 >= end_position_q16)
+		{
+			result = segment.m_end_color;
+		}
+		else
+		{
+			int64_t local_position_q16 = position_q16 - start_position_q16;
+			auto interpolate = [local_position_q16](int64_t start, int64_t slope_q16) -> uint32_t
+			{
+				int64_t delta = slope_q16 * local_position_q16;
+				int64_t rounded_delta = delta >= 0 ?
+					(delta + (1LL << 31)) >> 32 :
+					-(((-delta) + (1LL << 31)) >> 32);
+				int64_t value = start + rounded_delta;
+				return (uint32_t)(value < 0 ? 0 : value);
+			};
+
+			uint32_t alpha = interpolate(segment.m_start_alpha, segment.m_alpha_slope_q16);
+			uint32_t red = interpolate(segment.m_start_red, segment.m_red_slope_q16);
+			uint32_t green = interpolate(segment.m_start_green, segment.m_green_slope_q16);
+			uint32_t blue = interpolate(segment.m_start_blue, segment.m_blue_slope_q16);
+			if (segment.m_opaque == false && alpha > 0)
+			{
+				red = (red + alpha / 2) / alpha;
+				green = (green + alpha / 2) / alpha;
+				blue = (blue + alpha / 2) / alpha;
+			}
+			result = (alpha << 24) | (red << 16) | (green << 8) | blue;
+		}
+	}
+	return result;
+}
+
+/** Paint one FreeType span with a linear gradient. */
+void Renderer::draw_gradient_span(int y, const FT_Span& span)
+{
+	Framebuf* framebuf = UIManager::framebuf();
+	if (m_active_gradient && framebuf && m_gradient_segments.size() > 0 && span.len > 0)
+	{
+		int64_t logical_x = (((int64_t)span.x * 64 + 32) * 64) / m_scale;
+		int64_t logical_y = (((int64_t)y * 64 + 32) * 64) / m_scale;
+		int64_t dot = (logical_x - m_gradient_start_x) * m_gradient_axis_x +
+			(logical_y - m_gradient_start_y) * m_gradient_axis_y;
+		int64_t position_q16 = ratio_q16(dot * LinearGradient::MAX_VALUE,
+			m_gradient_axis_length_squared);
+		uint32_t segment_index = 0;
+		const int64_t maximum_position_q16 = (int64_t)LinearGradient::MAX_VALUE << 16;
+		if (position_q16 < 0)
+		{
+			position_q16 = 0;
+		}
+		else if (position_q16 > maximum_position_q16)
+		{
+			position_q16 = maximum_position_q16;
+		}
+		while (segment_index + 1 < m_gradient_segments.size() &&
+			position_q16 >= ((int64_t)m_gradient_segments[(int32_t)segment_index + 1].m_start_offset << 16))
+		{
+			segment_index++;
+		}
+		int64_t position_step_q16 = m_gradient_pixel_step_q16;
+		Dim clip_add = 0;
+		if (((int64_t)span.x * 64) % m_scale)
+		{
+			clip_add = m_scale >> 6;
+		}
+		if (((uint64_t)span.len << 6) % m_scale)
+		{
+			clip_add += m_scale >> 6;
+		}
+		Overlap span_overlap = m_region->is_inside_scale(span.x, y, span.len + clip_add,
+			m_scale >> 6, m_scale, 255);
+		if (position_step_q16 == 0)
+		{
+			uint32_t color = gradient_color(position_q16, segment_index);
+			if ((color >> 24) > 0)
+			{
+				draw_line(span.x, y, span.len, span.coverage, color >> 24, color & 0x00FFFFFF);
+			}
+		}
+		else if (span_overlap != Overlap::OUT)
+		{
+			if (span_overlap == Overlap::IN)
+			{
+				for (uint32_t index = 0; index < span.len; index++)
+				{
+					int64_t clamped_position = position_q16 < 0 ? 0 :
+						(position_q16 > maximum_position_q16 ? maximum_position_q16 : position_q16);
+					while (segment_index > 0 &&
+						clamped_position < ((int64_t)m_gradient_segments[(int32_t)segment_index].m_start_offset << 16))
+					{
+						segment_index--;
+					}
+					while (segment_index + 1 < m_gradient_segments.size() &&
+						clamped_position >= ((int64_t)m_gradient_segments[(int32_t)segment_index + 1].m_start_offset << 16))
+					{
+						segment_index++;
+					}
+					uint32_t color = gradient_color(clamped_position, segment_index);
+					uint32_t alpha = compute_alpha((uint8_t)(color >> 24), span.coverage);
+					if (alpha > 0)
+					{
+						framebuf->pixel(span.x + (Coord)index, y,
+							(color & 0x00FFFFFF) | (alpha << 24));
+					}
+					position_q16 += position_step_q16;
+				}
+			}
+			else
+			{
+				for (uint32_t index = 0; index < span.len; index++)
+				{
+					int64_t clamped_position = position_q16 < 0 ? 0 :
+						(position_q16 > maximum_position_q16 ? maximum_position_q16 : position_q16);
+					while (segment_index > 0 &&
+						clamped_position < ((int64_t)m_gradient_segments[(int32_t)segment_index].m_start_offset << 16))
+					{
+						segment_index--;
+					}
+					while (segment_index + 1 < m_gradient_segments.size() &&
+						clamped_position >= ((int64_t)m_gradient_segments[(int32_t)segment_index + 1].m_start_offset << 16))
+					{
+						segment_index++;
+					}
+					uint32_t color = gradient_color(clamped_position, segment_index);
+					uint32_t alpha = compute_alpha((uint8_t)(color >> 24), span.coverage);
+					if (alpha > 0 && m_region->is_inside_scale(span.x + (Coord)index, y, 1, 1, m_scale, (uint8_t)alpha) != Overlap::OUT)
+					{
+						framebuf->pixel(span.x + (Coord)index, y,
+							(color & 0x00FFFFFF) | (alpha << 24));
+					}
+					position_q16 += position_step_q16;
+				}
+			}
+		}
+	}
 }
 
 // Build a clip mask from a shape outline using the same transforms as draw()
@@ -481,10 +660,13 @@ void Renderer::draw_image(const Point & position, const Size & size, const Point
 	}
 }
 
-void Renderer::draw_outline(const Point & position, const Margin & margin, const Point & shift, const Point & center, uint32_t color, Coord angle_, Outline & out)
+void Renderer::draw_outline(const Point & position, const Margin & margin, const Point & shift,
+	const Point & center, uint32_t color, Coord angle_, Outline & out, const LinearGradient* gradient)
 {
 	FT_Outline & outline = out.get();
 	m_color = color;
+	m_active_gradient = gradient && gradient->valid() ? gradient : nullptr;
+	m_gradient_segments.clear();
 	m_params.gray_spans = (FT_SpanFunc)draw_vector;
 
 	// If the polygon must be zoomed
@@ -505,11 +687,98 @@ void Renderer::draw_outline(const Point & position, const Margin & margin, const
 
 	// Apply common transformations (steps 1-3)
 	apply_outline_transforms(outline, pos_with_shift, margin, center, angle_);
+	if (m_active_gradient && outline.n_points > 0)
+	{
+		Coord min_x = outline.points[0].x;
+		Coord max_x = outline.points[0].x;
+		Coord min_y = outline.points[0].y;
+		Coord max_y = outline.points[0].y;
+		for (int32_t index = 1; index < outline.n_points; index++)
+		{
+			if (outline.points[index].x < min_x) min_x = outline.points[index].x;
+			if (outline.points[index].x > max_x) max_x = outline.points[index].x;
+			if (outline.points[index].y < min_y) min_y = outline.points[index].y;
+			if (outline.points[index].y > max_y) max_y = outline.points[index].y;
+		}
+		const GradientPoint& start = m_active_gradient->start();
+		const GradientPoint& end = m_active_gradient->end();
+		int64_t width = (int64_t)max_x - min_x;
+		int64_t height = (int64_t)max_y - min_y;
+		m_gradient_start_x = (Coord)(min_x + (width * start.x) / LinearGradient::MAX_VALUE);
+		m_gradient_start_y = (Coord)(min_y + (height * start.y) / LinearGradient::MAX_VALUE);
+		Coord gradient_end_x = (Coord)(min_x + (width * end.x) / LinearGradient::MAX_VALUE);
+		Coord gradient_end_y = (Coord)(min_y + (height * end.y) / LinearGradient::MAX_VALUE);
+		m_gradient_axis_x = gradient_end_x - m_gradient_start_x;
+		m_gradient_axis_y = gradient_end_y - m_gradient_start_y;
+		m_gradient_axis_length_squared = (int64_t)m_gradient_axis_x * m_gradient_axis_x +
+			(int64_t)m_gradient_axis_y * m_gradient_axis_y;
+		int64_t pixel_step_q16 = ((int64_t)4096 * 65536) / m_scale;
+		m_gradient_pixel_step_q16 = m_gradient_axis_length_squared > 0 ?
+			((int64_t)m_gradient_axis_x * pixel_step_q16 * LinearGradient::MAX_VALUE) /
+			m_gradient_axis_length_squared : 0;
+
+		uint32_t stop_count = m_active_gradient->stop_count();
+		for (uint32_t index = 0; index + 1 < stop_count; index++)
+		{
+			GradientStop left = m_active_gradient->stop(index);
+			GradientStop right = m_active_gradient->stop(index + 1);
+			left.color = UIManager::colors()->color(left.color);
+			right.color = UIManager::colors()->color(right.color);
+			GradientSegment segment;
+			segment.m_start_offset = left.offset;
+			segment.m_end_offset = right.offset;
+			segment.m_start_color = left.color;
+			segment.m_end_color = right.color;
+			uint32_t left_alpha = left.color >> 24;
+			uint32_t right_alpha = right.color >> 24;
+			segment.m_opaque = left_alpha == 255 && right_alpha == 255;
+			segment.m_start_alpha = left_alpha;
+			segment.m_start_red = (left.color >> 16) & 0xFF;
+			segment.m_start_green = (left.color >> 8) & 0xFF;
+			segment.m_start_blue = left.color & 0xFF;
+			if (segment.m_opaque == false)
+			{
+				segment.m_start_red *= left_alpha;
+				segment.m_start_green *= left_alpha;
+				segment.m_start_blue *= left_alpha;
+			}
+			uint32_t distance = right.offset - left.offset;
+			if (distance > 0)
+			{
+				segment.m_alpha_slope_q16 = ((int64_t)((int32_t)right_alpha - (int32_t)left_alpha) * 65536) / distance;
+				int64_t right_red = (right.color >> 16) & 0xFF;
+				int64_t right_green = (right.color >> 8) & 0xFF;
+				int64_t right_blue = right.color & 0xFF;
+				if (segment.m_opaque == false)
+				{
+					right_red *= right_alpha;
+					right_green *= right_alpha;
+					right_blue *= right_alpha;
+				}
+				segment.m_red_slope_q16 = ((right_red - segment.m_start_red) * 65536) / distance;
+				segment.m_green_slope_q16 = ((right_green - segment.m_start_green) * 65536) / distance;
+				segment.m_blue_slope_q16 = ((right_blue - segment.m_start_blue) * 65536) / distance;
+			}
+			m_gradient_segments.push_back(segment);
+		}
+		if (m_gradient_axis_length_squared == 0)
+		{
+			m_active_gradient = nullptr;
+			m_gradient_segments.clear();
+		}
+	}
 
 	// If export svg required
 	if (UIManager::exporter())
 	{
-		UIManager::exporter()->add_path(out, m_color);
+		if (m_active_gradient)
+		{
+			UIManager::exporter()->add_gradient_path(out, m_color, *m_active_gradient);
+		}
+		else
+		{
+			UIManager::exporter()->add_path(out, m_color);
+		}
 	}
 
 	// If the scale different than 1 defined (step 4)
@@ -528,6 +797,8 @@ void Renderer::draw_outline(const Point & position, const Margin & margin, const
 	m_params.source = &outline;
 	ft_grays_vector_raster.raster_reset(m_raster, m_pool, (unsigned long)m_pool_size);
 	ft_grays_vector_raster.raster_render(m_raster, &m_params);
+	m_active_gradient = nullptr;
+	m_gradient_segments.clear();
 }
 
 /** Get the scale factor for screen resolution. A value of 64 corresponds to a scale factor of 1 (1 << 6).

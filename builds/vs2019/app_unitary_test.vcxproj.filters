@@ -132,6 +132,9 @@
     <ClCompile Include="..\..\test\vector\linear_test.cpp">
       <Filter>test\vector</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\test\vector\linear_gradient_test.cpp">
+      <Filter>test\vector</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\test\vector\region_test.cpp">
       <Filter>test\vector</Filter>
     </ClCompile>

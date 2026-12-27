@@ -70,7 +70,9 @@ namespace berialdraw
 		@param color Color for drawing
 		@param angle_ Angle for drawing
 		@param outline Reference to the Outline object */
-		void draw_outline(const Point & position, const Margin & margin, const Point & shift, const Point & center, uint32_t color, Coord angle_, Outline & outline);
+		void draw_outline(const Point & position, const Margin & margin, const Point & shift,
+			const Point & center, uint32_t color, Coord angle_, Outline & outline,
+			const LinearGradient* gradient = nullptr);
 
 		/** Fill a rectangle
 		@param x X-coordinate
@@ -129,6 +131,30 @@ namespace berialdraw
 		Region *         m_region = 0;    /**< Pointer to the Region object */
 		Dim              m_scale = 1*64;    /**< Scale factor for screen resolution. A value of 64 corresponds to a scale factor of 1 (1 << 6). */
 		Size             m_size;          /**< Renderer size in points */
+		const LinearGradient* m_active_gradient = nullptr;
+		struct GradientSegment
+		{
+			uint16_t m_start_offset = 0;
+			uint16_t m_end_offset = 0;
+			uint32_t m_start_color = 0;
+			uint32_t m_end_color = 0;
+			int64_t m_start_alpha = 0;
+			int64_t m_start_red = 0;
+			int64_t m_start_green = 0;
+			int64_t m_start_blue = 0;
+			int64_t m_alpha_slope_q16 = 0;
+			int64_t m_red_slope_q16 = 0;
+			int64_t m_green_slope_q16 = 0;
+			int64_t m_blue_slope_q16 = 0;
+			bool m_opaque = false;
+		};
+		Vector<GradientSegment> m_gradient_segments;
+		Coord m_gradient_start_x = 0;
+		Coord m_gradient_start_y = 0;
+		Coord m_gradient_axis_x = 0;
+		Coord m_gradient_axis_y = 0;
+		int64_t m_gradient_axis_length_squared = 0;
+		int64_t m_gradient_pixel_step_q16 = 0;
 
 		/** Apply common outline transformations: translate to center, rotate, translate to position.
 		@param outline FreeType outline to transform
@@ -149,6 +175,12 @@ namespace berialdraw
 		@param out_min_x Output: min X of bounding box (screen pixels)
 		@param out_min_y Output: min Y of bounding box (screen pixels) */
 		void transform_rect(Coord origin_x, Coord origin_y, Dim rect_w, Dim rect_h, const Point & position, const Margin & margin, const Point & center, Coord angle, Coord & out_min_x, Coord & out_min_y);
+
+		/** Draw one raster span using the active linear gradient. */
+		void draw_gradient_span(int y, const FT_Span& span);
+
+		/** Interpolate one precomputed gradient segment at a signed Q16 position. */
+		uint32_t gradient_color(int64_t position_q16, uint32_t segment_index) const;
 /// @endcond
 	};
 }

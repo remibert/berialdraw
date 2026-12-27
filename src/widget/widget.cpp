@@ -1099,7 +1099,8 @@ void Widget::paint_background(Area & rectclip, const CommonStyle& common_style,
 		border_style.focus_thickness(),
 		border_style.focus_gap() << 6,
 		stated_color(border_style.focus_color(), m_focused),
-		m_focused);
+		m_focused,
+		common_style.linear_gradient_shared());
 }
 
 

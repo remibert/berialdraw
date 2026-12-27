@@ -30,6 +30,9 @@
     <ClCompile Include="..\..\samples\sample_grid.cpp">
       <Filter>samples</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\samples\sample_gradient.cpp">
+      <Filter>samples</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\samples\sample_icon.cpp">
       <Filter>samples</Filter>
     </ClCompile>

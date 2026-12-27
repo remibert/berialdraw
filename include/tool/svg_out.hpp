@@ -16,16 +16,20 @@ namespace berialdraw
 		SvgOut(const char * filename = 0, bool text_vectorized=false);
 
 		/** Destructor */
-		virtual ~SvgOut();
+		~SvgOut() override;
 
 		/** Set the svg size 
 		@param size Size of the SVG */
-		virtual void size(const Size & size);
+		void size(const Size & size) override;
 
 		/** Add path in svg 
 		@param outline Outline of the path
 		@param color Color of the path */
-		virtual void add_path(Outline & outline, uint32_t color);
+		void add_path(Outline & outline, uint32_t color) override;
+
+		/** Add a path filled with a linear gradient. */
+		void add_gradient_path(Outline & outline, uint32_t fallback_color,
+			const LinearGradient& gradient) override;
 
 		/** Add text in svg 
 		@param position Position of the text
@@ -36,7 +40,7 @@ namespace berialdraw
 		@param text Text to be added
 		@param font Font of the text
 		@param color Color of the text */
-		virtual void add_text(const Point & position, const Size & size, const Point & center, const Margin & margin, Coord angle, const String & text, const Font & font, uint32_t color);
+		void add_text(const Point & position, const Size & size, const Point & center, const Margin & margin, Coord angle, const String & text, const Font & font, uint32_t color) override;
 
 		/** Add image in svg from original image file (PNG, JPEG)
 		@param filename Path to the image file
@@ -51,15 +55,15 @@ namespace berialdraw
 		@param angle Rotation angle (in Q6 degrees)
 		@param center_x X coordinate of the rotation center (in logical pixels)
 		@param center_y Y coordinate of the rotation center (in logical pixels) */
-		virtual void add_image_file(const char * filename, int32_t x, int32_t y, uint32_t display_width, uint32_t display_height, uint8_t alpha, ImageFitMode fit_mode = FIT, uint32_t src_width = 0, uint32_t src_height = 0, Coord angle = 0, int32_t center_x = 0, int32_t center_y = 0);
+		void add_image_file(const char * filename, int32_t x, int32_t y, uint32_t display_width, uint32_t display_height, uint8_t alpha, ImageFitMode fit_mode = FIT, uint32_t src_width = 0, uint32_t src_height = 0, Coord angle = 0, int32_t center_x = 0, int32_t center_y = 0) override;
 
 		/** Open clipping and group 
 		@param position Position of the group
 		@param size Size of the group */
-		virtual void open_group(const Point & position, const Size & size);
+		void open_group(const Point & position, const Size & size) override;
 
 		/** Close clipping and group */
-		virtual void close_group();
+		void close_group() override;
 
 		/** Get the content of svg generated 
 		@return Content of the SVG as a String */
@@ -67,12 +71,12 @@ namespace berialdraw
 
 		/** Close svg 
 		@param crc32 CRC32 checksum for the SVG */
-		virtual void close(uint32_t crc32);
+		void close(uint32_t crc32) override;
 
 	protected:
 		/** Indicates whether text should be exported as individual vectorized glyphs or as a text string.
 		@return true to export each character as vector paths, or false to export the complete string as text. */
-		virtual bool is_text_vectorized() const;
+		bool is_text_vectorized() const override;
 
 		/** Add text in svg 
 		@param position Position of the text

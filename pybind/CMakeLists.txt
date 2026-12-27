@@ -48,6 +48,7 @@ set(SRCS_PYBIND11_LIB
 	src/pybind/font/fonts.cpp
 	src/pybind/vector/size.cpp
 	src/pybind/vector/size_policy.cpp
+	src/pybind/vector/linear_gradient.cpp
 	src/pybind/vector/extend.cpp
 	src/pybind/vector/align.cpp
 	src/pybind/vector/scroll_direction.cpp
@@ -124,6 +125,7 @@ set(SRCS_PYBIND11_LIB
 	src/pybind/tool/date.cpp
 	src/pybind/tool/clipboard.cpp
 	src/pybind/tool/bd_system.cpp
+	src/pybind/tool/hsl.cpp
 	src/pybind/widget/scrollable_content.cpp
 	src/pybind/widget/widget.cpp
 	src/pybind/widget/button.cpp

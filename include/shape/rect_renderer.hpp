@@ -31,7 +31,8 @@ namespace berialdraw
 		@param focus_thickness Optional focus thickness */
 		static void paint_border_round_rect(const Area& area, Dim radius_q6,
 			Dim thickness_q6, Dim gap_q6, uint8_t borders, uint32_t backcolor, 
-			uint32_t bordercolor, Dim focus_thickness=0);
+			uint32_t bordercolor, Dim focus_thickness=0,
+			const SharedPtr<const LinearGradient>& gradient = SharedPtr<const LinearGradient>());
 
 		/** Paint a focus indicator around a rectangle.
 		@param area Bounding area
@@ -65,7 +66,8 @@ namespace berialdraw
 			Dim focus_thickness,
 			Dim focus_gap_q6,
 			uint32_t focus_border_color,
-			bool focused);
+			bool focused,
+			const SharedPtr<const LinearGradient>& gradient = SharedPtr<const LinearGradient>());
 
 		/** Build a clip mask from the inner area of a rounded rectangle.
 		@param area Bounding area of the rounded rect

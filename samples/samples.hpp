@@ -28,6 +28,9 @@ void sample_spacer(berialdraw::Widget * widget, const berialdraw::ClickEvent & e
 // Sample function to show Grid widget
 void sample_grid(berialdraw::Widget * widget, const berialdraw::ClickEvent & evtevt);
 
+// Sample function to show linear gradient fills
+void sample_gradient(berialdraw::Widget * widget, const berialdraw::ClickEvent & evt);
+
 // Sample function to show Canvas widget
 void sample_canvas(berialdraw::Widget * widget, const berialdraw::ClickEvent & evt);
 

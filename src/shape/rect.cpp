@@ -42,7 +42,8 @@ void Rect::paint(const Point & shift)
 void Rect::paint(const Point & shift, bool in_widget)
 {
 	if (m_radius == 0 && m_thickness == 0 && m_angle == 0 && 
-		m_center.x_q6() == 0 && m_center.y_q6() == 0 && UIManager::exporter() == 0)
+		m_center.x_q6() == 0 && m_center.y_q6() == 0 && UIManager::exporter() == 0 &&
+		linear_gradient() == nullptr)
 	{
 		Point move(shift);
 		move.move(m_position);

@@ -194,6 +194,7 @@ set(SRCS_LIB
 	src/vector/region.cpp
 	src/vector/clip_mask.cpp
 	src/vector/linear.cpp
+	src/vector/linear_gradient.cpp
 	src/vector/point.cpp
 	src/vector/size.cpp
 	src/vector/margin.cpp

@@ -320,6 +320,9 @@
     <ClCompile Include="..\..\pybind\src\pybind\vector\size_policy.cpp">
       <Filter>pybind\vector</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\vector\linear_gradient.cpp">
+      <Filter>pybind\vector</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\pybind\src\pyberialdraw.cpp" />
     <ClCompile Include="..\..\pybind\src\pybind\styles\colors.cpp">
       <Filter>pybind\styles</Filter>
@@ -445,6 +448,9 @@
       <Filter>pybind\styles</Filter>
     </ClCompile>
     <ClCompile Include="..\..\pybind\src\pybind\tool\bd_system.cpp">
+      <Filter>pybind\tool</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\tool\hsl.cpp">
       <Filter>pybind\tool</Filter>
     </ClCompile>
     <ClCompile Include="..\..\pybind\src\pybind\shape\star.cpp">

@@ -124,6 +124,21 @@ namespace berialdraw
 		/** Set the color */
 		void color(Color col);
 
+		/** Return the optional linear gradient, or nullptr when the fill is solid. */
+		const LinearGradient* linear_gradient() const { return m_linear_gradient.get(); }
+
+		/** Return a shared immutable handle to the optional linear gradient. */
+		const SharedPtr<const LinearGradient>& linear_gradient_shared() const { return m_linear_gradient; }
+
+		/** Set the linear gradient fill by copying its definition. */
+		void linear_gradient(const LinearGradient& gradient);
+
+		/** Share an existing immutable gradient definition. */
+		void linear_gradient(const SharedPtr<const LinearGradient>& gradient);
+
+		/** Remove the gradient and restore the solid color fill. */
+		void clear_linear_gradient();
+
 		/** Enlighten the back color
 		@param level value added [-100..100] */
 		void enlighten(int8_t level);
@@ -208,6 +223,7 @@ namespace berialdraw
 		Size m_size;
 		Coord m_angle = 0;
 		uint32_t m_color   = 0xFF000000;
+		SharedPtr<const LinearGradient> m_linear_gradient;
 
 		Align m_align;
 		unsigned int m_angle_modified:1;

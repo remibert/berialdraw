@@ -17,9 +17,12 @@ namespace berialdraw
 		/** Copy constructor
 		@param ptr SharedPtr to copy from */
 		SharedPtr(const SharedPtr& ptr)
+			: m_ptr(ptr.m_ptr), m_count(ptr.m_count)
 		{
-			m_ptr = ptr.m_ptr;
-			++*(m_count = ptr.m_count);
+			if (m_count)
+			{
+				++*m_count;
+			}
 		}
 
 		/** Constructor
@@ -72,7 +75,25 @@ namespace berialdraw
 			{
 				destroy();
 				m_ptr = ptr.m_ptr;
-				++*(m_count = ptr.m_count);
+				m_count = ptr.m_count;
+				if (m_count)
+				{
+					++*m_count;
+				}
+			}
+			return *this;
+		}
+
+		/** Move assignment operator. */
+		SharedPtr& operator=(SharedPtr&& other) noexcept
+		{
+			if (this != &other)
+			{
+				destroy();
+				m_ptr = other.m_ptr;
+				m_count = other.m_count;
+				other.m_ptr = nullptr;
+				other.m_count = nullptr;
 			}
 			return *this;
 		}

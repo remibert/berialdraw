@@ -43,6 +43,7 @@ namespace berialdraw
 
 		// Common style
 		static constexpr char COMMON_COLOR[] = "color";
+		static constexpr char COMMON_LINEAR_GRADIENT[] = "linear_gradient";
 		static constexpr char COMMON_LIGHT[] = "light";
 		static constexpr char COMMON_SATURATION[] = "saturation";
 		static constexpr char COMMON_HIDDEN[] = "hidden";
@@ -53,6 +54,14 @@ namespace berialdraw
 		static constexpr char COMMON_MARGIN[] = "margin";
 		static constexpr char COMMON_CENTER[] = "center";
 		static constexpr char COMMON_ALIGN[] = "align";
+		static constexpr char GRADIENT_TYPE[] = "type";
+		static constexpr char GRADIENT_FROM[] = "from";
+		static constexpr char GRADIENT_TO[] = "to";
+		static constexpr char GRADIENT_X[] = "x";
+		static constexpr char GRADIENT_Y[] = "y";
+		static constexpr char GRADIENT_STOPS[] = "stops";
+		static constexpr char GRADIENT_OFFSET[] = "offset";
+		static constexpr char GRADIENT_COLOR[] = "color";
 
 		// Edit style
 		static constexpr char EDIT_MAX_LINES[] = "max_lines";

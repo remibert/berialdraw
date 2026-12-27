@@ -804,6 +804,26 @@ void Notifier::push_event(Event * evt)
 	if (evt)
 	{
 		log(evt);
+		// Keep only the newest queued pointer position within the current touch gesture.
+		if (m_proof == 0 && is_touch_move(evt))
+		{
+			for (uint32_t index = m_events.size(); index > 0; index--)
+			{
+				Event* queued = m_events[(int32_t)index - 1];
+				if (queued && queued->type() == TouchEvent::type_id())
+				{
+					TouchEvent* queued_touch = dynamic_cast<TouchEvent*>(queued);
+					if (queued_touch && queued_touch->state() == TouchEvent::TOUCH_MOVE)
+					{
+						delete queued_touch;
+						m_events[(int32_t)index - 1] = evt;
+						return;
+					}
+					// Do not coalesce across the start or end of a gesture.
+					break;
+				}
+			}
+		}
 
 		// If a space in events list
 		if (m_events.size() < 128)

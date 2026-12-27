@@ -649,10 +649,17 @@ public:
 	
 	void on_slide(Widget * widget, const SlideEvent & evt)
 	{
-		m_label->text("%d",evt.value());
+		if (m_label)
+		{
+			m_label->text("%d",evt.value());
+		}
+		m_slide_count++;
+		m_last_value = evt.value();
 	}
 
 	Label * m_label = 0;
+	uint32_t m_slide_count = 0;
+	int32_t m_last_value = 0;
 };
 
 
@@ -983,6 +990,34 @@ void Slider::test4()
 
 void Slider::test5()
 {
+	Window window;
+	window.position(0, 0);
+	window.size(360, 100);
+	Slider* slider = new Slider(&window);
+	slider->min_value(0);
+	slider->max_value(100);
+	slider->value(10);
+	TestSlider test_slider(nullptr);
+	slider->bind(&test_slider, &TestSlider::on_slide);
+	UIManager::desktop()->dispatch();
+
+	Area handle = slider->handle_area();
+	Area track = slider->foreclip();
+	Coord start_x = handle.x() + (Coord)(handle.width() / 2);
+	Coord drag_y = handle.y() + (Coord)(handle.height() / 2);
+	Coord target_x = track.x() + (Coord)track.width() - 2;
+	UIManager::notifier()->touch(start_x, drag_y, TouchEvent::TOUCH_DOWN);
+	for (int32_t index = 1; index <= 32; index++)
+	{
+		Coord move_x = start_x + (Coord)(((int64_t)(target_x - start_x) * index) / 32);
+		UIManager::notifier()->touch(move_x, drag_y, TouchEvent::TOUCH_MOVE);
+	}
+	UIManager::notifier()->touch(target_x, drag_y, TouchEvent::TOUCH_UP);
+	UIManager::desktop()->dispatch();
+
+	assert(slider->value() >= 95);
+	assert(test_slider.m_last_value >= 95);
+	assert(test_slider.m_slide_count <= 2);
 }
 
 void Slider::test()

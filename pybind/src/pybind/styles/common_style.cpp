@@ -43,6 +43,27 @@ void bind_common_style(pybind11::module_& m) {
         static_cast<void (berialdraw::CommonStyle::*)(uint32_t)>(&berialdraw::CommonStyle::color),
         static_cast<void (berialdraw::CommonStyle::*)(uint32_t, uint8_t)>(&berialdraw::CommonStyle::color),
         "Color (accepts both uint32_t and Color enum)");
+    cls.def_property("linear_gradient",
+        [](berialdraw::CommonStyle& self) -> py::object
+        {
+            const berialdraw::LinearGradient* gradient = self.linear_gradient();
+            if (gradient)
+            {
+                return py::cast(*gradient);
+            }
+            return py::none();
+        },
+        [](berialdraw::CommonStyle& self, py::object value)
+        {
+            if (value.is_none())
+            {
+                self.clear_linear_gradient();
+            }
+            else
+            {
+                self.linear_gradient(value.cast<const berialdraw::LinearGradient&>());
+            }
+        }, "Optional linear-gradient fill; assign None for a solid color");
     bind_precision_property<berialdraw::CommonStyle, berialdraw::Coord>(cls, berialdraw::StyleNames::COMMON_ANGLE,
         &berialdraw::CommonStyle::angle,
         &berialdraw::CommonStyle::angle_q6,

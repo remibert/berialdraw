@@ -1,6 +1,8 @@
 #pragma once
 namespace berialdraw
 {
+	class LinearGradient;
+
 	/** Interface used to export vector graphics. */
 	class Exporter
 	{
@@ -16,6 +18,15 @@ namespace berialdraw
 		@param outline The path outline to add.
 		@param color The color of the path. */
 		virtual void add_path(Outline & outline, uint32_t color) = 0;
+
+		/** Adds a path filled with a linear gradient.
+		Exporters that do not support gradients fall back to the solid color. */
+		virtual void add_gradient_path(Outline & outline, uint32_t fallback_color,
+			const LinearGradient& gradient)
+		{
+			(void)gradient;
+			add_path(outline, fallback_color);
+		}
 
 		/** Indicates whether text should be exported as individual vectorized glyphs or as a text string.
 		@return true to export each character as vector paths, or false to export the complete string as text. */
