@@ -125,8 +125,20 @@ void Separator::paint(const Region & parent_region)
 		}
 
 		UIManager::renderer()->region(region);
-		UIManager::renderer()->fillrect(line.x(), line.y(),
-			line.width(), line.height(), stated_color(m_border_color));
+		uint32_t line_color = stated_color(m_border_color);
+		if (UIManager::exporter())
+		{
+			Rect vector_line(nullptr);
+			vector_line.position(line.position());
+			vector_line.size(line.size());
+			vector_line.color(line_color);
+			vector_line.paint(Point(0, 0));
+		}
+		else
+		{
+			UIManager::renderer()->fillrect(line.x(), line.y(),
+				line.width(), line.height(), line_color);
+		}
 		Widget::paint(region);
 	}
 }

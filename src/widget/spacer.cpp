@@ -106,11 +106,11 @@ void Spacer::paint(const Region & parent_region)
 void Spacer::place(const Area & area, bool in_layout)
 {
 	Area placed = area;
-	if (m_direction != SpacerDirection::HORIZONTAL)
+	if (m_direction == SpacerDirection::VERTICAL)
 	{
 		placed.width_q6(0);
 	}
-	if (m_direction != SpacerDirection::VERTICAL)
+	if (m_direction == SpacerDirection::HORIZONTAL)
 	{
 		placed.height_q6(0);
 	}

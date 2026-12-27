@@ -71,8 +71,8 @@ void Separator::test1()
 	}
 
 	Json separator_tree("{'children':["
-		"{'type':'separator','direction':'vertical','thickness':192,'id':61},"
-		"{'type':'separator','direction':'horizontal','thickness':128,'id':62}"
+		"{'type':'separator','direction':'vertical','thickness':3,'id':61},"
+		"{'type':'separator','direction':'horizontal','thickness':2,'id':62}"
 	"]}");
 	JsonIterator tree_iterator(separator_tree);
 	Column container(nullptr);

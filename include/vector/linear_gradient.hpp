@@ -56,6 +56,7 @@ namespace berialdraw
 #ifdef _DEBUG
 		static void test();
 		static void test1();
+		static void test2();
 #endif
 
 	private:

@@ -19,9 +19,7 @@ namespace berialdraw
 		// Disable window shadows for regular test snapshots.
 		Window::test_shadows(false);
 
-		LinearGradient::test();
 		Separator::test();
-		Spacer::test();
 
 		test_widget();
 		test_dialog();
@@ -47,6 +45,7 @@ namespace berialdraw
 			Grid::test();
 			Icon::test();
 			Label::test();
+			LinearGradient::test();
 			Keyboard::test();
 			List::test();
 			Pane::test();

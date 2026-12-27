@@ -4066,7 +4066,7 @@
 		},
 		"$(ui.tests)/out/sample_icon_list_1.svg" : 
 		{
-			"scale_2" : 3851510746,
+			"scale_2" : 2486739616,
 			"scale_1" : 1971304011
 		},
 		"$(ui.tests)/out/sample_buton_1.svg" : 
@@ -6095,7 +6095,7 @@
 		},
 		"$(ui.tests)/out/separator2.svg" : 
 		{
-			"scale_2" : 2183074038
+			"scale_2" : 3885711355
 		},
 		"$(ui.tests)/out/spacer1.svg" : 
 		{
@@ -6124,5 +6124,29 @@
 		"$(ui.tests)/out/menu_dialog_base_1.svg" : 
 		{
 			"scale_2" : 3601515507
+		},
+		"$(ui.tests)/out/linear_gradient1.svg" : 
+		{
+			"scale_2" : 1619903635
+		},
+		"$(ui.tests)/out/linear_gradient2.svg" : 
+		{
+			"scale_2" : 533880167
+		},
+		"$(ui.tests)/out/linear_gradient2_1.svg" : 
+		{
+			"scale_2" : 3866916516
+		},
+		"$(ui.tests)/out/linear_gradient2_2.svg" : 
+		{
+			"scale_2" : 1714206805
+		},
+		"$(ui.tests)/out/linear_gradient1_1.svg" : 
+		{
+			"scale_2" : 1619903635
+		},
+		"$(ui.tests)/out/linear_gradient1_2.svg" : 
+		{
+			"scale_2" : 533880167
 		}
 	}
