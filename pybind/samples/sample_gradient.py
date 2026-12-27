@@ -5,8 +5,8 @@ from samples.dialog import Dialog
 
 class SampleGradient(Dialog):
 	"""Interactively adjust gradient endpoint colors and HSL lightness."""
-	START_COLOR_SLIDER = 8101
-	STOP_COLOR_SLIDER = 8102
+	START_HUE_SLIDER = 8101
+	STOP_HUE_SLIDER = 8102
 	START_LIGHT_SLIDER = 8103
 	STOP_LIGHT_SLIDER = 8104
 
@@ -14,14 +14,14 @@ class SampleGradient(Dialog):
 		super().__init__(scrollable_content=False)
 		content = self.content
 
-		self.start_color = 0
-		self.stop_color = 255
+		self.start_hue = 0
+		self.stop_hue = 255
 		self.start_light = 50
 		self.stop_light = 50
 		color_label = Label(content)
-		color_label.text = "Color 0-255"
-		self._create_slider(content, "Start", self.START_COLOR_SLIDER, 255, self.start_color)
-		self._create_slider(content, "Stop", self.STOP_COLOR_SLIDER, 255, self.stop_color)
+		color_label.text = "Hue 0-255"
+		self._create_slider(content, "Start", self.START_HUE_SLIDER, 255, self.start_hue)
+		self._create_slider(content, "Stop", self.STOP_HUE_SLIDER, 255, self.stop_hue)
 		self.color_panel = self._create_gradient_panel(content)
 		self.color_gradient = LinearGradient()
 		self.color_gradient.endpoints(0, 0, LinearGradient.MAX_VALUE, 0)
@@ -62,11 +62,11 @@ class SampleGradient(Dialog):
 	def _on_slide(self, widget, event):
 		identifier = widget.id
 		value = event.value()
-		if identifier == self.START_COLOR_SLIDER:
-			self.start_color = value
+		if identifier == self.START_HUE_SLIDER:
+			self.start_hue = value
 			self._update_color_gradient()
-		elif identifier == self.STOP_COLOR_SLIDER:
-			self.stop_color = value
+		elif identifier == self.STOP_HUE_SLIDER:
+			self.stop_hue = value
 			self._update_color_gradient()
 		elif identifier == self.START_LIGHT_SLIDER:
 			self.start_light = value
@@ -76,8 +76,10 @@ class SampleGradient(Dialog):
 			self._update_light_gradient()
 
 	def _update_color_gradient(self):
-		start = 0xFF000000 | (self.start_color << 16) | (self.start_color << 8) | self.start_color
-		stop = 0xFF000000 | (self.stop_color << 16) | (self.stop_color << 8) | self.stop_color
+		start_hue = (self.start_hue * 359 + 127) // 255
+		stop_hue = (self.stop_hue * 359 + 127) // 255
+		start = Hsl.to_rgb(start_hue, 100, 50)
+		stop = Hsl.to_rgb(stop_hue, 100, 50)
 		self.color_gradient.clear_stops()
 		self.color_gradient.add_stop(0, start)
 		self.color_gradient.add_stop(LinearGradient.MAX_VALUE, stop)

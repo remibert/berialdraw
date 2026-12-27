@@ -10,9 +10,9 @@ public:
 	{
 		Column * content = dynamic_cast<Column*>(m_content);
 
-		(new Label(content))->text("Color 0-255");
-		create_slider(content, "Start", START_COLOR_SLIDER, 255, 0);
-		create_slider(content, "Stop", STOP_COLOR_SLIDER, 255, 255);
+		(new Label(content))->text("Hue 0-255");
+		create_slider(content, "Start", START_HUE_SLIDER, 255, 0);
+		create_slider(content, "Stop", STOP_HUE_SLIDER, 255, 255);
 		m_color_panel = create_gradient_panel(content);
 		m_color_gradient.endpoints(0, 0, LinearGradient::MAX_VALUE, 0);
 		update_color_gradient();
@@ -57,14 +57,14 @@ private:
 		Slider * slider = dynamic_cast<Slider*>(widget);
 		if (slider)
 		{
-			if (slider->id() == START_COLOR_SLIDER)
+			if (slider->id() == START_HUE_SLIDER)
 			{
-				m_start_color = (uint8_t)event.value();
+				m_start_hue = (uint8_t)event.value();
 				update_color_gradient();
 			}
-			else if (slider->id() == STOP_COLOR_SLIDER)
+			else if (slider->id() == STOP_HUE_SLIDER)
 			{
-				m_stop_color = (uint8_t)event.value();
+				m_stop_hue = (uint8_t)event.value();
 				update_color_gradient();
 			}
 			else if (slider->id() == START_LIGHT_SLIDER)
@@ -82,10 +82,10 @@ private:
 
 	void update_color_gradient()
 	{
-		uint32_t start_color = 0xFF000000 | ((uint32_t)m_start_color << 16) |
-			((uint32_t)m_start_color << 8) | m_start_color;
-		uint32_t stop_color = 0xFF000000 | ((uint32_t)m_stop_color << 16) |
-			((uint32_t)m_stop_color << 8) | m_stop_color;
+		uint32_t start_hue = ((uint32_t)m_start_hue * 359 + 127) / 255;
+		uint32_t stop_hue = ((uint32_t)m_stop_hue * 359 + 127) / 255;
+		uint32_t start_color = Hsl::to_rgb(start_hue, 100, 50);
+		uint32_t stop_color = Hsl::to_rgb(stop_hue, 100, 50);
 		m_color_gradient.clear_stops();
 		m_color_gradient.add_stop(0, start_color);
 		m_color_gradient.add_stop(LinearGradient::MAX_VALUE, stop_color);
@@ -108,8 +108,8 @@ private:
 		m_light_panel->linear_gradient(m_light_gradient);
 	}
 
-	static constexpr Dim START_COLOR_SLIDER = 8101;
-	static constexpr Dim STOP_COLOR_SLIDER = 8102;
+	static constexpr Dim START_HUE_SLIDER = 8101;
+	static constexpr Dim STOP_HUE_SLIDER = 8102;
 	static constexpr Dim START_LIGHT_SLIDER = 8103;
 	static constexpr Dim STOP_LIGHT_SLIDER = 8104;
 	Pane * m_color_panel = nullptr;
@@ -118,8 +118,8 @@ private:
 	LinearGradient m_light_gradient;
 	uint32_t m_start_base_color = 0;
 	uint32_t m_stop_base_color = 0;
-	uint8_t m_start_color = 0;
-	uint8_t m_stop_color = 255;
+	uint8_t m_start_hue = 0;
+	uint8_t m_stop_hue = 255;
 	uint32_t m_start_light = 50;
 	uint32_t m_stop_light = 50;
 };
