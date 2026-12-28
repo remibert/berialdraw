@@ -264,7 +264,7 @@ bool VectorImage::load()
 			}
 			catch (...)
 			{
-				bd_printf("Unable to decode the sketch file '%s'\n", filename.c_str());
+				bd_printf_release("Unable to decode the sketch file '%s'\n", filename.c_str());
 			}
 		}
 	}

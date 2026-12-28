@@ -106,8 +106,7 @@
 #if defined(__APPLE__)
 static inline void bd_assert_failed(const char * expression, const char * file, int line, const char * function)
 {
-	bd_printf("Assertion failed: %s (%s:%d, %s)\n", expression, file, line, function);
-	fflush(stdout);
+	bd_printf_debug("Assertion failed: %s (%s:%d, %s)\n", expression, file, line, function);
 }
 
 #undef assert

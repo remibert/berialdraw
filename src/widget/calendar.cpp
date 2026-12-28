@@ -124,7 +124,7 @@ Calendar::Calendar(Widget * parent) :
 		}
 		else
 		{
-			bd_printf("Calendar: cannot read the local date; set a valid date explicitly\n");
+			bd_printf_release("Calendar: cannot read the local date; set a valid date explicitly\n");
 		}
 	}
 }
@@ -137,7 +137,7 @@ Calendar::Calendar(Widget * parent, const CalendarDate & date) :
 	{
 		if (!commit_date(date, false))
 		{
-			bd_printf("Calendar: invalid initial date\n");
+			bd_printf_release("Calendar: invalid initial date\n");
 		}
 		else
 		{
@@ -170,7 +170,7 @@ bool Calendar::initialize()
 	}
 	else
 	{
-		bd_printf("Calendar: unable to load controls from calendar.sty\n");
+		bd_printf_release("Calendar: unable to load controls from calendar.sty\n");
 	}
 	return result;
 }
@@ -278,7 +278,7 @@ bool Calendar::year(int value)
 	}
 	else
 	{
-		bd_printf("Calendar: invalid year\n");
+		bd_printf_release("Calendar: invalid year\n");
 	}
 	return result;
 }
@@ -310,7 +310,7 @@ bool Calendar::month(uint8_t value)
 	}
 	else
 	{
-		bd_printf("Calendar: invalid month\n");
+		bd_printf_release("Calendar: invalid month\n");
 	}
 	return result;
 }
@@ -337,7 +337,7 @@ bool Calendar::day(uint8_t value)
 	}
 	else
 	{
-		bd_printf("Calendar: invalid day\n");
+		bd_printf_release("Calendar: invalid day\n");
 	}
 	return result;
 }
@@ -353,7 +353,7 @@ void Calendar::previous_month()
 	}
 	else
 	{
-		bd_printf("Calendar: previous month is outside the supported date range\n");
+		bd_printf_release("Calendar: previous month is outside the supported date range\n");
 	}
 }
 
@@ -368,7 +368,7 @@ void Calendar::next_month()
 	}
 	else
 	{
-		bd_printf("Calendar: next month is outside the supported date range\n");
+		bd_printf_release("Calendar: next month is outside the supported date range\n");
 	}
 }
 
@@ -383,7 +383,7 @@ void Calendar::today()
 	}
 	else
 	{
-		bd_printf("Calendar: cannot read the local date\n");
+		bd_printf_release("Calendar: cannot read the local date\n");
 	}
 }
 
@@ -425,7 +425,7 @@ void Calendar::unserialize(JsonIterator & it)
 		}
 		else
 		{
-			bd_printf("Calendar: invalid serialized date\n");
+			bd_printf_release("Calendar: invalid serialized date\n");
 		}
 	}
 	update_controls();
@@ -858,7 +858,7 @@ void Calendar::on_year_key(Widget * widget, const KeyEvent & event)
 		}
 		else
 		{
-			bd_printf("Calendar: invalid year input\n");
+			bd_printf_release("Calendar: invalid year input\n");
 			update_controls();
 		}
 	}

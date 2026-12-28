@@ -437,7 +437,7 @@ bool Fonts::load_directory(const String & dir)
 	}
 	if (found == false)
 	{
-		bd_printf("No font found, you need to provide an existing directory in UIManager::init\n");
+		bd_printf_release("No font found, you need to provide an existing directory in UIManager::init\n");
 		result = false;
 	}
 	return result;

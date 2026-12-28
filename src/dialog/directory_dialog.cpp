@@ -49,7 +49,7 @@ void DirectoryDialog::bind_widgets()
 	}
 	else
 	{
-		bd_printf("DirectoryDialog: incomplete widget_layout in directory_dialog.sty\n");
+		bd_printf_release("DirectoryDialog: incomplete widget_layout in directory_dialog.sty\n");
 	}
 }
 

@@ -30,7 +30,7 @@ bool LocalDirectory::open(const String& path)
 	m_dir = bd_dir_open(path.c_str());
 	if (m_dir == 0)
 	{
-		bd_printf("Cannot open directory '%s'\n",path.c_str());
+		bd_printf_release("Cannot open directory '%s'\n",path.c_str());
 	}
 	else
 	{

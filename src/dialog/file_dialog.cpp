@@ -148,7 +148,7 @@ void FileDialog::bind_widgets()
 	}
 	else
 	{
-		bd_printf("FileDialog: incomplete widget_layout in file_dialog.sty\n");
+		bd_printf_release("FileDialog: incomplete widget_layout in file_dialog.sty\n");
 	}
 }
 

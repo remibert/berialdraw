@@ -165,7 +165,7 @@ void VectorsScript::first()
 void VectorsScript::set_error(enum Error err)
 {
 #ifdef TRACE
-	bd_printf("// !!! Error %d\n",err);
+	bd_printf_debug("// !!! Error %d\n",err);
 #endif
 
 	m_error = err;
@@ -181,7 +181,7 @@ void VectorsScript::parse_command(uint32_t max_params)
 	while (letter != '\0' && letter  != ';' && m_error == VectorsScript::SUCCESS)
 	{
 #ifdef TRACE
-		bd_printf("%c",letter); if(letter == '>' || letter == '<') bd_printf("%c",letter);
+		bd_printf_debug("%c",letter); if(letter == '>' || letter == '<') bd_printf_debug("%c",letter);
 #endif
 		// If operators
 		if (letter == ',')
@@ -209,7 +209,7 @@ void VectorsScript::parse_command(uint32_t max_params)
 			else
 			{
 #ifdef TRACE
-				char backup = *last;*last = '\0';bd_printf("%s", &m_pos[1]);*last = backup;
+				char backup = *last;*last = '\0';bd_printf_debug("%s", &m_pos[1]);*last = backup;
 #endif
 				// If parameters accepted
 				if (param < max_params)
@@ -273,13 +273,13 @@ enum VectorsScript::Error VectorsScript::parse()
 				else
 				{
 #ifdef TRACE
-					bd_printf("%c = ",letter);
+					bd_printf_debug("%c = ",letter);
 #endif
 					next();
 					parse_command(1);
 					set(letter, get_variable(0));
 #ifdef TRACE
-				bd_printf(";     // %c = %s\n", letter, (const char*)format_coord(get_variable(0)));
+				bd_printf_debug(";     // %c = %s\n", letter, (const char*)format_coord(get_variable(0)));
 #endif
 				}
 			}
@@ -287,7 +287,7 @@ enum VectorsScript::Error VectorsScript::parse()
 			else if (letter == '.')
 			{
 #ifdef TRACE
-				bd_printf("poly.add_point(");
+				bd_printf_debug("poly.add_point(");
 #endif
 				next();
 				parse_command(2);
@@ -296,14 +296,14 @@ enum VectorsScript::Error VectorsScript::parse()
 				p.y_q6(get_variable(1));
 				m_polygon.add_point(p);
 #ifdef TRACE
-			bd_printf(");     // %s, %s\n", (const char*)format_coord(get_variable(0)), (const char*)format_coord(get_variable(1)));
+			bd_printf_debug(");     // %s, %s\n", (const char*)format_coord(get_variable(0)), (const char*)format_coord(get_variable(1)));
 #endif
 			}
 			// Set conic
 			else if (letter == '^')
 			{
 #ifdef TRACE
-				bd_printf("poly.add_conic(");
+				bd_printf_debug("poly.add_conic(");
 #endif
 				next();
 				parse_command(2);
@@ -312,14 +312,14 @@ enum VectorsScript::Error VectorsScript::parse()
 				p.y_q6(get_variable(1));
 				m_polygon.add_conic(p);
 #ifdef TRACE
-			bd_printf(");     // %s, %s\n", (const char*)format_coord(get_variable(0)), (const char*)format_coord(get_variable(1)));
+			bd_printf_debug(");     // %s, %s\n", (const char*)format_coord(get_variable(0)), (const char*)format_coord(get_variable(1)));
 #endif
 			}
 			// Set cubic
 			else if (letter == '$')
 			{
 #ifdef TRACE
-				bd_printf("poly.add_cubic(");
+				bd_printf_debug("poly.add_cubic(");
 #endif
 				next();
 				parse_command(2);
@@ -328,14 +328,14 @@ enum VectorsScript::Error VectorsScript::parse()
 				p.y_q6(get_variable(1));
 				m_polygon.add_cubic(p);
 #ifdef TRACE
-			bd_printf(");     // %s, %s\n", (const char*)format_coord(get_variable(0)), (const char*)format_coord(get_variable(1)));
+			bd_printf_debug(");     // %s, %s\n", (const char*)format_coord(get_variable(0)), (const char*)format_coord(get_variable(1)));
 #endif
 			}
 			// Next contour
 			else if (letter == '~')
 			{
 #ifdef TRACE
-				bd_printf("poly.next_contour();\n");
+				bd_printf_debug("poly.next_contour();\n");
 #endif
 				m_polygon.next_contour();
 				next();

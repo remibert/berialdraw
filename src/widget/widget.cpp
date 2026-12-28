@@ -67,20 +67,20 @@ static bool unserialize_child_tree(Widget * parent, JsonIterator & it)
 					}
 					else
 					{
-						bd_printf("Widget: unsupported child type '%s'\n", type.c_str());
+						bd_printf_release("Widget: unsupported child type '%s'\n", type.c_str());
 						result = false;
 					}
 				}
 				else
 				{
-					bd_printf("Widget: child entry must be an object with a string type\n");
+					bd_printf_release("Widget: child entry must be an object with a string type\n");
 					result = false;
 				}
 			}
 		}
 		else
 		{
-			bd_printf("Widget: children must be an array\n");
+			bd_printf_release("Widget: children must be an array\n");
 			result = false;
 		}
 	}
@@ -1167,7 +1167,7 @@ bool Widget::unserialize_children(JsonIterator & it)
 	}
 	else
 	{
-		bd_printf("Widget: widget data must be an object\n");
+		bd_printf_release("Widget: widget data must be an object\n");
 	}
 
 	return result;
@@ -1467,7 +1467,7 @@ void Widget::dump(Widget * parent, int level)
 
 	while (current)
 	{
-		bd_printf("%s%s : (r=%d,c=%d) id=%08X\n",pad.c_str(),current->classname(), current->m_row, current->m_column, current->m_id);
+		bd_printf_release("%s%s : (r=%d,c=%d) id=%08X\n",pad.c_str(),current->classname(), current->m_row, current->m_column, current->m_id);
 
 		if (current->m_children)
 		{

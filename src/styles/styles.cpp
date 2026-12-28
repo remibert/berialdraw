@@ -40,7 +40,7 @@ std::unique_ptr<JsonIterator> JsonFileCache::get_iterator(const String & filenam
 			catch (...)
 			{
 				delete m_json;
-				bd_printf("Unable to decode the style file '%s'\n", filename.c_str());
+				bd_printf_release("Unable to decode the style file '%s'\n", filename.c_str());
 				m_json = 0;
 				m_filename = "";
 			}
@@ -370,7 +370,7 @@ bool Styles::load_widget_layout(Widget * style_owner, Widget * layout_root, cons
 				}
 				else
 				{
-					bd_printf("Widget: layout '%s' in '%s' must be an object\n", layout_name, filename.c_str());
+					bd_printf_release("Widget: layout '%s' in '%s' must be an object\n", layout_name, filename.c_str());
 				}
 			}
 			else
@@ -380,7 +380,7 @@ bool Styles::load_widget_layout(Widget * style_owner, Widget * layout_root, cons
 		}
 		else
 		{
-			bd_printf("Widget: unable to load style file '%s'\n", filename.c_str());
+			bd_printf_release("Widget: unable to load style file '%s'\n", filename.c_str());
 		}
 	}
 	return result;

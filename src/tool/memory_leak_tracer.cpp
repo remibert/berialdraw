@@ -164,14 +164,14 @@ void MemoryLeakTracer::show()
 				}
 				scan = scan->next;
 			}
-			bd_printf("\nNo application memory leaks detected (%lu system allocations ignored)\n", (long)skipped_system);
+			bd_printf_debug("\nNo application memory leaks detected (%lu system allocations ignored)\n", (long)skipped_system);
 		}
 		else
 		{
-		bd_printf("\n------------------------------------------------------------\n");
-		bd_printf("  MEMORY LEAK DETECTED\n");
-		bd_printf("  App leaks:%lu, Not freed count:%lu, size:%lu, last_id:%lu\n",(long)app_leak_count, (long)MemoryLeakTracer::m_count, (long) MemoryLeakTracer::m_size, (long)MemoryLeakTracer::m_base_id);
-		bd_printf("------------------------------------------------------------\n");
+		bd_printf_debug("\n------------------------------------------------------------\n");
+		bd_printf_debug("  MEMORY LEAK DETECTED\n");
+		bd_printf_debug("  App leaks:%lu, Not freed count:%lu, size:%lu, last_id:%lu\n",(long)app_leak_count, (long)MemoryLeakTracer::m_count, (long) MemoryLeakTracer::m_size, (long)MemoryLeakTracer::m_base_id);
+		bd_printf_debug("------------------------------------------------------------\n");
 		
 		// Pending log entry (only displayed if followed by an app leak)
 		const char* pending_log = nullptr;
@@ -195,30 +195,30 @@ void MemoryLeakTracer::show()
 				// Print buffered log entry before the actual leak
 				if (pending_log)
 				{
-					bd_printf("Id:%08lu, %s\n", (long)pending_log_id, pending_log);
+					bd_printf_debug("Id:%08lu, %s\n", (long)pending_log_id, pending_log);
 					pending_log = nullptr;
 				}
 				uint8_t* data = (uint8_t*)(&(current[1]));
 				size_t hex_len = (current->size >= 16) ? 16 : current->size;
 				
-				bd_printf("Id:%08lu, size:%-6lu, ptr:0x%08llX dump:| ", (long)current->id, (long)current->size, (long long)(&(current[1])));
+				bd_printf_debug("Id:%08lu, size:%-6lu, ptr:0x%08llX dump:| ", (long)current->id, (long)current->size, (long long)(&(current[1])));
 				
 				for (size_t i = 0; i < hex_len; i++)
 				{
-					bd_printf("%02X ", data[i]);
+					bd_printf_debug("%02X ", data[i]);
 				}
 
 				for (size_t i = hex_len; i < 16; i++)
 				{
-					bd_printf("   ");
+					bd_printf_debug("   ");
 				}
 				
-				bd_printf("|  |");
+				bd_printf_debug("|  |");
 				for (size_t i = 0; i < hex_len; i++) {
 					char c = data[i];
-					bd_printf("%c", (c >= 32 && c < 127) ? c : '.');
+					bd_printf_debug("%c", (c >= 32 && c < 127) ? c : '.');
 				}
-				bd_printf("|\n");
+				bd_printf_debug("|\n");
 
 				// Display callstack for leaked blocks
 #if defined(__APPLE__) || defined(__linux__)
@@ -227,17 +227,17 @@ void MemoryLeakTracer::show()
 					Dl_info info;
 					if (dladdr(current->callstack[i], &info) && info.dli_sname)
 					{
-						bd_printf("  at: %s (%s)\n", info.dli_sname, info.dli_fname ? info.dli_fname : "?");
+						bd_printf_debug("  at: %s (%s)\n", info.dli_sname, info.dli_fname ? info.dli_fname : "?");
 					}
 					else
 					{
-						bd_printf("  at: %p\n", current->callstack[i]);
+						bd_printf_debug("  at: %p\n", current->callstack[i]);
 					}
 				}
 #elif defined(_MSC_VER)
 				for (int i = 0; i < CALLSTACK_DEPTH && current->callstack[i]; i++)
 				{
-					bd_printf("  at: 0x%llX\n", (unsigned long long)current->callstack[i]);
+					bd_printf_debug("  at: 0x%llX\n", (unsigned long long)current->callstack[i]);
 				}
 #endif
 				displayed++;
@@ -260,18 +260,18 @@ void MemoryLeakTracer::show()
 			}
 			if (remaining > 0)
 			{
-				bd_printf("...\n");
-				bd_printf("... and %lu more app leaks not displayed\n", (long)remaining);
+				bd_printf_debug("...\n");
+				bd_printf_debug("... and %lu more app leaks not displayed\n", (long)remaining);
 			}
 		}
 		
 		if (skipped_system > 0)
 		{
-			bd_printf("(%lu system framework allocations filtered out)\n", (long)skipped_system);
+			bd_printf_debug("(%lu system framework allocations filtered out)\n", (long)skipped_system);
 		}
 		
-		bd_printf("Not freed count:%lu, size:%lu, last_id:%lu\n",(long)MemoryLeakTracer::m_count, (long) MemoryLeakTracer::m_size, (long)MemoryLeakTracer::m_base_id);
-		bd_printf("------------------------------------------------------------\n");
+		bd_printf_debug("Not freed count:%lu, size:%lu, last_id:%lu\n",(long)MemoryLeakTracer::m_count, (long) MemoryLeakTracer::m_size, (long)MemoryLeakTracer::m_base_id);
+		bd_printf_debug("------------------------------------------------------------\n");
 		} // end else (app_leak_count > 0)
 	}
 }
@@ -280,19 +280,19 @@ void size_to_string(int32_t size, size_t width = 7)
 {
 	if (abs(size) > 1073741824)
 	{
-		bd_printf("%*.2fG",(int)width, (float)size / 1073741824.);
+		bd_printf_debug("%*.2fG",(int)width, (float)size / 1073741824.);
 	}
 	else if (abs(size) > 1048576)
 	{
-		bd_printf("%*.2fM", (int)width, (float)size / 1048576.);
+		bd_printf_debug("%*.2fM", (int)width, (float)size / 1048576.);
 	}
 	else if (abs(size) > 1024)
 	{
-		bd_printf("%*.2fK", (int)width, (float)size / 1024.);
+		bd_printf_debug("%*.2fK", (int)width, (float)size / 1024.);
 	}
 	else
 	{
-		bd_printf("%*d_b",(int)width, size);
+		bd_printf_debug("%*d_b",(int)width, size);
 	}
 }
 
@@ -302,9 +302,9 @@ void MemoryLeakTracer::stat(const char * name)
 	if (name)
 	{
 		size_to_string((int32_t)m_size - (int32_t)m_stat_size);
-		bd_printf("/");
+		bd_printf_debug("/");
 		size_to_string((int32_t)m_size);
-		bd_printf(" [%4d/%4d] %s\n",(int)(m_count - m_stat_count), (int)(m_count), name);
+		bd_printf_debug(" [%4d/%4d] %s\n",(int)(m_count - m_stat_count), (int)(m_count), name);
 	}
 	m_stat_size = m_size;
 	m_stat_count = m_count;
@@ -403,7 +403,7 @@ void MemoryLeakTracer::log(const char * filename, int line, const char * func_na
 	}
 	m_mutex.unlock();
 
-	//bd_printf("Id:%08lu, %s:%d:%s\n", (long)MemoryLeakTracer::m_base_id, fn, line, fnc);
+	//bd_printf_debug("Id:%08lu, %s:%d:%s\n", (long)MemoryLeakTracer::m_base_id, fn, line, fnc);
 }
 
 /** Memory calloc */

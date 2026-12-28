@@ -158,7 +158,7 @@ void Outline::add(int32_t x, int32_t y, uint32_t tag)
 	v.y = y;
 
 #if defined(_DEBUG)
-	if(trace) bd_printf("%s (x=%4d,y=%4d)\n",(tag == FT_CURVE_TAG_ON ? "Point" : tag == FT_CURVE_TAG_CONIC ? "Conic" : "Cubic"), x >> 6, y >> 6);
+	if(trace) bd_printf_debug("%s (x=%4d,y=%4d)\n",(tag == FT_CURVE_TAG_ON ? "Point" : tag == FT_CURVE_TAG_CONIC ? "Conic" : "Cubic"), x >> 6, y >> 6);
 #endif
 	m_outline.points[m_outline.n_points] = v;
 	m_outline.tags  [m_outline.n_points] = tag;

@@ -587,7 +587,7 @@ void TableView::load_json_from_stream(TextStream& stream)
 	}
 	catch(...)
 	{
-		bd_printf("Unable to decode the table view\n");
+		bd_printf_release("Unable to decode the table view\n");
 	}
 }
 

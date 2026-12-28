@@ -184,7 +184,6 @@ void PolyLines::add_start(const Point& p1, const Point& p2)
 	get_start(p1, p2, right, left);
 	add_left(left);
 	add_right(right);
-	///bd_printf("start %d,%d %d,%d\n",left.x,left.y_q6(),right.x,right.y_q6());
 }
 
 void PolyLines::get_end(const Point& p1,const Point& p2,Point & right,Point & left)
@@ -219,7 +218,6 @@ void PolyLines::add_end(const Point& p1, const Point& p2)
 	get_end(p1, p2, right, left);
 	add_left(left);
 	add_right(right);
-	//bd_printf("end %d,%d %d,%d\n",left.x,left.y_q6(),right.x,right.y_q6());
 }
 
 void PolyLines::build()

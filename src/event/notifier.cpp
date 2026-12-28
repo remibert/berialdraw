@@ -792,7 +792,7 @@ void Notifier::log(Event * evt)
 		{
 			if (display)
 			{
-				bd_printf("\"%s\"\n",str.c_str());
+				bd_printf_debug("\"%s\"\n",str.c_str());
 			}
 		}
 	}
@@ -957,7 +957,7 @@ bool Notifier::start_script(TextStream & script, const String & snapshot_name)
 	}
 	catch(JsonUnserializeError err)
 	{
-		bd_printf("Error parsing event script at line %d column %d",err.m_line,err.m_column);
+		bd_printf_release("Error parsing event script at line %d column %d",err.m_line,err.m_column);
 	}
 
 	snapshot(snapshot_name);
@@ -1080,12 +1080,6 @@ const char * Notifier::next_step_script()
 			
 			if (take_snapshot)
 			{
-				// bd_printf("Take snapshot %s %d\n",m_snapshot_name->c_str(),m_snapshot_id+1);
-
-				// if (*m_snapshot_name == "$(ui.tests)/out/sample_picture_%d.svg")
-				// {
-				// 	bd_printf(".");
-				// }
 				m_snapshot_current->print(m_snapshot_name->c_str(), ++m_snapshot_id);
 			}
 			

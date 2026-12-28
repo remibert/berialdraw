@@ -23,7 +23,7 @@ int LocalFile::open(const char *path, const char *mode)
 	}
 	else
 	{
-		bd_printf("Cannot open file '%s'\n",path);
+		bd_printf_release("Cannot open file '%s'\n",path);
 	}
 	
 	return result;

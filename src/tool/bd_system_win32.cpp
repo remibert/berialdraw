@@ -118,7 +118,7 @@ size_t bd_get_logical_drives(char* paths, size_t paths_size)
 		DWORD drives = GetLogicalDrives();
 		if (drives == 0)
 		{
-			bd_printf("Unable to enumerate Windows logical drives: %lu\n", GetLastError());
+			bd_printf_release("Unable to enumerate Windows logical drives: %lu\n", GetLastError());
 		}
 		else
 		{

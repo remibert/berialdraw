@@ -198,6 +198,17 @@ extern "C"
 	@param format The format string (as in printf).
 	@param ... Additional arguments based on the format string. */
 	void bd_printf(const char * format, ...);
+
+	/** Prints a formatted string to the standard output.
+	@param format The format string (as in printf).
+	@param ... Additional arguments based on the format string. */
+	void bd_printf_debug(const char * format, ...);
+
+	/** Prints a formatted string to the standard output.
+	@param format The format string (as in printf).
+	@param ... Additional arguments based on the format string. */
+	void bd_printf_release(const char * format, ...);
+
 #if defined(__cplusplus)
 }
 #endif

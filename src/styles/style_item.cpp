@@ -58,7 +58,7 @@ Json StyleItem::properties() const
 		}
 		catch(...)
 		{
-			bd_printf("Unable to decode the style\n");
+			bd_printf_release("Unable to decode the style\n");
 		}
 	}
 	return json; 

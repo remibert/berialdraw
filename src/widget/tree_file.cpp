@@ -42,7 +42,7 @@ bool TreeFile::configure(const String& directory_path, bool show_files, bool sho
 		}
 		else
 		{
-			bd_printf("TreeFile: directory does not exist: '%s'\n", directory_path.c_str());
+			bd_printf_release("TreeFile: directory does not exist: '%s'\n", directory_path.c_str());
 		}
 	}
 	return result;
@@ -103,7 +103,7 @@ bool TreeFile::refresh()
 	{
 		if (hierarchy_column() == 0)
 		{
-			bd_printf("TreeFile: a hierarchy column must be configured before loading entries\n");
+			bd_printf_release("TreeFile: a hierarchy column must be configured before loading entries\n");
 			result = false;
 		}
 		else
@@ -131,13 +131,13 @@ bool TreeFile::refresh()
 					}
 					else
 					{
-						bd_printf("TreeFile: unable to create the parent-directory expander\n");
+						bd_printf_release("TreeFile: unable to create the parent-directory expander\n");
 						result = false;
 					}
 				}
 				else
 				{
-					bd_printf("TreeFile: unable to create the parent-directory row\n");
+					bd_printf_release("TreeFile: unable to create the parent-directory row\n");
 					result = false;
 				}
 			}
@@ -239,7 +239,7 @@ bool TreeFile::append_directory_entries(TreeItem* parent_item, const String& pat
 							}
 							else
 							{
-								bd_printf("TreeFile: unable to create an expander for '%s'\n",
+								bd_printf_release("TreeFile: unable to create an expander for '%s'\n",
 									full_path.c_str());
 								entries_created = false;
 							}
@@ -248,7 +248,7 @@ bool TreeFile::append_directory_entries(TreeItem* parent_item, const String& pat
 					}
 					else
 					{
-						bd_printf("TreeFile: unable to create an entry for '%s'\n", full_path.c_str());
+						bd_printf_release("TreeFile: unable to create an entry for '%s'\n", full_path.c_str());
 						entries_created = false;
 					}
 				}
@@ -259,7 +259,7 @@ bool TreeFile::append_directory_entries(TreeItem* parent_item, const String& pat
 	}
 	else
 	{
-		bd_printf("TreeFile: unable to open directory '%s'\n", path.c_str());
+		bd_printf_release("TreeFile: unable to open directory '%s'\n", path.c_str());
 	}
 	return result;
 }

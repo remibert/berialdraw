@@ -30,7 +30,7 @@ DateEntry::DateEntry(Widget * parent) :
 	}
 	else
 	{
-		bd_printf("DateEntry: date_entry.sty must define a button with id %u\n", (unsigned int)BUTTON_ID);
+		bd_printf_release("DateEntry: date_entry.sty must define a button with id %u\n", (unsigned int)BUTTON_ID);
 	}
 
 	update_input_mask();
@@ -196,7 +196,7 @@ void DateEntry::unserialize(JsonIterator & it)
 	{
 		m_format = previous_format;
 		update_input_mask();
-		bd_printf("DateEntry: invalid serialized date format\n");
+		bd_printf_release("DateEntry: invalid serialized date format\n");
 	}
 	m_restoring = false;
 	UIManager::invalidator()->dirty(this, Invalidator::ALL);
@@ -350,13 +350,13 @@ bool DateEntry::ensure_popup()
 				else
 				{
 					delete popup;
-					bd_printf("DateEntry: popup_layout must define a calendar with id %u\n", (unsigned int)CALENDAR_ID);
+					bd_printf_release("DateEntry: popup_layout must define a calendar with id %u\n", (unsigned int)CALENDAR_ID);
 				}
 			}
 			else
 			{
 				delete popup;
-				bd_printf("DateEntry: unable to load popup_layout from date_entry.sty\n");
+				bd_printf_release("DateEntry: unable to load popup_layout from date_entry.sty\n");
 			}
 		}
 	}

@@ -34,7 +34,7 @@ Combo::Combo(Widget * parent):
 	}
 	else
 	{
-		bd_printf("Combo: style layout must define a button with id %u\n", (unsigned int)BUTTON_ID);
+		bd_printf_release("Combo: style layout must define a button with id %u\n", (unsigned int)BUTTON_ID);
 	}
 
 	Window * window = dynamic_cast<Window*>(root());
@@ -50,7 +50,7 @@ Combo::Combo(Widget * parent):
 		}
 		if (m_list == nullptr)
 		{
-			bd_printf("Combo: popup layout must define a list with id %u\n", (unsigned int)LIST_ID);
+			bd_printf_release("Combo: popup layout must define a list with id %u\n", (unsigned int)LIST_ID);
 		}
 	}
 }

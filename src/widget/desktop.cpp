@@ -149,12 +149,12 @@ void Desktop::export_raster_snapshot(const File::Location& location, bool jpeg)
 
 		if (exported == false)
 		{
-			bd_printf("Unable to encode snapshot: %s\n", location.full_path.c_str());
+			bd_printf_release("Unable to encode snapshot: %s\n", location.full_path.c_str());
 		}
 	}
 	else
 	{
-		bd_printf("Cannot encode raster snapshot without a window\n");
+		bd_printf_release("Cannot encode raster snapshot without a window\n");
 	}
 }
 
@@ -302,7 +302,7 @@ bool Desktop::dispatch(const char * snapshot)
 	// Guard: ensure UIManager is initialized
 	if (!UIManager::is_initialized())
 	{
-		bd_printf("Desktop::dispatch - UIManager not initialized");
+		bd_printf_release("Desktop::dispatch - UIManager not initialized");
 		return result;
 	}
 
@@ -356,13 +356,13 @@ void Desktop::refresh(const char * snapshot)
 			else
 			{
 				UIManager::exporter(0);
-				bd_printf("Unsupported snapshot extension: %s\n", snapshot_request.location.filename.c_str());
+				bd_printf_release("Unsupported snapshot extension: %s\n", snapshot_request.location.filename.c_str());
 			}
 		}
 		else
 		{
 			UIManager::exporter(0);
-			bd_printf("Invalid snapshot path or encoder option: %s\n", snapshot);
+			bd_printf_release("Invalid snapshot path or encoder option: %s\n", snapshot);
 		}
 	}
 

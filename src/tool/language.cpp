@@ -26,7 +26,7 @@ Language::Language()
 	}
 	else
 	{
-		bd_printf("Language: cannot load default catalog 'en-US'\n");
+		bd_printf_release("Language: cannot load default catalog 'en-US'\n");
 	}
 }
 
@@ -81,11 +81,11 @@ bool Language::select(const char * locale)
 	}
 	else if (!is_valid_locale(locale))
 	{
-		bd_printf("Language: invalid locale '%s'\n", locale == nullptr ? "(null)" : locale);
+		bd_printf_release("Language: invalid locale '%s'\n", locale == nullptr ? "(null)" : locale);
 	}
 	else
 	{
-		bd_printf("Language: default catalog is unavailable\n");
+		bd_printf_release("Language: default catalog is unavailable\n");
 	}
 	return result;
 }
@@ -193,7 +193,7 @@ Language::CatalogLoadStatus Language::load_catalog(const String & locale, std::u
 			}
 			catch (const JsonUnserializeError & error)
 			{
-				bd_printf("Language: invalid JSON in '%s' at %d:%d\n",
+				bd_printf_release("Language: invalid JSON in '%s' at %d:%d\n",
 					filename.c_str(), error.m_line, error.m_column);
 			}
 
@@ -236,12 +236,12 @@ Language::CatalogLoadStatus Language::load_catalog(const String & locale, std::u
 					}
 					else
 					{
-						bd_printf("Language: invalid catalog structure in '%s'\n", filename.c_str());
+						bd_printf_release("Language: invalid catalog structure in '%s'\n", filename.c_str());
 					}
 				}
 				else
 				{
-					bd_printf("Language: invalid catalog metadata in '%s'\n", filename.c_str());
+					bd_printf_release("Language: invalid catalog metadata in '%s'\n", filename.c_str());
 				}
 			}
 			else if (parsed == false)
@@ -250,12 +250,12 @@ Language::CatalogLoadStatus Language::load_catalog(const String & locale, std::u
 			}
 			else
 			{
-				bd_printf("Language: cannot close catalog '%s'\n", filename.c_str());
+				bd_printf_release("Language: cannot close catalog '%s'\n", filename.c_str());
 			}
 		}
 		else
 		{
-			bd_printf("Language: cannot read catalog '%s'\n", filename.c_str());
+			bd_printf_release("Language: cannot read catalog '%s'\n", filename.c_str());
 		}
 	}
 	return result;

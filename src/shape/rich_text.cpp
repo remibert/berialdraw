@@ -459,7 +459,7 @@ void RichText::parse_tag(const String & tag_content, Font & default_font,
 	}
 	catch (JsonUnserializeError &)
 	{
-		bd_printf("Unable to decode the rich text\n");
+		bd_printf_release("Unable to decode the rich text\n");
 		valid_json = false;
 	}
 
