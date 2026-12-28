@@ -129,6 +129,7 @@ namespace berialdraw
 
 		void activate_popup(Popup * popup);
 		void deactivate_popup(Popup * popup, bool scroll_to_focus);
+		void close_popup_chain(bool scroll_to_focus = true);
 		void close_popup_if_anchor(Widget * widget);
 		void close_popup_for_scroll(Widget * widget);
 

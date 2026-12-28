@@ -1159,6 +1159,9 @@
     <ClCompile Include="..\..\src\widget\calendar.cpp">
       <Filter>berialdraw\widget</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\widget\date_entry.cpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\widget\list.cpp">
       <Filter>berialdraw\widget</Filter>
     </ClCompile>
@@ -2419,6 +2422,9 @@
       <Filter>berialdraw\widget</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\widget\calendar.hpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\widget\date_entry.hpp">
       <Filter>berialdraw\widget</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\widget\list.hpp">

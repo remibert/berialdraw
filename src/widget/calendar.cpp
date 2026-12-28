@@ -378,7 +378,7 @@ void Calendar::today()
 	CalendarDate current;
 	if (Date::today(current))
 	{
-		commit_date(current, true);
+		commit_date(current, true, true);
 		update_controls();
 	}
 	else
@@ -485,7 +485,7 @@ void Calendar::place(const Area & area, bool in_layout)
 }
 
 // Commit a valid date, redraw the grid, and optionally emit a change event.
-bool Calendar::commit_date(const CalendarDate & value, bool notify)
+bool Calendar::commit_date(const CalendarDate & value, bool notify, bool selection)
 {
 	bool result = false;
 	if (value.is_valid())
@@ -495,10 +495,10 @@ bool Calendar::commit_date(const CalendarDate & value, bool notify)
 		{
 			m_date = value;
 			update_date_grid();
-			if (notify)
-			{
-				UIManager::notifier()->push_event(new CalendarEvent(m_date, this));
-			}
+		}
+		if (notify && (changed || selection))
+		{
+			UIManager::notifier()->push_event(new CalendarEvent(m_date, this, selection));
 		}
 		result = true;
 	}
@@ -874,8 +874,21 @@ void Calendar::on_date_cell_click(Widget * widget, const ClickEvent & event)
 		if (m_day_buttons[index] == widget && m_cell_date_valid[index])
 		{
 			found = true;
-			commit_date(m_cell_dates[index], true);
-			update_controls();
+			CalendarDate selected_date = m_cell_dates[index];
+			int entered_year = 0;
+			if (m_year_combo && parse_year(m_year_combo->input(), entered_year))
+			{
+				selected_date.year = entered_year;
+				uint8_t maximum_day = Date::days_in_month(selected_date.year, selected_date.month);
+				if (selected_date.day > maximum_day)
+				{
+					selected_date.day = maximum_day;
+				}
+			}
+			if (commit_date(selected_date, true, true))
+			{
+				update_controls();
+			}
 		}
 	}
 }

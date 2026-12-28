@@ -95,6 +95,7 @@ set(SRCS_LIB
 	src/widget/uimanager.cpp
 	src/widget/table_view.cpp
 	src/widget/calendar.cpp
+	src/widget/date_entry.cpp
 	src/widget/list.cpp
 	src/widget/list_item.cpp
 	src/widget/tree_grid.cpp

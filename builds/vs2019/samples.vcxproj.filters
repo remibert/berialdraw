@@ -120,6 +120,9 @@
     <ClCompile Include="..\..\samples\sample_calendar.cpp">
       <Filter>samples</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\samples\sample_date_entry.cpp">
+      <Filter>samples</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\samples\dialog.hpp">

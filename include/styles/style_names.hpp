@@ -328,6 +328,7 @@ namespace berialdraw
 		static constexpr char TYPE_CHECKBOX[] = "checkbox";
 		static constexpr char TYPE_COLUMN[] = "column";
 		static constexpr char TYPE_COMBO[] = "combo";
+		static constexpr char TYPE_DATE_ENTRY[] = "date_entry";
 		static constexpr char TYPE_EDIT[] = "edit";
 		static constexpr char TYPE_FILE_DIALOG[] = "file_dialog";
 		static constexpr char TYPE_DIRECTORY_DIALOG[] = "directory_dialog";
@@ -368,5 +369,6 @@ namespace berialdraw
 		static constexpr char SPACER_DIRECTION[] = "direction";
 		static constexpr char SEPARATOR_DIRECTION[] = "direction";
 		static constexpr char EDIT_MASK[] = "mask";
+		static constexpr char DATE_ENTRY_FORMAT[] = "date_format";
 	};
 }

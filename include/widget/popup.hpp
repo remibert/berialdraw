@@ -72,6 +72,7 @@ namespace berialdraw
 		void close_internal(bool scroll_to_focus);
 
 		Widget * m_anchor = 0;
+		Popup * m_parent_popup = 0;
 		Point m_anchor_position;
 		bool m_open = false;
 		bool m_point_anchor = false;

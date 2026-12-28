@@ -107,7 +107,7 @@ namespace berialdraw
 		void update_weekday_style(Button * weekday);
 		void update_day_style(Button * day, bool outside_month, bool selected);
 		void update_date_grid();
-		bool commit_date(const CalendarDate & value, bool notify);
+		bool commit_date(const CalendarDate & value, bool notify, bool selection = false);
 		bool parse_year(const String & value, int & year) const;
 		void on_previous_month(Widget * widget, const ClickEvent & event);
 		void on_next_month(Widget * widget, const ClickEvent & event);

@@ -14,6 +14,7 @@ static Widget * create_child_widget(const String & type, Widget * parent)
 	else if (type == StyleNames::TYPE_CHECKBOX)     result = new Checkbox(parent);
 	else if (type == StyleNames::TYPE_COLUMN)       result = new Column(parent);
 	else if (type == StyleNames::TYPE_COMBO)        result = new Combo(parent);
+	else if (type == StyleNames::TYPE_DATE_ENTRY)   result = new DateEntry(parent);
 	else if (type == StyleNames::TYPE_EDIT)         result = new Edit(parent);
 	else if (type == StyleNames::TYPE_GRID)         result = new Grid(parent);
 	else if (type == StyleNames::TYPE_ICON)         result = new Icon(parent);
@@ -164,20 +165,11 @@ Widget::Widget(const char * classname, Widget * parent, size_t size_of_widget, D
 /* Clears all children from the widget */
 void Widget::clear()
 {
-	Widget* current = m_children;
-	Widget* next;
-
-	// Remove all children
-	while (current)
+	// Delete the current head because a child destructor may also delete a sibling.
+	while (m_children)
 	{
-		next = current->m_next;
-		delete current;
-		current = next;
+		delete m_children;
 	}
-	
-	// Reset both pointers when clearing
-	m_children = 0;
-	m_last_children = 0;
 }
 
 Widget::~Widget()

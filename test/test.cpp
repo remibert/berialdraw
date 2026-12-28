@@ -19,7 +19,7 @@ namespace berialdraw
 		// Disable window shadows for regular test snapshots.
 		Window::test_shadows(false);
 
-		Separator::test();
+		// DateEntry::test();
 
 		test_widget();
 		test_dialog();
@@ -37,6 +37,7 @@ namespace berialdraw
 			// Widget
 			Button::test();
 			Calendar::test();
+			DateEntry::test();
 			Canvas::test();
 			Checkbox::test();
 			Column::test();
@@ -829,10 +830,139 @@ namespace berialdraw
 				"{'type':'touch','x': 55,'y': 61,'state':'down'},"
 				"{'type':'touch','x': 55,'y': 61,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
 				;
 
+			String date_entry_test = 
+				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_date_entry_%d.svg'},"
+				"{'type':'key','key': 48,'state':'down','modifier':''     ,'character':'0'},"
+				"{'type':'key','key': 48,'state':'up'  ,'modifier':''     ,'character':'0'},"
+				"{'type':'key','key': 53,'state':'down','modifier':''     ,'character':'5'},"
+				"{'type':'key','key': 53,'state':'up'  ,'modifier':''     ,'character':'5'},"
+				"{'type':'key','key': 49,'state':'down','modifier':''     ,'character':'1'},"
+				"{'type':'key','key': 49,'state':'up'  ,'modifier':''     ,'character':'1'},"
+				"{'type':'key','key': 49,'state':'down','modifier':''     ,'character':'1'},"
+				"{'type':'key','key': 49,'state':'up'  ,'modifier':''     ,'character':'1'},"
+				"{'type':'key','key': 49,'state':'down','modifier':''     ,'character':'1'},"
+				"{'type':'key','key': 49,'state':'up'  ,'modifier':''     ,'character':'1'},"
+				"{'type':'key','key': 57,'state':'down','modifier':''     ,'character':'9'},"
+				"{'type':'key','key': 57,'state':'up'  ,'modifier':''     ,'character':'9'},"
+				"{'type':'key','key': 54,'state':'down','modifier':''     ,'character':'6'},"
+				"{'type':'key','key': 54,'state':'up'  ,'modifier':''     ,'character':'6'},"
+				"{'type':'key','key': 53,'state':'down','modifier':''     ,'character':'5'},"
+				"{'type':'key','key': 53,'state':'up'  ,'modifier':''     ,'character':'5'},"
+				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				"{'type':'touch','x':440,'y':161,'state':'down'},"
+				"{'type':'touch','x':440,'y':161,'state':'up'},"
+				"{'type':'touch','x':258,'y':200,'state':'down'},"
+				"{'type':'touch','x':258,'y':200,'state':'up'},"
+				"{'type':'touch','x':258,'y':200,'state':'down'},"
+				"{'type':'touch','x':258,'y':200,'state':'up'},"
+				"{'type':'touch','x':258,'y':200,'state':'down'},"
+				"{'type':'touch','x':258,'y':200,'state':'up'},"
+				"{'type':'touch','x':258,'y':200,'state':'down'},"
+				"{'type':'touch','x':258,'y':200,'state':'up'},"
+				"{'type':'touch','x':258,'y':200,'state':'down'},"
+				"{'type':'touch','x':258,'y':200,'state':'up'},"
+				"{'type':'touch','x':258,'y':200,'state':'down'},"
+				"{'type':'touch','x':258,'y':200,'state':'up'},"
+				"{'type':'touch','x':258,'y':200,'state':'down'},"
+				"{'type':'touch','x':258,'y':200,'state':'up'},"
+				"{'type':'touch','x':258,'y':200,'state':'down'},"
+				"{'type':'touch','x':258,'y':200,'state':'up'},"
+				"{'type':'touch','x':258,'y':200,'state':'down'},"
+				"{'type':'touch','x':258,'y':200,'state':'up'},"
+				"{'type':'touch','x':258,'y':200,'state':'down'},"
+				"{'type':'touch','x':258,'y':200,'state':'up'},"
+				"{'type':'touch','x':258,'y':200,'state':'down'},"
+				"{'type':'touch','x':258,'y':200,'state':'up'},"
+				"{'type':'touch','x':258,'y':200,'state':'down'},"
+				"{'type':'touch','x':258,'y':200,'state':'up'},"
+				"{'type':'touch','x':258,'y':200,'state':'down'},"
+				"{'type':'touch','x':258,'y':200,'state':'up'},"
+				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				"{'type':'touch','x':133,'y':376,'state':'down'},"
+				"{'type':'touch','x':133,'y':376,'state':'up'},"
+				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
+
+
+			String msg_dialog_test = 
+				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_msg_dialog_%d.svg'},"
+				"{'type':'touch','x':304,'y':226,'state':'down'},"
+				"{'type':'touch','x':304,'y':226,'state':'up'},"
+				"{'type':'touch','x':222,'y': 65,'state':'down'},"
+				"{'type':'touch','x':222,'y': 65,'state':'up'},"
+				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				"{'type':'touch','x':379,'y':354,'state':'down'},"
+				"{'type':'touch','x':379,'y':354,'state':'up'},"
+				"{'type':'touch','x':233,'y': 63,'state':'down'},"
+				"{'type':'touch','x':233,'y': 63,'state':'up'},"
+				"{'type':'touch','x':316,'y':349,'state':'down'},"
+				"{'type':'touch','x':316,'y':349,'state':'up'},"
+				"{'type':'touch','x':242,'y': 61,'state':'down'},"
+				"{'type':'touch','x':242,'y': 61,'state':'up'},"
+				"{'type':'touch','x':254,'y':341,'state':'down'},"
+				"{'type':'touch','x':254,'y':341,'state':'up'},"
+				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+			;
+
+
+			String entry_dialog_test = 
+				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_entry_dialog_%d.svg'},"
+				"{'type':'touch','x':225,'y': 64,'state':'down'},"
+				"{'type':'touch','x':225,'y': 64,'state':'up'},"
+				"{'type':'key','key':104,'state':'down','modifier':''     ,'character':'h'},"
+				"{'type':'key','key':104,'state':'up'  ,'modifier':''     ,'character':'h'},"
+				"{'type':'key','key':101,'state':'down','modifier':''     ,'character':'e'},"
+				"{'type':'key','key':101,'state':'up'  ,'modifier':''     ,'character':'e'},"
+				"{'type':'key','key':107,'state':'down','modifier':''     ,'character':'k'},"
+				"{'type':'key','key':107,'state':'up'  ,'modifier':''     ,'character':'k'},"
+				"{'type':'key','key':107,'state':'down','modifier':''     ,'character':'k'},"
+				"{'type':'key','key':107,'state':'up'  ,'modifier':''     ,'character':'k'},"
+				"{'type':'key','key':  8,'state':'down','modifier':''     ,'character':'H'},"
+				"{'type':'key','key':  8,'state':'up'  ,'modifier':''     ,'character':'H'},"
+				"{'type':'key','key':  8,'state':'down','modifier':''     ,'character':'H'},"
+				"{'type':'key','key':  8,'state':'up'  ,'modifier':''     ,'character':'H'},"
+				"{'type':'key','key':108,'state':'down','modifier':''     ,'character':'l'},"
+				"{'type':'key','key':108,'state':'up'  ,'modifier':''     ,'character':'l'},"
+				"{'type':'key','key':108,'state':'down','modifier':''     ,'character':'l'},"
+				"{'type':'key','key':108,'state':'up'  ,'modifier':''     ,'character':'l'},"
+				"{'type':'key','key':111,'state':'down','modifier':''     ,'character':'o'},"
+				"{'type':'key','key':111,'state':'up'  ,'modifier':''     ,'character':'o'},"
+				"{'type':'key','key': 32,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key': 32,'state':'up'  ,'modifier':''     ,'character':' '},"
+				"{'type':'key','key':119,'state':'down','modifier':''     ,'character':'w'},"
+				"{'type':'key','key':119,'state':'up'  ,'modifier':''     ,'character':'w'},"
+				"{'type':'key','key':111,'state':'down','modifier':''     ,'character':'o'},"
+				"{'type':'key','key':111,'state':'up'  ,'modifier':''     ,'character':'o'},"
+				"{'type':'key','key':114,'state':'down','modifier':''     ,'character':'r'},"
+				"{'type':'key','key':114,'state':'up'  ,'modifier':''     ,'character':'r'},"
+				"{'type':'key','key':108,'state':'down','modifier':''     ,'character':'l'},"
+				"{'type':'key','key':107,'state':'down','modifier':''     ,'character':'k'},"
+				"{'type':'key','key':107,'state':'up'  ,'modifier':''     ,'character':'k'},"
+				"{'type':'key','key':108,'state':'up'  ,'modifier':''     ,'character':'l'},"
+				"{'type':'key','key':  8,'state':'down','modifier':''     ,'character':'H'},"
+				"{'type':'key','key':  8,'state':'up'  ,'modifier':''     ,'character':'H'},"
+				"{'type':'key','key':100,'state':'down','modifier':''     ,'character':'d'},"
+				"{'type':'key','key':100,'state':'up'  ,'modifier':''     ,'character':'d'},"
+				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				"{'type':'touch','x':435,'y':301,'state':'down'},"
+				"{'type':'touch','x':435,'y':301,'state':'up'},"
+				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+			;
+
 				script += icon_list_test;
+				script += focus_on("EntryDlg")    + enter_test + entry_dialog_test + exit_test;
+				script += focus_on("MessageDlg")  + enter_test + msg_dialog_test + exit_test;
+				script += focus_on("DateEntry")   + enter_test + date_entry_test + exit_test;
 				script += focus_on("BarChart")    + enter_test + bar_chart_test  + exit_test;
 				script += focus_on("Button")      + enter_test + button_test     + exit_test;
 				script += focus_on("Canvas")      + enter_test + canvas_test     + exit_test;
@@ -864,12 +994,15 @@ namespace berialdraw
 
 				// Exit all
 				script += exit_test + "]";
+			Window::test_shadows(true);
+
 			UIManager::notifier()->start_script(script, "$(ui.tests)/out/sample_%d.svg");
 			{
 				UIManager::styles()->style("pearl");
 				UIManager::colors()->appearance("light");
 				sample_icon_menu();
 			}
+			Window::test_shadows(false);
 		}
 #endif
 	}

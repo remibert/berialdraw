@@ -31,6 +31,7 @@ from samples.sample_treegrid import sample_treegrid
 from samples.sample_treefile import sample_treefile
 from samples.sample_picture import sample_picture
 from samples.sample_combo import sample_combo
+from samples.sample_date_entry import sample_date_entry
 from samples.sample_list import sample_list
 from samples.sample_tab_view import sample_tab_view
 from samples.sample_popup import sample_popup
@@ -45,6 +46,7 @@ menu_bindings = [
 	("Canvas",      "$(ui.icons)/draw_abstract.icn",      Color.PALETTE_YELLOW,   sample_canvas),
 	("Column",      "$(ui.icons)/table_rows_narrow.icn",  Color.PALETTE_GREEN,    sample_column),
 	("Combo",       "$(ui.icons)/sort.icn",               Color.PALETTE_JADE,     sample_combo),
+	("DateEntry",   "$(ui.icons)/calendar_month.icn",     Color.PALETTE_BLUE,     sample_date_entry),
 	("DirDialog",   "$(ui.icons)/folder_open.icn",        Color.PALETTE_BLUE,     sample_directory_dialog),
 	("Edit",        "$(ui.icons)/text_fields_alt.icn",    Color.PALETTE_CYAN,     sample_edit),
 	("EntryDlg",    "$(ui.icons)/text_fields_alt.icn",    Color.PALETTE_PURPLE,   sample_entry_dialog),

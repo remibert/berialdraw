@@ -162,6 +162,7 @@ set(SRCS_PYBIND11_LIB
 	src/pybind/widget/tree_grid.cpp
 	src/pybind/widget/tree_file.cpp
 	src/pybind/widget/calendar.cpp
+	src/pybind/widget/date_entry.cpp
 	src/pybind/widget/slider.cpp
 	src/pybind/widget/switch.cpp
 	src/pybind/widget/radio.cpp

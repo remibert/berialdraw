@@ -35,7 +35,7 @@ Window::~Window()
 {
 	if (m_popup)
 	{
-		m_popup->close();
+		close_popup_chain();
 	}
 	if (UIManager::is_initialized())
 	{
@@ -454,7 +454,21 @@ void Window::on_click_widget(Widget * widget, const ClickEvent & evt)
 		}
 		if (anchor_clicked == false)
 		{
-			m_popup->close();
+			bool parent_clicked = false;
+			Popup * parent_popup = m_popup->m_parent_popup;
+			while (parent_popup && parent_clicked == false)
+			{
+				parent_clicked = parent_popup->contains(widget);
+				parent_popup = parent_popup->m_parent_popup;
+			}
+			if (parent_clicked)
+			{
+				m_popup->close();
+			}
+			else
+			{
+				close_popup_chain();
+			}
 		}
 	}
 	Widget::focus_to(m_with_focus, widget);
@@ -472,32 +486,114 @@ void Window::focus_to(Widget * widget)
 	Widget::focus_to(m_with_focus, widget);
 }
 
+// Activate a popup, nesting it when its anchor belongs to an active popup.
 void Window::activate_popup(Popup * popup)
 {
 	if (m_popup && m_popup != popup)
 	{
-		m_popup->close();
+		Popup * parent_popup = m_popup;
+		while (parent_popup && popup->m_anchor && parent_popup->contains(popup->m_anchor) == false)
+		{
+			parent_popup = parent_popup->m_parent_popup;
+		}
+		if (parent_popup)
+		{
+			while (m_popup && m_popup != parent_popup)
+			{
+				m_popup->close();
+			}
+			popup->m_parent_popup = parent_popup;
+		}
+		else
+		{
+			close_popup_chain();
+			popup->m_parent_popup = nullptr;
+		}
 	}
 	m_popup = popup;
 }
 
+// Deactivate a popup and restore its active parent when one remains open.
 void Window::deactivate_popup(Popup * popup, bool scroll_to_focus)
 {
-	if (m_popup == popup)
+	bool in_active_chain = false;
+	Popup * current_popup = m_popup;
+	while (current_popup && in_active_chain == false)
 	{
-		if (m_with_focus && popup->contains(m_with_focus))
+		in_active_chain = current_popup == popup;
+		current_popup = current_popup->m_parent_popup;
+	}
+	if (in_active_chain)
+	{
+		while (m_popup && m_popup != popup)
 		{
-			focus_next(m_with_focus, scroll_to_focus);
+			Popup * active_popup = m_popup;
+			active_popup->close_internal(scroll_to_focus);
+			if (m_popup == active_popup)
+			{
+				Popup * parent_popup = active_popup->m_parent_popup;
+				active_popup->m_parent_popup = nullptr;
+				m_popup = parent_popup && parent_popup->is_open() ? parent_popup : nullptr;
+			}
 		}
-		m_popup = 0;
+		if (m_popup == popup)
+		{
+			if (m_with_focus && popup->contains(m_with_focus))
+			{
+				if (scroll_to_focus && popup->m_anchor &&
+					(popup->m_parent_popup == nullptr || popup->m_parent_popup->is_open()))
+				{
+					focus_to(popup->m_anchor);
+				}
+				else
+				{
+					focus_next(m_with_focus, scroll_to_focus);
+				}
+			}
+			Popup * parent_popup = popup->m_parent_popup;
+			popup->m_parent_popup = nullptr;
+			m_popup = parent_popup && parent_popup->is_open() ? parent_popup : nullptr;
+		}
+	}
+	if (popup->is_open() == false)
+	{
+		popup->m_parent_popup = nullptr;
+	}
+}
+
+// Close the active popup and every popup nested beneath its parents.
+void Window::close_popup_chain(bool scroll_to_focus)
+{
+	while (m_popup)
+	{
+		Popup * active_popup = m_popup;
+		Popup * parent_popup = active_popup->m_parent_popup;
+		active_popup->m_parent_popup = nullptr;
+		active_popup->close_internal(scroll_to_focus);
+		if (m_popup == active_popup || m_popup == nullptr)
+		{
+			m_popup = parent_popup;
+		}
 	}
 }
 
 void Window::close_popup_if_anchor(Widget * widget)
 {
-	if (m_popup && m_popup->m_anchor == widget)
+	bool anchor_found = false;
+	Popup * popup = m_popup;
+	while (popup && anchor_found == false)
 	{
-		m_popup->close();
+		Widget * anchor = popup->m_anchor;
+		while (anchor && anchor != widget)
+		{
+			anchor = anchor->parent();
+		}
+		anchor_found = anchor == widget;
+		popup = popup->m_parent_popup;
+	}
+	if (anchor_found)
+	{
+		close_popup_chain();
 	}
 }
 
@@ -505,7 +601,21 @@ void Window::close_popup_for_scroll(Widget * widget)
 {
 	if (m_popup && m_popup->contains(widget) == false)
 	{
-		m_popup->close_internal(false);
+		bool parent_contains_widget = false;
+		Popup * parent_popup = m_popup->m_parent_popup;
+		while (parent_popup && parent_contains_widget == false)
+		{
+			parent_contains_widget = parent_popup->contains(widget);
+			parent_popup = parent_popup->m_parent_popup;
+		}
+		if (parent_contains_widget)
+		{
+			m_popup->close_internal(false);
+		}
+		else
+		{
+			close_popup_chain(false);
+		}
 	}
 }
 

@@ -225,6 +225,7 @@ extern "C" void bd_redirect_printf(void (*callback)(const char* format, va_list 
 #include "widget/tree_grid.hpp"
 #include "widget/tree_file.hpp"
 #include "widget/calendar.hpp"
+#include "widget/date_entry.hpp"
 #include "widget/list_item.hpp"
 #include "widget/list.hpp"
 #include "widget/timer.hpp"

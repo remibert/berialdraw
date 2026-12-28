@@ -76,13 +76,12 @@ void Popup::close()
 	close_internal(true);
 }
 
+// Close this popup while preserving its anchor and parent for window focus handling.
 void Popup::close_internal(bool scroll_to_focus)
 {
 	if (m_open)
 	{
 		m_open = false;
-		m_anchor = 0;
-		m_point_anchor = false;
 		hidden(true);
 		Window * window = dynamic_cast<Window*>(m_parent);
 		if (window)
@@ -90,6 +89,9 @@ void Popup::close_internal(bool scroll_to_focus)
 			window->deactivate_popup(this, scroll_to_focus);
 			UIManager::invalidator()->dirty(window, Invalidator::GEOMETRY);
 		}
+		m_anchor = 0;
+		m_parent_popup = 0;
+		m_point_anchor = false;
 	}
 }
 
