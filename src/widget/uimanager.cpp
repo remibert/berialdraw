@@ -58,12 +58,12 @@ inline Dim adapt_size(Dim size, uint32_t scale)
 	return ((size << 6) / scale);
 }
 
-void UIManager::init(Device * device, Dim width, Dim height, enum Framebuf::Type type, uint32_t scale, const berialdraw::String & root_dir, WindowMode window_mode, WindowState window_state)
+void UIManager::init(Device * device, Dim width, Dim height, enum Framebuf::Type type, uint32_t scale, const berialdraw::String & root_dir, WindowMode window_mode, WindowState window_state, const berialdraw::String & typography_style)
 {
-	init_scaled(device, width, height, type, adapt_scale(scale), root_dir, window_mode, window_state);
+	init_scaled(device, width, height, type, adapt_scale(scale), root_dir, window_mode, window_state, typography_style);
 }
 
-void UIManager::init_f(Device * device, Dim width, Dim height, enum Framebuf::Type type, float scale, const berialdraw::String & root_dir, WindowMode window_mode, WindowState window_state)
+void UIManager::init_f(Device * device, Dim width, Dim height, enum Framebuf::Type type, float scale, const berialdraw::String & root_dir, WindowMode window_mode, WindowState window_state, const berialdraw::String & typography_style)
 {
 	Dim scale_q6 = 1 << 6;
 	if (scale > 0.0f)
@@ -74,10 +74,10 @@ void UIManager::init_f(Device * device, Dim width, Dim height, enum Framebuf::Ty
 			scale_q6 = 1;
 		}
 	}
-	init_scaled(device, width, height, type, scale_q6, root_dir, window_mode, window_state);
+	init_scaled(device, width, height, type, scale_q6, root_dir, window_mode, window_state, typography_style);
 }
 
-void UIManager::init_scaled(Device * device, Dim width, Dim height, enum Framebuf::Type type, Dim scale, const berialdraw::String & root_dir, WindowMode window_mode, WindowState window_state)
+void UIManager::init_scaled(Device * device, Dim width, Dim height, enum Framebuf::Type type, Dim scale, const berialdraw::String & root_dir, WindowMode window_mode, WindowState window_state, const berialdraw::String & typography_style)
 {
 	if(device && m_device == 0)
 	{
@@ -97,12 +97,14 @@ void UIManager::init_scaled(Device * device, Dim width, Dim height, enum Framebu
 		(*m_settings)["ui"]["colors"]    = "$(ui.root-dir)/colors";
 		(*m_settings)["ui"]["languages"] = "$(ui.root-dir)/languages";
 		(*m_settings)["ui"]["tests"]     = "$(ui.root-dir)/../test/snapshot";
+		(*m_settings)["ui"]["typography"] = "$(ui.fonts)/typography.json";
 		m_language    = std::make_unique<Language>();
 		m_notifier     = std::make_unique<Notifier>();
 		m_invalidator  = std::make_unique<Invalidator>();
 		m_styles       = std::make_unique<Styles>();
 		m_colors       = std::make_unique<Colors>();
 		m_fonts        = std::make_unique<Fonts>();
+		m_fonts->load_typography("$(ui.typography)", typography_style);
 		m_desktop      = std::make_unique<Desktop>();
 		m_screen_crc   = std::make_unique<ScreenCrc>();
 		m_device       = device;

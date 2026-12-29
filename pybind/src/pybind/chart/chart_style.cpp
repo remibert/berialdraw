@@ -25,6 +25,10 @@ void bind_chart_style(py::module& m) {
             [](const berialdraw::ChartStyle& self) { return self.label_font_size(); },
             [](berialdraw::ChartStyle& self, berialdraw::Dim value) { self.label_font_size(value); },
             "Font height in pixels of the axis labels and of the legend")
+        .def_property("label_font_role",
+            [](const berialdraw::ChartStyle& self) { return std::string(self.label_font_role().c_str()); },
+            [](berialdraw::ChartStyle& self, const std::string& value) { self.label_font_role(berialdraw::String(value.c_str())); },
+            "Named font size role for axis labels and the legend")
         .def_property("background_color",
             [](const berialdraw::ChartStyle& self) { return self.background_color(); },
             [](berialdraw::ChartStyle& self, uint32_t value) { self.background_color(value); },

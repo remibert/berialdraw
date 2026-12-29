@@ -328,7 +328,7 @@ class SvgToIcn:
 if __name__ == "__main__":
 	
 	# Process SVG files matching the pattern
-	for svg_file in glob.glob("../icons/*.svg"):
+	for svg_file in glob.glob("*.svg"):
 		name = os.path.splitext(svg_file)[0]
 		name = name.split("_24dp")[0] + ".icn"
 		print("%s" % name)

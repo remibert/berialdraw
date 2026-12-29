@@ -4,8 +4,8 @@ using namespace berialdraw;
 
 namespace
 {
-	const char * const month_message_ids[] = {"january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"};
-	const char * const weekday_message_ids[] = {"monday", "tuesday","wednesday", "thursday","friday", "saturday","sunday"};
+	const char * const month_message_ids[] = {"calendar_january", "calendar_february", "calendar_march", "calendar_april", "calendar_may", "calendar_june", "calendar_july", "calendar_august", "calendar_september", "calendar_october", "calendar_november", "calendar_december"};
+	const char * const weekday_message_ids[] = {"calendar_monday", "calendar_tuesday","calendar_wednesday", "calendar_thursday","calendar_friday", "calendar_saturday","calendar_sunday"};
 
 	// Add a day offset to a date within the supported calendar range.
 	bool offset_date(const CalendarDate & base, int offset, CalendarDate & result)
@@ -592,7 +592,14 @@ void Calendar::update_weekday_style(Button * weekday)
 		weekday->focusable(false);
 		weekday->color(weekday_back_color());
 		weekday->text_color(weekday_text_color());
-		weekday->font_size(weekday_font_size());
+		if (weekday_font_size_role() != "")
+		{
+			weekday->font_size(weekday_font_size_role());
+		}
+		else
+		{
+			weekday->font_size(weekday_font_size());
+		}
 	}
 }
 
@@ -603,7 +610,14 @@ void Calendar::update_day_style(Button * day, bool outside_month, bool selected)
 	{
 		day->border_color(day_border_color());
 		day->thickness(day_border_thickness());
-		day->font_size(day_font_size());
+		if (day_font_size_role() != "")
+		{
+			day->font_size(day_font_size_role());
+		}
+		else
+		{
+			day->font_size(day_font_size());
+		}
 		day->color(selected ? day_selected_back_color() :
 			(outside_month ? outside_day_back_color() : day_back_color()));
 		day->text_color(selected ? day_selected_text_color() :

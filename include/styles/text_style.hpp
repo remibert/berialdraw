@@ -42,10 +42,13 @@ namespace berialdraw
 		void font_familly(const char * f);
 
 		/** Get the font size */
-		const Size & font_size() const { return m_font_size; }
+		const Size & font_size() const;
 		
 		/** Set the font size */
 		void font_size(const Size & s);
+
+		/** Set the font size using a named size */
+		void font_size(const String & role);
 
 		/** Set the font size with width and height */
 		void font_size(Dim w, Dim h=0);
@@ -88,12 +91,17 @@ namespace berialdraw
 		/** Notify derived widgets when font metrics change. */
 		virtual void on_text_metrics_changed();
 
+		/** Resolve the inherited or named font size from the global typography settings. */
+		void update_font_size() const;
+
 		/** Notify derived text widgets when their content changes. */
 		virtual void on_text_changed(const String & previous_text);
 
 		uint32_t m_text_color   = 0xFF000000;
 		String  m_font_familly;
-		Size    m_font_size = {0,10};
+		mutable String m_default_family_used;
+		String  m_font_size_role;
+		mutable Size m_font_size = {20,22};
 		mutable FontPtr m_font;
 		String  m_text;
 		Size    m_text_size = {0,0};
@@ -101,6 +109,8 @@ namespace berialdraw
 		Margin m_padding = {0,0,0,0};
 		Align m_text_align;
 		mutable unsigned int m_font_modified:1;
+		mutable unsigned int m_font_size_resolved:1;
+		unsigned int m_font_size_default:1;
 		unsigned int m_text_modified:1;
 		unsigned int m_edit_modified:1;
 /// @endcond 

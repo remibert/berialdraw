@@ -220,7 +220,7 @@ Coord CartesianChart::value_y(const ChartRect & plot, const ChartScale & scale, 
 void CartesianChart::paint_plot(const Point & shift, const ChartRect & area)
 {
 	ChartAxisLayout layout;
-	layout.font = Size(0, label_font_size());
+	layout.font = label_font();
 	layout.line_height = (Coord)measure_text("Ag", layout.font).height_q6();
 	layout.label_gap = 2 * ONE_PIXEL;
 

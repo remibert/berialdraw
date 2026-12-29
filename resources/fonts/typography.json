@@ -1,0 +1,26 @@
+{
+	"profiles": {
+		"defaut": {
+			"default_family": "Cerial",
+			"default_size": "medium",
+			"sizes": {
+				"very-small": {"width": 12, "height": 14},
+				"small": {"width": 16, "height": 18},
+				"medium": {"width": 20, "height": 22},
+				"large": {"width": 24, "height": 26},
+				"extra-large": {"width": 28, "height": 30}
+			}
+		},
+		"application": {
+			"default_family": "Cerial",
+			"default_size": "medium",
+			"sizes": {
+				"very-small": {"width": 12, "height": 12},
+				"small": {"width": 14, "height": 14},
+				"medium": {"width": 16, "height": 16},
+				"large": {"width": 18, "height": 18},
+				"extra-large": {"width": 20, "height": 20}
+			}
+		}
+	}
+}

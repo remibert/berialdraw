@@ -29,10 +29,10 @@ static void test_language_catalogs()
 	Language * language = UIManager::language();
 	assert(language != nullptr);
 	assert(language->locale() == "en-US");
-	assert(language->translate("monday") == "Mon");
+	assert(language->translate("calendar_monday") == "Mon");
 
 	assert(language->select("fr-FR"));
-	assert(language->translate("monday") == "Lun");
+	assert(language->translate("calendar_monday") == "Lun");
 	assert(language->translate("unknown.message") == "unknown.message");
 	
 	assert(language->select("de-DE"));

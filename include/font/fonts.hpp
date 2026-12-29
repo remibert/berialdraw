@@ -1,6 +1,7 @@
 #pragma once
 namespace berialdraw
 {
+	class UIManager;
 	class VectorImage;
 	class Glyphs;
 	class VectorGlyphDefinition;
@@ -64,11 +65,33 @@ namespace berialdraw
 		@param name familly font name */
 		void familly(const String & name);
 
+		/** Get the default named font size */
+		const String & default_size();
+
+		/** Set the default named font size */
+		void default_size(const String & name);
+
+		/** Get a named font size
+		@param name Named size: very-small, small, medium, large or extra-large
+		@param value Resolved font dimensions
+		@return True when the name is recognized */
+		bool font_size(const String & name, Size & value);
+
+		/** Set a named font size
+		@param name Named size: very-small, small, medium, large or extra-large
+		@param value Font dimensions */
+		void font_size(const String & name, const Size & value);
+
 		/** Load all fonts from the selected directory 
 		@param directory directory with fonts */
 		bool load_directory(const String & directory);
 
 	private:
+		/** Load the selected startup typography profile from the configuration file. */
+		bool load_typography(const String & filename, const String & profile);
+
+		friend class UIManager;
+
 		/** Find best font face by family name (or any family if nullptr) and style priority
 		@param family_name The family name to search in (nullptr searches all families)
 		@param style The style priority to match
@@ -84,6 +107,9 @@ namespace berialdraw
 		/** Invalidate cached glyphs for all managed font instances */
 		void clear_font_glyph_caches();
 
+		/** Invalidate layout after global typography changes */
+		void typography_changed();
+
 		friend class Glyphs;
 		
 	protected:
@@ -93,6 +119,12 @@ namespace berialdraw
 		Vector<FontFacePtr> * m_fonts_faces=0;
 		Vector<VectorGlyphDefinition*> m_vector_glyphs;
 		String m_familly;
+		String m_default_size = "medium";
+		Size m_font_size_very_small = {12,14};
+		Size m_font_size_small = {16,18};
+		Size m_font_size_medium = {20,22};
+		Size m_font_size_large = {24,26};
+		Size m_font_size_extra_large = {28,30};
 		bool m_loaded = false;
 
 		/** Mutex for thread-safety */

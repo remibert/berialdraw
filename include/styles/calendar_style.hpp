@@ -36,7 +36,10 @@ namespace berialdraw
 		uint32_t weekday_text_color() const { return m_weekday_text_color; }
 
 		/** Return the weekday header font size. */
-		const Size & weekday_font_size() const { return m_weekday_font_size; }
+		const Size & weekday_font_size() const;
+
+		/** Return the named font size role for weekday headers, if one is selected. */
+		const String & weekday_font_size_role() const { return m_weekday_font_size_role; }
 
 		/** Return the weekday header background color. */
 		uint32_t weekday_back_color() const { return m_weekday_back_color; }
@@ -51,7 +54,10 @@ namespace berialdraw
 		uint32_t day_text_color() const { return m_day_text_color; }
 
 		/** Return the font size for date cells. */
-		const Size & day_font_size() const { return m_day_font_size; }
+		const Size & day_font_size() const;
+
+		/** Return the named font size role for date cells, if one is selected. */
+		const String & day_font_size_role() const { return m_day_font_size_role; }
 
 		/** Return the background color for unselected date cells. */
 		uint32_t day_back_color() const { return m_day_back_color; }
@@ -76,12 +82,14 @@ namespace berialdraw
 
 	protected:
 		uint32_t m_weekday_text_color = Color::CALENDAR_WEEKDAY_TEXT_COLOR;
-		Size m_weekday_font_size = {20, 22};
+		mutable Size m_weekday_font_size = {14, 14};
+		String m_weekday_font_size_role = "small";
 		uint32_t m_weekday_back_color = Color::CALENDAR_WEEKDAY_BACK_COLOR;
 		uint32_t m_outside_day_text_color = Color::CALENDAR_OUTSIDE_DAY_TEXT_COLOR;
 		uint32_t m_outside_day_back_color = Color::CALENDAR_OUTSIDE_DAY_BACK_COLOR;
 		uint32_t m_day_text_color = Color::CALENDAR_DAY_TEXT_COLOR;
-		Size m_day_font_size = {20, 22};
+		mutable Size m_day_font_size = {14, 14};
+		String m_day_font_size_role = "small";
 		uint32_t m_day_back_color = Color::CALENDAR_DAY_BACK_COLOR;
 		uint32_t m_day_selected_text_color = Color::CALENDAR_DAY_SELECTED_TEXT_COLOR;
 		uint32_t m_day_selected_back_color = Color::CALENDAR_DAY_SELECTED_BACK_COLOR;
@@ -89,5 +97,8 @@ namespace berialdraw
 		Dim m_grid_thickness = 1;
 		uint32_t m_day_border_color = Color::CALENDAR_DAY_BORDER_COLOR;
 		Dim m_day_border_thickness = 0;
+
+		/** Refresh role-backed dimensions after global typography changes. */
+		void update_font_sizes() const;
 	};
 }

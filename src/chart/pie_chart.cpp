@@ -124,7 +124,7 @@ void PieChart::paint_percent(const Point & shift, Coord cx, Coord cy, Coord radi
 
 		String label;
 		label.print("%d%%", (int)((value * 100 + (total >> 1)) / total));
-		Size font(0, label_font_size());
+		Size font = label_font();
 		Size size = measure_text(label, font);
 		uint32_t text_color = m_text_color;
 		if (m_text_color == (uint32_t)Color::SHAPE_COLOR)

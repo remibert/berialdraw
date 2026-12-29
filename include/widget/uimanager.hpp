@@ -51,15 +51,19 @@ namespace berialdraw
 		@param scale rendering scale (a number less than 31 is direct, a number greater than 31 is equivalent to a floating point of divide by 64) 
 		@param root_dir root directory
 		@param window_mode Whether the window is fixed or resizable
-		@param window_state Initial normal, maximized, or fullscreen state */
+		@param window_state Initial normal, maximized, or fullscreen state
+		@param typography_style Startup typography profile: "defaut" or "application" */
 		static void init(Device * device, Dim width, Dim height, enum Framebuf::Type type,
 			uint32_t scale=1, const berialdraw::String & root_dir="",
-			WindowMode window_mode=WindowMode::FIXED, WindowState window_state=WindowState::NORMAL);
+			WindowMode window_mode=WindowMode::FIXED, WindowState window_state=WindowState::NORMAL,
+			const berialdraw::String & typography_style="defaut");
 
-		/** Initialize with a floating-point zoom ratio. */
+		/** Initialize with a floating-point zoom ratio.
+		@param typography_style Startup typography profile: "defaut" or "application" */
 		static void init_f(Device * device, Dim width, Dim height, enum Framebuf::Type type,
 			float scale, const berialdraw::String & root_dir="",
-			WindowMode window_mode=WindowMode::FIXED, WindowState window_state=WindowState::NORMAL);
+			WindowMode window_mode=WindowMode::FIXED, WindowState window_state=WindowState::NORMAL,
+			const berialdraw::String & typography_style="defaut");
 
 		/** Resize the screen framebuffer and renderer
 		@param width The new width in pixels
@@ -158,7 +162,8 @@ namespace berialdraw
 	protected:
 /// @cond DOXYGEN_IGNORE
 		static void init_scaled(Device * device, Dim width, Dim height, enum Framebuf::Type type,
-			Dim scale, const berialdraw::String & root_dir, WindowMode window_mode, WindowState window_state);
+			Dim scale, const berialdraw::String & root_dir, WindowMode window_mode, WindowState window_state,
+			const berialdraw::String & typography_style);
 		/** Remove operator = */
 		UIManager& operator=(const UIManager& other) = delete;
 		static bool          m_initialized;

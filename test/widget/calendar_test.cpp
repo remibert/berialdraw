@@ -99,6 +99,8 @@ void Calendar::test2()
 		}
 	}
 	assert(calendar->m_month_combo->editable() == false);
+	assert(calendar->weekday_font_size_role() == "small");
+	assert(calendar->day_font_size_role() == "small");
 	//assert(table->get_widget(1, 0)->color() == calendar->outside_day_back_color());
 	//assert(table->get_widget(2, 0)->color() == calendar->day_back_color());
 	assert(dynamic_cast<TextStyle*>(table->get_widget(0, 0))->font_size() == calendar->weekday_font_size());

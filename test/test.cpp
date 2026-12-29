@@ -20,6 +20,7 @@ namespace berialdraw
 		Window::test_shadows(false);
 
 		// DateEntry::test();
+		// test_samples();
 
 		test_widget();
 		test_dialog();
@@ -136,44 +137,52 @@ namespace berialdraw
 
 			String exit_test = 
 				"{'type':'touch','x': 57,'y': 28,'state':'down'},"
-				"{'type':'touch','x': 57,'y': 28,'state':'up'},";
+				"{'type':'touch','x': 57,'y': 28,'state':'up'},"
+				;
 
 			String icon_list_test =
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_icon_list_%d.svg'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String button_test =
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_buton_%d.svg'},"
 				"{'type':'touch','x':229,'y':134,'state':'down'},"
 				"{'type':'touch','x':229,'y':134,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String canvas_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_canvas_%d.svg'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String pie_chart_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_pie_chart_%d.svg'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String line_chart_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_line_chart_%d.svg'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String bar_chart_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_bar_chart_%d.svg'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String calendar_test =
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_calendar_%d.svg'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String column_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_column_%d.svg'},"
@@ -196,7 +205,8 @@ namespace berialdraw
 				"{'type':'touch','x':289,'y': 95,'state':'move'},"
 				"{'type':'touch','x':289,'y': 95,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String edit_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_edit_%d.svg'},"
@@ -300,7 +310,8 @@ namespace berialdraw
 				"{'type':'key','key':  9,'state':'down','modifier':''     ,'character':'I'},"
 				"{'type':'key','key':  9,'state':'up'  ,'modifier':''     ,'character':'I'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String grid_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_grid_%d.svg'},"
@@ -311,7 +322,8 @@ namespace berialdraw
 				"{'type':'touch','x':317,'y':158,'state':'move'},"
 				"{'type':'touch','x':319,'y':143,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String icon_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_icon_%d.svg'},"
@@ -320,7 +332,8 @@ namespace berialdraw
 				"{'type':'touch','x':248,'y': 77,'state':'down'},"
 				"{'type':'touch','x':248,'y': 77,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String keyboard_test =
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_keyboard_%d.svg'},"
@@ -353,7 +366,8 @@ namespace berialdraw
 				"{'type':'touch','x': 11,'y': 78,'state':'move'},"
 				"{'type':'touch','x': 11,'y': 78,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String label_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_label_%d.svg'},"
@@ -362,7 +376,8 @@ namespace berialdraw
 				"{'type':'touch','x':379,'y':230,'state':'down'},"
 				"{'type':'touch','x':379,'y':230,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String pane_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_pane_%d.svg'},"
@@ -375,7 +390,8 @@ namespace berialdraw
 				"{'type':'key','key':  9,'state':'down','modifier':''     ,'character':'I'},"
 				"{'type':'key','key':  9,'state':'up'  ,'modifier':''     ,'character':'I'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String progress_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_progress_%d.svg'},"
@@ -391,7 +407,8 @@ namespace berialdraw
 				"{'type':'touch','x':369,'y':443,'state':'move'},"
 				"{'type':'touch','x':368,'y':443,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String row_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_row_%d.svg'},"
@@ -406,7 +423,8 @@ namespace berialdraw
 				"{'type':'touch','x': 38,'y':318,'state':'move'},"
 				"{'type':'touch','x': 37,'y':319,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String scroll_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_scroll_%d.svg'},"
@@ -431,7 +449,8 @@ namespace berialdraw
 				"{'type':'touch','x':265,'y': 69,'state':'up'},"
 				"{'type':'touch','x':265,'y': 69,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String slider_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_slider_%d.svg'},"
@@ -446,7 +465,8 @@ namespace berialdraw
 				"{'type':'touch','x':126,'y':318,'state':'move'},"
 				"{'type':'touch','x':126,'y':318,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String switch_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_switch_%d.svg'},"
@@ -459,14 +479,16 @@ namespace berialdraw
 				"{'type':'touch','x':273,'y':191,'state':'down'},"
 				"{'type':'touch','x':273,'y':191,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String window_test =
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_window_%d.svg'},"
 				"{'type':'touch','x':298,'y':460,'state':'down'},"
 				"{'type':'touch','x':298,'y':460,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String speed_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_speed_%d.svg'},"
@@ -482,7 +504,8 @@ namespace berialdraw
 				"{'type':'touch','x':317,'y':452,'state':'move'},"
 				"{'type':'touch','x':319,'y':452,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String palette_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_palette_%d.svg'},"
@@ -647,22 +670,26 @@ namespace berialdraw
 				"{'type':'touch','x':466,'y': 83,'state':'down'},"
 				"{'type':'touch','x':466,'y': 83,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String table_view_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_table_view_%d.svg'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String tab_view_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_tab_view_%d.svg'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String picture_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_picture_%d.svg'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String combo_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_combo_%d.svg'},"
@@ -693,7 +720,8 @@ namespace berialdraw
 				"{'type':'key','key': 10,'state':'down','modifier':''     ,'character':'J'},"
 				"{'type':'key','key': 10,'state':'up'  ,'modifier':''     ,'character':'J'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String list_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_list_%d.svg'},"
@@ -716,7 +744,8 @@ namespace berialdraw
 				"{'type':'touch','x':221,'y':127,'state':'move'},"
 				"{'type':'touch','x':221,'y':127,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 	
 			String popup_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_popup_%d.svg'},"
@@ -735,8 +764,8 @@ namespace berialdraw
 				"{'type':'touch','x':336,'y':214,'state':'down'},"
 				"{'type':'touch','x':336,'y':214,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},";
-					
+				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
 
 			String tree_grid_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_tree_grid_%d.svg'},"
@@ -853,34 +882,23 @@ namespace berialdraw
 				"{'type':'key','key': 53,'state':'up'  ,'modifier':''     ,'character':'5'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
 				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
-				"{'type':'touch','x':440,'y':161,'state':'down'},"
-				"{'type':'touch','x':440,'y':161,'state':'up'},"
-				"{'type':'touch','x':258,'y':200,'state':'down'},"
-				"{'type':'touch','x':258,'y':200,'state':'up'},"
-				"{'type':'touch','x':258,'y':200,'state':'down'},"
-				"{'type':'touch','x':258,'y':200,'state':'up'},"
-				"{'type':'touch','x':258,'y':200,'state':'down'},"
-				"{'type':'touch','x':258,'y':200,'state':'up'},"
-				"{'type':'touch','x':258,'y':200,'state':'down'},"
-				"{'type':'touch','x':258,'y':200,'state':'up'},"
-				"{'type':'touch','x':258,'y':200,'state':'down'},"
-				"{'type':'touch','x':258,'y':200,'state':'up'},"
-				"{'type':'touch','x':258,'y':200,'state':'down'},"
-				"{'type':'touch','x':258,'y':200,'state':'up'},"
-				"{'type':'touch','x':258,'y':200,'state':'down'},"
-				"{'type':'touch','x':258,'y':200,'state':'up'},"
-				"{'type':'touch','x':258,'y':200,'state':'down'},"
-				"{'type':'touch','x':258,'y':200,'state':'up'},"
-				"{'type':'touch','x':258,'y':200,'state':'down'},"
-				"{'type':'touch','x':258,'y':200,'state':'up'},"
-				"{'type':'touch','x':258,'y':200,'state':'down'},"
-				"{'type':'touch','x':258,'y':200,'state':'up'},"
-				"{'type':'touch','x':258,'y':200,'state':'down'},"
-				"{'type':'touch','x':258,'y':200,'state':'up'},"
-				"{'type':'touch','x':258,'y':200,'state':'down'},"
-				"{'type':'touch','x':258,'y':200,'state':'up'},"
-				"{'type':'touch','x':258,'y':200,'state':'down'},"
-				"{'type':'touch','x':258,'y':200,'state':'up'},"
+				"{'type':'touch','x':447,'y':166,'state':'down'},"
+				"{'type':'touch','x':447,'y':166,'state':'up'},"
+				"{'type':'touch','x':117,'y':207,'state':'down'},"
+				"{'type':'touch','x':117,'y':207,'state':'up'},"
+				"{'type':'touch','x': 81,'y':346,'state':'down'},"
+				"{'type':'touch','x': 81,'y':346,'state':'up'},"
+				"{'type':'touch','x':182,'y':204,'state':'down'},"
+				"{'type':'touch','x':182,'y':204,'state':'up'},"
+				"{'type':'touch','x':182,'y':204,'state':'down'},"
+				"{'type':'touch','x':182,'y':204,'state':'move'},"
+				"{'type':'touch','x':167,'y':201,'state':'move'},"
+				"{'type':'touch','x':161,'y':200,'state':'move'},"
+				"{'type':'touch','x':143,'y':200,'state':'move'},"
+				"{'type':'touch','x':136,'y':200,'state':'move'},"
+				"{'type':'touch','x':136,'y':199,'state':'move'},"
+				"{'type':'touch','x':133,'y':200,'state':'move'},"
+				"{'type':'touch','x':133,'y':200,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
 				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
 				"{'type':'touch','x':133,'y':376,'state':'down'},"
@@ -888,7 +906,6 @@ namespace berialdraw
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
 				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
 				;
-
 
 			String msg_dialog_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_msg_dialog_%d.svg'},"
@@ -910,8 +927,7 @@ namespace berialdraw
 				"{'type':'touch','x':254,'y':341,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
 				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
-			;
-
+				;
 
 			String entry_dialog_test = 
 				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_entry_dialog_%d.svg'},"
@@ -957,7 +973,7 @@ namespace berialdraw
 				"{'type':'touch','x':435,'y':301,'state':'up'},"
 				"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
 				"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
-			;
+				;
 
 				script += icon_list_test;
 				script += focus_on("EntryDlg")    + enter_test + entry_dialog_test + exit_test;

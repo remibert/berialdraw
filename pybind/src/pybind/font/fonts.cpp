@@ -22,6 +22,25 @@ void bind_fonts(py::module& m) {
         .def("load_directory", &berialdraw::Fonts::load_directory,
              py::arg("directory"), PYBIND11_RELEASE_GIL,
              "Load all fonts from the selected directory")
+          .def_property("default_size",
+               [](berialdraw::Fonts& self) -> std::string { return std::string(self.default_size().c_str()); },
+               [](berialdraw::Fonts& self, const std::string& value) { self.default_size(berialdraw::String(value.c_str())); },
+               "Default named font size")
+          .def("get_font_size",
+               [](berialdraw::Fonts& self, const std::string& name) {
+                    berialdraw::Size size;
+                    if (!self.font_size(berialdraw::String(name.c_str()), size))
+                    {
+                         throw py::value_error("Unknown named font size");
+                    }
+                    return size;
+               },
+               py::arg("name"), "Get a named font size")
+          .def("set_font_size",
+               [](berialdraw::Fonts& self, const std::string& name, const berialdraw::Size& size) {
+                    self.font_size(berialdraw::String(name.c_str()), size);
+               },
+               py::arg("name"), py::arg("size"), "Set a named font size")
         
         .def_property("familly",
             [](berialdraw::Fonts& self) -> std::string { return std::string(self.familly().c_str()); },

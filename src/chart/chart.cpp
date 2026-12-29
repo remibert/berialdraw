@@ -11,7 +11,7 @@ Chart::Chart(Canvas * canvas, size_t shape_size):
 {
 	m_font_modified = 1;
 	m_text_color = (uint32_t)Color::SHAPE_COLOR;
-	font_size(0, 14);
+	font_size(String("medium"));
 }
 
 // Destructor, destroys all series
@@ -348,13 +348,14 @@ void Chart::paint_title(const Point & shift, ChartRect & area)
 {
 	if (m_text.count() > 0)
 	{
-		Size size = measure_text(m_text, m_font_size);
+		const Size & title_font = font_size();
+		Size size = measure_text(m_text, title_font);
 		Coord x = area.x;
 		if (area.w > (Coord)size.width_q6())
 		{
 			x += (area.w - (Coord)size.width_q6()) >> 1;
 		}
-		paint_text(shift, m_text, x, area.y, m_font_size, m_text_color);
+		paint_text(shift, m_text, x, area.y, title_font, m_text_color);
 
 		Coord used = (Coord)size.height_q6() + 4 * ONE_PIXEL;
 		area.y += used;
@@ -376,7 +377,7 @@ void Chart::paint_legend(const Point & shift, ChartRect & area)
 	{
 		// Measures shared by all entries
 		ChartLegendLayout layout;
-		layout.font = Size(0, label_font_size());
+		layout.font = label_font();
 		layout.line_height = (Coord)measure_text("Ag", layout.font).height_q6();
 		layout.gap = 4 * ONE_PIXEL;
 		layout.row_gap = 2 * ONE_PIXEL;

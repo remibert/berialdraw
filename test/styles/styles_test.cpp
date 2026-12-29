@@ -46,6 +46,18 @@ void Styles::test2()
 
 void Styles::test3()
 {
+	TextStyle text_style;
+	Json named_size_json("{'font_size':'small'}");
+	JsonIterator named_size_it(named_size_json);
+	text_style.unserialize(named_size_it);
+	assert(text_style.font_size().width() == 16);
+	assert(text_style.font_size().height() == 18);
+
+	Json explicit_size_json("{'font_size':{'width':20,'height':22}}");
+	JsonIterator explicit_size_it(explicit_size_json);
+	text_style.unserialize(explicit_size_it);
+	assert(text_style.font_size().width() == 20);
+	assert(text_style.font_size().height() == 22);
 }
 
 void Styles::test()

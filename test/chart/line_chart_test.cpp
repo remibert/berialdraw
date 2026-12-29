@@ -24,6 +24,13 @@ void LineChart::test1()
 	LineChart * chart = new LineChart(canvas);
 		chart->position(10,10);
 		chart->size(460,460);
+		Size expected_title_size;
+		assert(UIManager::fonts()->font_size("medium", expected_title_size));
+		assert(chart->font_size() == expected_title_size);
+		Size expected_label_size;
+		assert(UIManager::fonts()->font_size("small", expected_label_size));
+		assert(chart->label_font_role() == "small");
+		assert(chart->label_font() == expected_label_size);
 		chart->title("Line chart");
 		chart->x_axis().title("Sample");
 		chart->y_axis().title("Value");

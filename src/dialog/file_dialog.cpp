@@ -5,7 +5,7 @@ using namespace berialdraw;
 // Create a FileDialog and load its visual layout from file_dialog.sty.
 FileDialog::FileDialog(Window* owner) :
 	FileSystemDialog(owner, StyleNames::TYPE_FILE_DIALOG, "file_dialog_title", "file_dialog_name",
-		"file_dialog_show_hidden_files")
+		"file_dialog_hidden_files")
 {
 	m_multiple_selection = false;
 	m_accepted = false;

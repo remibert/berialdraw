@@ -400,8 +400,238 @@ const String & Fonts::familly()
 /** Set default familly for font */
 void Fonts::familly(const String & name)
 {
+	bool changed = false;
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mutex);
+		if (m_familly != name)
+		{
+			m_familly = name;
+			changed = true;
+		}
+	}
+	if (changed)
+	{
+		typography_changed();
+	}
+}
+
+/** Get the default named font size */
+const String & Fonts::default_size()
+{
 	std::lock_guard<std::recursive_mutex> lock(m_mutex);
-	m_familly = name;
+	return m_default_size;
+}
+
+/** Set the default named font size */
+void Fonts::default_size(const String & name)
+{
+	Size ignored;
+	bool changed = false;
+	if (font_size(name, ignored))
+	{
+		{
+			std::lock_guard<std::recursive_mutex> lock(m_mutex);
+			if (m_default_size != name)
+			{
+				m_default_size = name;
+				changed = true;
+			}
+		}
+		if (changed)
+		{
+			typography_changed();
+		}
+	}
+}
+
+/** Get a named font size */
+bool Fonts::font_size(const String & name, Size & value)
+{
+	bool result = false;
+	std::lock_guard<std::recursive_mutex> lock(m_mutex);
+	if (name == "very-small")
+	{
+		value = m_font_size_very_small;
+		result = true;
+	}
+	else if (name == "small")
+	{
+		value = m_font_size_small;
+		result = true;
+	}
+	else if (name == "medium")
+	{
+		value = m_font_size_medium;
+		result = true;
+	}
+	else if (name == "large")
+	{
+		value = m_font_size_large;
+		result = true;
+	}
+	else if (name == "extra-large")
+	{
+		value = m_font_size_extra_large;
+		result = true;
+	}
+	return result;
+}
+
+/** Set a named font size */
+void Fonts::font_size(const String & name, const Size & value)
+{
+	Size * target = 0;
+	bool changed = false;
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mutex);
+		if (name == "very-small")
+		{
+			target = &m_font_size_very_small;
+		}
+		else if (name == "small")
+		{
+			target = &m_font_size_small;
+		}
+		else if (name == "medium")
+		{
+			target = &m_font_size_medium;
+		}
+		else if (name == "large")
+		{
+			target = &m_font_size_large;
+		}
+		else if (name == "extra-large")
+		{
+			target = &m_font_size_extra_large;
+		}
+		if (target && *target != value)
+		{
+			*target = value;
+			changed = true;
+		}
+	}
+	if (changed)
+	{
+		typography_changed();
+	}
+}
+
+/** Load global font family and size settings from a JSON file */
+bool Fonts::load_typography(const String & filename, const String & requested_profile)
+{
+	bool result = false;
+	String family;
+	String default_size;
+	String profile_name = requested_profile;
+	if (profile_name != "defaut" && profile_name != "application")
+	{
+		profile_name = "defaut";
+	}
+	Size very_small;
+	Size small;
+	Size medium;
+	Size large;
+	Size extra_large;
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mutex);
+		family = m_familly;
+		default_size = m_default_size;
+		very_small = m_font_size_very_small;
+		small = m_font_size_small;
+		medium = m_font_size_medium;
+		large = m_font_size_large;
+		extra_large = m_font_size_extra_large;
+	}
+
+	File file;
+	if (file.open(filename.c_str(), "rb") != -1)
+	{
+		Json json;
+		try
+		{
+			json.unserialize(file);
+			JsonIterator root(json);
+			JsonIterator sizes = root["sizes"];
+			if (root.type("profiles") == JsonType::OBJECT)
+			{
+				JsonIterator profiles = root["profiles"];
+				JsonIterator profile = profiles[profile_name.c_str()];
+				if (profile.type() != JsonType::OBJECT && profile_name != "defaut")
+				{
+					profile = profiles["defaut"];
+				}
+				if (profile.type("default_family") == JsonType::STRING)
+				{
+					String configured_family = profile["default_family"] | "";
+					family = configured_family;
+				}
+				if (profile.type("default_size") == JsonType::STRING)
+				{
+					String configured_default_size = profile["default_size"] | "";
+					default_size = configured_default_size;
+				}
+				sizes = profile["sizes"];
+			}
+			else
+			{
+				// Accept the original single-profile configuration format.
+				if (root.type("default_family") == JsonType::STRING)
+				{
+					String configured_family = root["default_family"] | "";
+					family = configured_family;
+				}
+				if (root.type("default_size") == JsonType::STRING)
+				{
+					String configured_default_size = root["default_size"] | "";
+					default_size = configured_default_size;
+				}
+			}
+			if (sizes.type() == JsonType::OBJECT)
+			{
+				very_small.unserialize("very-small", sizes);
+				small.unserialize("small", sizes);
+				medium.unserialize("medium", sizes);
+				large.unserialize("large", sizes);
+				extra_large.unserialize("extra-large", sizes);
+			}
+
+			if (default_size != "very-small" && default_size != "small" &&
+				default_size != "medium" && default_size != "large" &&
+				default_size != "extra-large")
+			{
+				default_size = "medium";
+			}
+			{
+				std::lock_guard<std::recursive_mutex> lock(m_mutex);
+				m_familly = family;
+				m_default_size = default_size;
+				m_font_size_very_small = very_small;
+				m_font_size_small = small;
+				m_font_size_medium = medium;
+				m_font_size_large = large;
+				m_font_size_extra_large = extra_large;
+			}
+			result = true;
+		}
+		catch (...)
+		{
+			bd_printf_release("Unable to decode the typography file '%s'\n", filename.c_str());
+		}
+	}
+	if (result)
+	{
+		typography_changed();
+	}
+	return result;
+}
+
+/** Invalidate layout after global typography changes */
+void Fonts::typography_changed()
+{
+	if (UIManager::is_initialized())
+	{
+		UIManager::invalidator()->dirty(UIManager::desktop(), Invalidator::GEOMETRY);
+	}
 }
 
 /** Load all fonts from the selected directory  */

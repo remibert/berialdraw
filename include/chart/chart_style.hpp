@@ -39,10 +39,19 @@ namespace berialdraw
 		void chart_padding(Dim value);
 
 		/** Get the font height in pixels of the axis labels and of the legend */
-		Dim label_font_size() const { return m_label_font_size; }
+		Dim label_font_size() const;
 
 		/** Set the font height in pixels of the axis labels and of the legend */
 		void label_font_size(Dim value);
+
+		/** Get the named font size role used by axis labels and the legend */
+		const String & label_font_role() const { return m_label_font_role; }
+
+		/** Set the named font size role used by axis labels and the legend */
+		void label_font_role(const String & value);
+
+		/** Get the resolved font dimensions of axis labels and the legend */
+		Size label_font() const;
 
 		/** Get the background color (transparent by default) */
 		uint32_t background_color() const { return m_background_color; }
@@ -59,6 +68,8 @@ namespace berialdraw
 		unsigned int m_legend_position:2;
 		Dim          m_chart_padding;
 		Dim          m_label_font_size;
+		String       m_label_font_role;
+		bool         m_label_font_size_custom;
 		uint32_t     m_background_color;
 /// @endcond
 	};

@@ -5,7 +5,9 @@ using namespace berialdraw;
 // Constructor
 ChartStyle::ChartStyle():
 	m_chart_padding(8 << 6),
-	m_label_font_size(10),
+	m_label_font_size(0),
+	m_label_font_role("small"),
+	m_label_font_size_custom(false),
 	m_background_color(0)
 {
 	m_legend_visible = 1;
@@ -43,9 +45,43 @@ void ChartStyle::chart_padding(Dim value)
 void ChartStyle::label_font_size(Dim value)
 {
 	m_label_font_size = value;
+	m_label_font_role = "";
+	m_label_font_size_custom = true;
 	changed();
 }
 
+// Get the font height in pixels of the axis labels and of the legend
+Dim ChartStyle::label_font_size() const
+{
+	return label_font().height();
+}
+
+// Set the named font size role used by axis labels and the legend
+void ChartStyle::label_font_role(const String & value)
+{
+	Size resolved;
+	if (UIManager::is_initialized() && UIManager::fonts()->font_size(value, resolved))
+	{
+		m_label_font_role = value;
+		m_label_font_size_custom = false;
+		changed();
+	}
+}
+
+// Get the resolved font dimensions of axis labels and the legend
+Size ChartStyle::label_font() const
+{
+	Size result(0, 10);
+	if (m_label_font_size_custom)
+	{
+		result = Size(0, m_label_font_size);
+	}
+	else if (UIManager::is_initialized())
+	{
+		UIManager::fonts()->font_size(m_label_font_role, result);
+	}
+	return result;
+}
 // Set the background color
 void ChartStyle::background_color(uint32_t value)
 {

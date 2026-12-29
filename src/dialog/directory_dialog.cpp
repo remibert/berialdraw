@@ -5,7 +5,7 @@ using namespace berialdraw;
 // Create a directory picker and bind its directory-specific controls.
 DirectoryDialog::DirectoryDialog(Window* owner) :
 	FileSystemDialog(owner, StyleNames::TYPE_DIRECTORY_DIALOG, "directory_dialog_title", "directory_dialog_name",
-		"directory_dialog_show_hidden_folders")
+		"directory_dialog_hidden_folders")
 {
 	m_allow_create_directory = false;
 	m_selected_directory.clear();

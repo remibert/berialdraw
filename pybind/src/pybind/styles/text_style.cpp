@@ -10,11 +10,16 @@ void bind_text_style(pybind11::module_& m) {
     
     // font_size property avec plusieurs formats - use bind_size_property
     bind_size_property(cls, berialdraw::StyleNames::TEXT_FONT_SIZE,
-        &berialdraw::TextStyle::font_size,
+        static_cast<const berialdraw::Size& (berialdraw::TextStyle::*)() const>(&berialdraw::TextStyle::font_size),
         static_cast<void (berialdraw::TextStyle::*)(berialdraw::Dim, berialdraw::Dim)>(&berialdraw::TextStyle::font_size),
         &berialdraw::TextStyle::font_size_q6,
         &berialdraw::TextStyle::font_size_f,
         "Font size: int/float (same w/h) or (width, height); float for high precision");
+    cls.def("font_size_named",
+        [](berialdraw::TextStyle& self, const std::string& role) {
+            self.font_size(berialdraw::String(role.c_str()));
+        },
+        py::arg("role"), "Set the font size using a named size");
 
     cls.def_property(berialdraw::StyleNames::TEXT_CONTENT,
         [](berialdraw::TextStyle& self) -> std::string { return std::string(self.text().c_str()); },

@@ -15,16 +15,19 @@ void bind_uimanager(pybind11::module_& m) {
         .def_static("init", [](pybind11::object device, berialdraw::Dim width, berialdraw::Dim height,
                                 berialdraw::Framebuf::Type type, pybind11::object scale,
                                 const berialdraw::String& root_dir, const std::string& title,
-                                berialdraw::WindowMode window_mode, berialdraw::WindowState window_state) {
+                                berialdraw::WindowMode window_mode, berialdraw::WindowState window_state,
+                                const std::string& typography_style) {
             if (device.is_none()) {
                 device = pybind11::module_::import("pyberialdraw").attr("DeviceScreen")(title);
             }
             if (pybind11::isinstance<pybind11::int_>(scale)) {
                 berialdraw::UIManager::init(device.cast<berialdraw::Device*>(), width, height, type,
-                    scale.cast<uint32_t>(), root_dir, window_mode, window_state);
+                    scale.cast<uint32_t>(), root_dir, window_mode, window_state,
+                    berialdraw::String(typography_style.c_str()));
             } else if (pybind11::isinstance<pybind11::float_>(scale)) {
                 berialdraw::UIManager::init_f(device.cast<berialdraw::Device*>(), width, height, type,
-                    scale.cast<float>(), root_dir, window_mode, window_state);
+                    scale.cast<float>(), root_dir, window_mode, window_state,
+                    berialdraw::String(typography_style.c_str()));
             } else {
                 throw std::invalid_argument("scale must be an int or float");
             }
@@ -36,7 +39,8 @@ void bind_uimanager(pybind11::module_& m) {
            pybind11::arg("root_dir") = berialdraw::String("./resources;../resources;zip://resources.zip/resources"),
            pybind11::arg("title") = "",
            pybind11::arg("window_mode") = berialdraw::WindowMode::FIXED,
-           pybind11::arg("window_state") = berialdraw::WindowState::NORMAL)
+           pybind11::arg("window_state") = berialdraw::WindowState::NORMAL,
+           pybind11::arg("typography_style") = "defaut")
         .def_static("deinit", &berialdraw::UIManager::deinit)
         .def_static("framebuf", &berialdraw::UIManager::framebuf, pybind11::return_value_policy::reference)
         .def_static("notifier", &berialdraw::UIManager::notifier, pybind11::return_value_policy::reference)
