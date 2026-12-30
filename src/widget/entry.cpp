@@ -970,6 +970,7 @@ bool Entry::on_key_down(wchar_t key, KeyEvent::Modifier modifier)
 			break;
 
 		case (wchar_t)ReservedKey::KEY_PAUSE:
+		case (wchar_t)ReservedKey::KEY_SNAPSHOT:
 			break;
 
 		case (wchar_t)ReservedKey::KEY_DELETE    :

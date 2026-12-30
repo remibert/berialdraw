@@ -25,6 +25,7 @@ class SampleMessageDialog(Dialog):
 
 		self.message_box = MessageBoxDialog(self.window)
 		self.message_box.title = "Confirmation"
+		self.message_box.icon = MessageBoxIcon.WARNING
 		self.message_box.message = "Delete the selected document?"
 		self.message_box.details = "This action cannot be undone."
 		self.message_box.cancel_text("Cancel")

@@ -192,10 +192,13 @@ class ObligationApp:
 		date_title.text_align = Align.ALIGN_LEFT
 		date_title.align = Align.ALIGN_LEFT
 
-		self.calendar = Calendar(content, CalendarDate(
-			self.final_coupon_date.year, self.final_coupon_date.month, self.final_coupon_date.day))
-		self.calendar.align = Align.ALIGN_LEFT
-		self.calendar.on_date_changed = self._on_date_changed
+		self.final_coupon_entry = DateEntry(content)
+		self.final_coupon_entry.format = "DD/MM/YYYY"
+		self.final_coupon_entry.date = CalendarDate(
+			self.final_coupon_date.year, self.final_coupon_date.month, self.final_coupon_date.day)
+		self.final_coupon_entry.size = (250, 48)
+		self.final_coupon_entry.align = Align.ALIGN_LEFT
+		self.final_coupon_entry.on_date_changed = self._on_date_changed
 
 		self.next_coupon_preview = Label(content)
 		self.next_coupon_preview.font_size = (16, 18)
@@ -250,7 +253,7 @@ class ObligationApp:
 		return COUPON_FREQUENCIES[index][1]
 
 	def _on_date_changed(self, _widget, event):
-		"""Store the chosen calendar date in the active date field."""
+		"""Store the chosen maturity date in the active date field."""
 		selected = event.date
 		selected_date = FinanceDate(selected.year, selected.month, selected.day)
 		self.final_coupon_date = selected_date

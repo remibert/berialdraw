@@ -983,6 +983,9 @@ const char * Notifier::next_step_script()
 		if (m_json_index < arr.count())
 		{
 			JsonIterator evt(arr[m_json_index++]);
+
+			// String s = evt.serialize();
+			// bd_printf("%s\n",s.c_str());
 			if (evt["type"] == "snapshot")
 			{
 				snapshot(evt["filename"]);
@@ -1015,7 +1018,7 @@ const char * Notifier::next_step_script()
 					}
 					else if (state_str == "down")
 					{
-						if (key_ == (wchar_t)ReservedKey::KEY_PAUSE)
+						if (key_ == (wchar_t)ReservedKey::KEY_SNAPSHOT)
 						{
 							take_snapshot = true;
 						}
@@ -1024,7 +1027,7 @@ const char * Notifier::next_step_script()
 					else
 					{
 						// Default to "press": both down and up
-						if (key_ == (wchar_t)ReservedKey::KEY_PAUSE)
+						if (key_ == (wchar_t)ReservedKey::KEY_SNAPSHOT)
 						{
 							take_snapshot = true;
 						}

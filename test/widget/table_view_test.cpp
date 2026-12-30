@@ -28,7 +28,7 @@ void TableView::test1()
 		"{'type':'touch','x':200,'y':200,'state':'down'},"
 		"{'type':'touch','x':190,'y':190,'state':'move'},"
 		"{'type':'touch','x':185,'y':185,'state':'up'},"
-		"{'type':'key','key':9208,'state':'press'}"
+		"{'type':'key','key':128248,'state':'press'}"
 	"]");
 	UIManager::notifier()->play_script(script1, "$(ui.tests)/out/tableview1.svg");
 	//UIManager::desktop()->mainloop();
@@ -63,7 +63,7 @@ void TableView::test2()
 	json_data.offset(0);
 	table->load(json_data);
 	
-	String script2("[{'type':'key','key':9208,'state':'press'}]");
+	String script2("[{'type':'key','key':128248,'state':'press'}]");
 	UIManager::notifier()->play_script(script2, "$(ui.tests)/out/tableview2.svg");
 	// UIManager::desktop()->mainloop();
 }
@@ -91,7 +91,7 @@ void TableView::test3()
 		}
 	}
 	
-	String script3("[{'type':'key','key':9208,'state':'press'}]");
+	String script3("[{'type':'key','key':128248,'state':'press'}]");
 	UIManager::notifier()->play_script(script3, "$(ui.tests)/out/tableview3.svg");
 	//UIManager::desktop()->mainloop();
 }
@@ -118,7 +118,7 @@ void TableView::test4()
 		}
 	}
 	
-	String script4("[{'type':'key','key':9208,'state':'press'}]");
+	String script4("[{'type':'key','key':128248,'state':'press'}]");
 	UIManager::notifier()->play_script(script4, "$(ui.tests)/out/tableview4.svg");
 	//UIManager::desktop()->mainloop();
 }
@@ -147,7 +147,7 @@ void TableView::test5()
 		}
 	}
 	
-	String script5("[{'type':'key','key':9208,'state':'press'}]");
+	String script5("[{'type':'key','key':128248,'state':'press'}]");
 	UIManager::notifier()->play_script(script5, "$(ui.tests)/out/tableview5.svg");
 	//UIManager::desktop()->mainloop();
 }
@@ -214,15 +214,15 @@ void TableView::test7()
 	
 	String script7(
 	"["
-		"{'type':'key','key':9208,'state':'press'}," // initial
+		"{'type':'key','key':128248,'state':'press'}," // initial
 		"{'type':'touch','x':200,'y':200,'state':'down'},"
 		"{'type':'touch','x':250,'y':250,'state':'move'},"
 		"{'type':'touch','x':250,'y':250,'state':'up'},"
-		"{'type':'key','key':9208,'state':'press'}," // after vertical scroll
+		"{'type':'key','key':128248,'state':'press'}," // after vertical scroll
 		"{'type':'touch','x':200,'y':200,'state':'down'},"
 		"{'type':'touch','x':150,'y':200,'state':'move'},"
 		"{'type':'touch','x':150,'y':200,'state':'up'},"
-		"{'type':'key','key':9208,'state':'press'}" // after horizontal scroll
+		"{'type':'key','key':128248,'state':'press'}" // after horizontal scroll
 	"]");
 	UIManager::notifier()->play_script(script7, "$(ui.tests)/out/tableview7_%d.svg");
 	//UIManager::desktop()->mainloop();
@@ -252,7 +252,7 @@ void TableView::test8()
 		}
 	}
 	
-	String script8("[{'type':'key','key':9208,'state':'press'}]");
+	String script8("[{'type':'key','key':128248,'state':'press'}]");
 	UIManager::notifier()->play_script(script8, "$(ui.tests)/out/tableview8.svg");
 	//UIManager::desktop()->mainloop();
 }
@@ -279,7 +279,7 @@ void TableView::test9()
 		}
 	}
 	
-	String script9("[{'type':'key','key':9208,'state':'press'}]"); // Large table top-left
+	String script9("[{'type':'key','key':128248,'state':'press'}]"); // Large table top-left
 	UIManager::notifier()->play_script(script9, "$(ui.tests)/out/tableview9.svg");
 	//UIManager::desktop()->mainloop();
 }

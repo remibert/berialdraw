@@ -81,8 +81,8 @@ void Switch::test1()
 	
 	String script(
 	"["
-		"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-		"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'down','modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'up'  ,'modifier':''     ,'character':' '},"
 
 		"{'type':'touch','x':166,'y': 36,'state':'down'},"
 		"{'type':'touch','x':166,'y': 36,'state':'up'},"
@@ -102,8 +102,8 @@ void Switch::test1()
 		"{'type':'touch','x':141,'y':392,'state':'up'},"
 
 
-		"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-		"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'down','modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'up'  ,'modifier':''     ,'character':' '},"
 
 		"{'type':'touch','x':166,'y': 36,'state':'down'},"
 		"{'type':'touch','x':166,'y': 36,'state':'up'},"
@@ -122,8 +122,8 @@ void Switch::test1()
 		"{'type':'touch','x':141,'y':392,'state':'down'},"
 		"{'type':'touch','x':141,'y':392,'state':'up'},"
 
-		"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-		"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'down','modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'up'  ,'modifier':''     ,'character':' '},"
 
 		"{'type':'key','key':  8,'state':'down','modifier':''     ,'character':'H'},"
 		"{'type':'key','key':  8,'state':'up'  ,'modifier':''     ,'character':'H'},"
@@ -158,8 +158,8 @@ void Switch::test1()
 		"{'type':'key','key':  9,'state':'down','modifier':''     ,'character':'I'},"
 		"{'type':'key','key':  9,'state':'up'  ,'modifier':''     ,'character':'I'},"
 
-		"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-		"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'down','modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'up'  ,'modifier':''     ,'character':' '},"
 
 		"{'type':'key','key':  9,'state':'down','modifier':''     ,'character':'I'},"
 		"{'type':'key','key':  9,'state':'up'  ,'modifier':''     ,'character':'I'},"
@@ -196,8 +196,8 @@ void Switch::test1()
 		"{'type':'key','key':  8,'state':'down','modifier':''     ,'character':'H'},"
 		"{'type':'key','key':  8,'state':'up'  ,'modifier':''     ,'character':'H'},"
 
-		"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-		"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'down','modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'up'  ,'modifier':''     ,'character':' '},"
 	"]");
 
 	UIManager::notifier()->play_script(script, "$(ui.tests)/out/switch1_%d.svg");

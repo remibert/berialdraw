@@ -19,7 +19,9 @@ FileSystemDialog::FileSystemDialog(Window* owner, const char* classname, const c
 	const char* entry_column_title_id, const char* hidden_entries_label_id) :
 	DialogBase(owner, classname, title_id)
 {
-	full_screen(true);
+	full_screen(false);
+	// Use a spacious browser panel; DialogBase shrinks it to leave a screen margin.
+	panel_size(Size(720, 600));
 	if (m_title_bar)
 	{
 		m_title_bar->size(0, 50);

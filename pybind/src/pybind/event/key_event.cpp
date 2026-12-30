@@ -51,6 +51,7 @@ void bind_key_event(pybind11::module_& m) {
     reserved_key_values["KEY_PAGE_UP"] = (int)berialdraw::ReservedKey::KEY_PAGE_UP;
     reserved_key_values["KEY_PAGE_DOWN"] = (int)berialdraw::ReservedKey::KEY_PAGE_DOWN;
     reserved_key_values["KEY_PAUSE"] = (int)berialdraw::ReservedKey::KEY_PAUSE;
+    reserved_key_values["KEY_SNAPSHOT"] = (int)berialdraw::ReservedKey::KEY_SNAPSHOT;
     reserved_key_values["KEY_EXIT"] = (int)berialdraw::ReservedKey::KEY_EXIT;
 
     auto int_enum = pybind11::module_::import("enum").attr("IntEnum");

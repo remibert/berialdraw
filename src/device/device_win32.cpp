@@ -456,6 +456,7 @@ wchar_t get_key(WPARAM w_param, LPARAM l_param)
 	case VK_PRIOR:  key = (wchar_t)ReservedKey::KEY_PAGE_UP;   break;
 	case VK_NEXT:   key = (wchar_t)ReservedKey::KEY_PAGE_DOWN; break;
 	case VK_PAUSE:  key = (wchar_t)ReservedKey::KEY_PAUSE;     break;
+	case VK_SNAPSHOT: key = (wchar_t)ReservedKey::KEY_SNAPSHOT; break;
 
 	default:
 		{

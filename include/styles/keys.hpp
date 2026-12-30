@@ -58,6 +58,7 @@ namespace berialdraw
 		KEY_PAGE_DOWN   = 0x23EC,
 		KEY_PAUSE       = 0x23F8,
 		KEY_EXIT        = 0x23F9,
+		KEY_SNAPSHOT    = 0x1F4F8, // Take a snapshot
 	};
 
 

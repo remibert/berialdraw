@@ -246,15 +246,15 @@ void Picture::test8()
 
 	String script(
 	"["
-		"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-		"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'down','modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'up'  ,'modifier':''     ,'character':' '},"
 
 		"{'type':'touch','x':240,'y': 427,'state':'down'},"
 		"{'type':'touch','x':230,'y':-100,'state':'move'},"
 		"{'type':'touch','x':230,'y':-100,'state':'up'},"
 
-		"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-		"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'down','modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'up'  ,'modifier':''     ,'character':' '},"
 	"]");
 	UIManager::notifier()->play_script(script, "$(ui.tests)/out/picture8_%d.svg");
 }
@@ -295,15 +295,15 @@ void Picture::test9()
 
 	String script(
 	"["
-		"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-		"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'down','modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'up'  ,'modifier':''     ,'character':' '},"
 
 		"{'type':'touch','x':435,'y':250,'state':'down'},"
 		"{'type':'touch','x':100,'y':250,'state':'move'},"
 		"{'type':'touch','x':100,'y':250,'state':'up'},"
 
-		"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-		"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'down','modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'up'  ,'modifier':''     ,'character':' '},"
 	"]");
 	UIManager::notifier()->play_script(script, "$(ui.tests)/out/picture9_%d.svg");
 }
@@ -344,15 +344,15 @@ void Picture::test10()
 
 	String script(
 	"["
-		"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-		"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'down','modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'up'  ,'modifier':''     ,'character':' '},"
 
 		"{'type':'touch','x':414,'y':414,'state':'down'},"
 		"{'type':'touch','x': -100,'y':0,'state':'move'},"
 		"{'type':'touch','x': -100,'y':0,'state':'up'},"
 
-		"{'type':'key','key':9208,'state':'down','modifier':''     ,'character':' '},"
-		"{'type':'key','key':9208,'state':'up'  ,'modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'down','modifier':''     ,'character':' '},"
+		"{'type':'key','key':128248,'state':'up'  ,'modifier':''     ,'character':' '},"
 	"]");
 	UIManager::notifier()->play_script(script, "$(ui.tests)/out/picture10_%d.svg");
 }

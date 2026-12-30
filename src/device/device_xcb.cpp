@@ -18,6 +18,7 @@ using namespace berialdraw;
 #define XK_Tab          0xff09
 #define XK_Return       0xff0d
 #define XK_Pause        0xff13
+#define XK_Print        0xff61
 #define XK_Escape       0xff1b
 #define XK_Delete       0xffff
 #define XK_Home         0xff50
@@ -332,6 +333,7 @@ wchar_t DeviceXcb::get_key(uint8_t keycode, uint16_t state)
 	case XK_Page_Up:   return (wchar_t)ReservedKey::KEY_PAGE_UP;
 	case XK_Page_Down: return (wchar_t)ReservedKey::KEY_PAGE_DOWN;
 	case XK_Pause:     return (wchar_t)ReservedKey::KEY_PAUSE;
+	case XK_Print:     return (wchar_t)ReservedKey::KEY_SNAPSHOT;
 	case XK_Tab:       return (wchar_t)ReservedKey::KEY_TAB;
 	default:
 		// For regular characters, get the keysym with shift state

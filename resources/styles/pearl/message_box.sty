@@ -13,28 +13,43 @@
 				"children"        :
 				[
 					{
-						"type"         : "column",
-						"size_policy"  : "enlarge-width",
-						"children"     :
+						"type"        : "row",
+						"size_policy" : "enlarge-width",
+						"children"    :
 						[
-							# Primary message, typically a short question or status.
+							# Optional status icon shown beside the message text.
 							{
-								"type"        : "label",
-								"id"          : 7101,
-								"text_color"  : 0x00000019, # LABEL_TEXT_COLOR
-								"font_size"   : "medium",
-								"text_align"  : "left",
-								"size_policy" : "enlarge-width"
+								"type"      : "picture",
+								"id"        : 7103,
+								"size"      : {"width":40,"height":40},
+								"margin"    : {"right":12},
+								"collapsed" : True
 							},
-							# Optional explanatory text shown below the primary message.
 							{
-								"type"        : "label",
-								"id"          : 7102,
-								"text_color"  : 0x00000019, # LABEL_TEXT_COLOR
-								"font_size"   : "small",
-								"text_align"  : "left",
-								"size_policy" : "enlarge-width",
-								"collapsed"   : True
+								"type"         : "column",
+								"size_policy"  : "enlarge-width",
+								"children"     :
+								[
+									# Primary message, typically a short question or status.
+									{
+										"type"        : "label",
+										"id"          : 7101,
+										"text_color"  : 0x00000019, # LABEL_TEXT_COLOR
+										"font_size"   : "medium",
+										"text_align"  : "left",
+										"size_policy" : "enlarge-width"
+									},
+									# Optional explanatory text shown below the primary message.
+									{
+										"type"        : "label",
+										"id"          : 7102,
+										"text_color"  : 0x00000019, # LABEL_TEXT_COLOR
+										"font_size"   : "small",
+										"text_align"  : "left",
+										"size_policy" : "enlarge-width",
+										"collapsed"   : True
+									}
+								]
 							}
 						]
 					}

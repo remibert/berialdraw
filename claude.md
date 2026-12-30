@@ -283,8 +283,8 @@ String script(
 "["
     "{'type':'touch','x':100,'y':200,'state':'down'},"
     "{'type':'touch','x':100,'y':200,'state':'up'},"
-    "{'type':'key','key':9208,'state':'down','modifier':'','character':' '},"
-    "{'type':'key','key':9208,'state':'up'  ,'modifier':'','character':' '},"
+    "{'type':'key','key':128248,'state':'down','modifier':'','character':' '},"
+    "{'type':'key','key':128248,'state':'up'  ,'modifier':'','character':' '},"
 "]");
 UIManager::notifier()->play_script(script, "$(ui.tests)/out/testname_%d.svg");
 ```

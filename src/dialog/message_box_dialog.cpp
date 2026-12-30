@@ -8,6 +8,7 @@ MessageBoxDialog::MessageBoxDialog(Window* owner) :
 {
 	m_message = dynamic_cast<Label*>(search(MESSAGE_ID));
 	m_details = dynamic_cast<Label*>(search(DETAILS_ID));
+	m_icon = dynamic_cast<Picture*>(search(ICON_ID));
 	if (m_message)
 	{
 		m_message_text = m_message->text();
@@ -52,6 +53,45 @@ void MessageBoxDialog::details(const String& text)
 const String& MessageBoxDialog::details() const
 {
 	return m_details ? m_details_text : String::empty;
+}
+
+// Set the optional status icon.
+void MessageBoxDialog::icon(MessageBoxIcon value)
+{
+	const char* filename = nullptr;
+	switch (value)
+	{
+	case MessageBoxIcon::ERROR:
+		filename = "$(ui.icons)/error.icn";
+		break;
+	case MessageBoxIcon::WARNING:
+		filename = "$(ui.icons)/warning.icn";
+		break;
+	case MessageBoxIcon::HELP:
+		filename = "$(ui.icons)/help.icn";
+		break;
+	case MessageBoxIcon::INFO:
+		filename = "$(ui.icons)/info.icn";
+		break;
+	case MessageBoxIcon::NONE:
+	default:
+		value = MessageBoxIcon::NONE;
+		break;
+	}
+	m_icon_type = value;
+	if (m_icon)
+	{
+		m_icon->filename(filename ? UIManager::settings()->resolve(filename) : String::empty);
+		m_icon->collapsed(filename == nullptr);
+	}
+	update_wrapped_text();
+	UIManager::invalidator()->dirty(m_content, Invalidator::GEOMETRY);
+}
+
+// Return the selected status icon.
+MessageBoxIcon MessageBoxDialog::icon() const
+{
+	return m_icon_type;
 }
 
 // Recalculate wrapping whenever the display width or text changes.
@@ -116,6 +156,11 @@ void MessageBoxDialog::update_wrapped_text()
 			panel_width = 720u << 6;
 		}
 		Dim content_width = panel_width > (80u << 6) ? panel_width - (80u << 6) : panel_width;
+		if (m_icon_type != MessageBoxIcon::NONE && m_icon)
+		{
+			Dim icon_space = m_icon->size().width_q6() + m_icon->margin().right_q6();
+			content_width = content_width > icon_space ? content_width - icon_space : (1u << 6);
+		}
 		if (m_message)
 		{
 			FontPtr font = UIManager::fonts()->select(m_message->font_familly(), m_message->font_size());

@@ -4,6 +4,17 @@ namespace berialdraw
 {
 	class Label;
 	class Font;
+	class Picture;
+
+	/** Optional status icon displayed by a message box. */
+	enum class MessageBoxIcon : uint8_t
+	{
+		NONE,
+		ERROR,
+		WARNING,
+		HELP,
+		INFO
+	};
 
 	/** A message dialog with configurable text and standard response actions. */
 	class MessageBoxDialog : public DialogBase
@@ -19,6 +30,10 @@ namespace berialdraw
 		/** Set or return the optional secondary explanation. */
 		void details(const String& text);
 		const String& details() const;
+
+		/** Set or return the optional status icon. */
+		void icon(MessageBoxIcon value);
+		MessageBoxIcon icon() const;
 
 		/** Open the message box and wrap its text to the available display width. */
 		bool show() override;
@@ -47,6 +62,8 @@ namespace berialdraw
 	private:
 		Label* m_message = nullptr;
 		Label* m_details = nullptr;
+		Picture* m_icon = nullptr;
+		MessageBoxIcon m_icon_type = MessageBoxIcon::NONE;
 		String m_message_text;
 		String m_details_text;
 
@@ -56,6 +73,7 @@ namespace berialdraw
 
 		static constexpr Dim MESSAGE_ID = 7101;
 		static constexpr Dim DETAILS_ID = 7102;
+		static constexpr Dim ICON_ID = 7103;
 	/// @endcond
 	};
 }

@@ -36,6 +36,23 @@ void MessageBoxDialog::test1()
 
 	assert(dialog.message().size() == 0);
 	assert(dialog.details().size() == 0);
+	assert(dialog.icon() == MessageBoxIcon::NONE);
+	Picture* icon = dynamic_cast<Picture*>(dialog.search(7103));
+	assert(icon != nullptr);
+	assert(icon->collapsed());
+	dialog.icon(MessageBoxIcon::ERROR);
+	assert(dialog.icon() == MessageBoxIcon::ERROR);
+	assert(icon->collapsed() == false);
+	assert(icon->filename() == UIManager::settings()->resolve("$(ui.icons)/error.icn"));
+	dialog.icon(MessageBoxIcon::WARNING);
+	assert(icon->filename() == UIManager::settings()->resolve("$(ui.icons)/warning.icn"));
+	dialog.icon(MessageBoxIcon::HELP);
+	assert(icon->filename() == UIManager::settings()->resolve("$(ui.icons)/help.icn"));
+	dialog.icon(MessageBoxIcon::INFO);
+	assert(icon->filename() == UIManager::settings()->resolve("$(ui.icons)/info.icn"));
+	dialog.icon(MessageBoxIcon::NONE);
+	assert(icon->collapsed());
+	assert(icon->filename().size() == 0);
 	dialog.message("Continue with this operation?");
 	dialog.details("The operation can be reversed later.");
 	assert(dialog.message() == "Continue with this operation?");

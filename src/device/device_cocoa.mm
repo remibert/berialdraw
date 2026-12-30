@@ -592,6 +592,21 @@ public:
 		case MacOSKeyCode::KEY_TAB:
 			result = '\t'; // Tab
 			break;
+		default:
+			{
+				NSString* characters = [event charactersIgnoringModifiers];
+				if (characters && characters.length > 0)
+				{
+					unichar character = [characters characterAtIndex:0];
+					// Check "print screen" key
+					if (character == NSPrintScreenFunctionKey || character == NSF13FunctionKey)
+					{
+						// Take a snapshot
+						result = (wchar_t)ReservedKey::KEY_SNAPSHOT;
+					}
+				}
+			}
+			break;
 		}
 
 		// Second switch: handle Cmd/Ctrl key combinations
