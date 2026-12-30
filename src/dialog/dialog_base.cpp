@@ -42,6 +42,7 @@ DialogBase::DialogBase(Window* owner, const char* style_name, const char* title_
 	m_accept_button = dynamic_cast<Button*>(search(ACCEPT_BUTTON_ID));
 	m_retry_button = dynamic_cast<Button*>(search(RETRY_BUTTON_ID));
 	m_other_button = dynamic_cast<Button*>(search(OTHER_BUTTON_ID));
+	m_resize_handle = dynamic_cast<Picture*>(search(RESIZE_HANDLE_ID));
 	color(Color::TRANSPARENT);
 	m_enabled_shadow_color = shadow_color();
 	m_enabled_shadow_thickness = shadow_thickness();
@@ -54,6 +55,15 @@ DialogBase::DialogBase(Window* owner, const char* style_name, const char* title_
 	if (m_title)
 	{
 		m_title->text(translate(title_id));
+		m_title->bind(this, &DialogBase::on_dialog_touch);
+	}
+	if (m_title_bar)
+	{
+		m_title_bar->bind(this, &DialogBase::on_dialog_touch);
+	}
+	if (m_resize_handle)
+	{
+		m_resize_handle->bind(this, &DialogBase::on_dialog_touch);
 	}
 	if (m_cancel_button)
 	{
@@ -79,6 +89,7 @@ DialogBase::DialogBase(Window* owner, const char* style_name, const char* title_
 	}
 
 	bind(this, &DialogBase::on_key);
+	bind(this, &DialogBase::on_dialog_touch);
 	position(0, 0);
 	size(0, 0);
 }
@@ -107,6 +118,12 @@ bool DialogBase::show()
 // Hide the dialog and restore its owner to the front.
 void DialogBase::close()
 {
+	if (m_interaction_widget)
+	{
+		UIManager::notifier()->release_touch(m_interaction_widget);
+		m_interaction_widget = nullptr;
+		m_interaction = Interaction::NONE;
+	}
 	OverlayBase::close();
 }
 
@@ -203,6 +220,30 @@ void DialogBase::panel_size(const Size& size)
 	UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
 }
 
+// Set the maximum panel size, still constrained by the available screen area.
+void DialogBase::panel_max_size(const Size& size)
+{
+	m_panel_max_size = size;
+	UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
+}
+
+// Enable or disable title-bar dragging.
+void DialogBase::movable(bool enabled)
+{
+	m_movable = enabled;
+}
+
+// Enable or disable resizing and update the shared resize affordance.
+void DialogBase::resizable(bool enabled)
+{
+	m_resizable = enabled;
+	if (m_resize_handle)
+	{
+		m_resize_handle->collapsed(!enabled || m_full_screen);
+	}
+	UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
+}
+
 // Set the Cancel button text.
 void DialogBase::cancel_text(const String& text)
 {
@@ -285,7 +326,7 @@ void DialogBase::unserialize(JsonIterator& it)
 	Window::unserialize(it);
 }
 
-// Place the backdrop and center the dialog panel within the screen.
+// Place the backdrop and constrain the dialog panel to the screen.
 void DialogBase::place()
 {
 	Size available = UIManager::renderer()->size();
@@ -317,13 +358,13 @@ void DialogBase::place()
 				available.width_q6() - (32u << 6) : available.width_q6();
 			Dim maximum_height = available.height_q6() > (32u << 6) ?
 				available.height_q6() - (32u << 6) : available.height_q6();
-			if (maximum_width > (720u << 6))
+			if (maximum_width > m_panel_max_size.width_q6())
 			{
-				maximum_width = 720u << 6;
+				maximum_width = m_panel_max_size.width_q6();
 			}
-			if (maximum_height > (600u << 6))
+			if (maximum_height > m_panel_max_size.height_q6())
 			{
-				maximum_height = 600u << 6;
+				maximum_height = m_panel_max_size.height_q6();
 			}
 			Dim minimum_width = maximum_width < (280u << 6) ? maximum_width : (280u << 6);
 			if (panel.width_q6() < minimum_width)
@@ -338,13 +379,66 @@ void DialogBase::place()
 			{
 				panel.height_q6(maximum_height);
 			}
+			Dim minimum_height = maximum_height < (160u << 6) ? maximum_height : (160u << 6);
+			if (m_interaction == Interaction::RESIZE && panel.height_q6() < minimum_height)
+			{
+				panel.height_q6(minimum_height);
+			}
+
+			Coord maximum_x = available.width_q6() > panel.width_q6() ?
+				(Coord)(available.width_q6() - panel.width_q6()) : 0;
+			Coord maximum_y = available.height_q6() > panel.height_q6() ?
+				(Coord)(available.height_q6() - panel.height_q6()) : 0;
+			if (!m_panel_position_user_set)
+			{
+				m_panel_position.set_q6(maximum_x / 2, maximum_y / 2);
+			}
+			if (m_panel_position.x_q6() < 0)
+			{
+				m_panel_position.x_q6(0);
+			}
+			if (m_panel_position.y_q6() < 0)
+			{
+				m_panel_position.y_q6(0);
+			}
+			if (m_panel_position.x_q6() > maximum_x)
+			{
+				m_panel_position.x_q6(maximum_x);
+			}
+			if (m_panel_position.y_q6() > maximum_y)
+			{
+				m_panel_position.y_q6(maximum_y);
+			}
 		}
 		size(panel);
-		position((available.width() - panel.width()) / 2, (available.height() - panel.height()) / 2);
+		if (m_full_screen)
+		{
+			position_q6(0, 0);
+		}
+		else
+		{
+			position_q6(m_panel_position.x_q6(), m_panel_position.y_q6());
+		}
 		if (m_panel)
 		{
 			m_panel->size(panel);
 			m_panel->position(0, 0);
+		}
+		if (m_resize_handle)
+		{
+			Size handle_size = m_resize_handle->size();
+			Coord handle_x = panel.width_q6() > handle_size.width_q6() ?
+				(Coord)(panel.width_q6() - handle_size.width_q6()) : 0;
+			Coord handle_y = panel.height_q6() > handle_size.height_q6() ?
+				(Coord)(panel.height_q6() - handle_size.height_q6()) : 0;
+			m_resize_handle->position_q6(handle_x, handle_y);
+			m_resize_handle->collapsed(m_full_screen || !m_resizable);
+		}
+		if (m_last_placed_panel_size.width_q6() != panel.width_q6() ||
+			m_last_placed_panel_size.height_q6() != panel.height_q6())
+		{
+			m_last_placed_panel_size = panel;
+			on_panel_size_changed();
 		}
 	}
 	else
@@ -353,6 +447,31 @@ void DialogBase::place()
 		position(0, 0);
 	}
 	Window::place();
+}
+
+// Base dialogs need no extra work when their panel size changes.
+void DialogBase::on_panel_size_changed()
+{
+}
+
+// Give the resize affordance hit-test priority over the panel's full-size content tree.
+Widget* DialogBase::hovered(const Region& parent_region, const Point& touch_position)
+{
+	Widget* result = nullptr;
+	if (m_resize_handle && !m_resize_handle->collapsed())
+	{
+		Region handle_region(parent_region);
+		handle_region.intersect(m_resize_handle->foreclip());
+		if (handle_region.is_inside(touch_position) != Overlap::OUT)
+		{
+			result = m_resize_handle;
+		}
+	}
+	if (!result)
+	{
+		result = OverlayBase::hovered(parent_region, touch_position);
+	}
+	return result;
 }
 
 // Check the shell controls loaded from dialog.sty.
@@ -410,4 +529,89 @@ void DialogBase::on_other_click(Widget* widget, const ClickEvent& event)
 	(void)widget;
 	(void)event;
 	other();
+}
+
+// Move the dialog from its title bar or resize it from the lower-right handle.
+void DialogBase::on_dialog_touch(Widget* widget, const TouchEvent& event)
+{
+	if (event.state() == TouchEvent::TOUCH_DOWN && !m_full_screen)
+	{
+		if (widget == m_resize_handle && m_resizable)
+		{
+			m_interaction = Interaction::RESIZE;
+			m_interaction_start_size = m_last_placed_panel_size;
+		}
+		else if ((widget == m_title || widget == m_title_bar) && m_movable)
+		{
+			m_interaction = Interaction::MOVE;
+			m_interaction_start_position = m_panel_position;
+		}
+		if (m_interaction != Interaction::NONE)
+		{
+			m_interaction_widget = this;
+			m_interaction_start = event.position();
+			UIManager::notifier()->capture_touch(this);
+		}
+	}
+	else if ((event.state() == TouchEvent::TOUCH_MOVE || event.state() == TouchEvent::TOUCH_UP) &&
+		m_interaction_widget == widget)
+	{
+		Coord delta_x = event.position().x_q6() - m_interaction_start.x_q6();
+		Coord delta_y = event.position().y_q6() - m_interaction_start.y_q6();
+		if (m_interaction == Interaction::MOVE)
+		{
+			m_panel_position.set_q6(m_interaction_start_position.x_q6() + delta_x,
+				m_interaction_start_position.y_q6() + delta_y);
+			m_panel_position_user_set = true;
+			UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
+		}
+		else if (m_interaction == Interaction::RESIZE)
+		{
+			Size available = UIManager::renderer()->size();
+			Dim maximum_width = available.width_q6() > (32u << 6) ?
+				available.width_q6() - (32u << 6) : available.width_q6();
+			Dim maximum_height = available.height_q6() > (32u << 6) ?
+				available.height_q6() - (32u << 6) : available.height_q6();
+			if (maximum_width > m_panel_max_size.width_q6())
+			{
+				maximum_width = m_panel_max_size.width_q6();
+			}
+			if (maximum_height > m_panel_max_size.height_q6())
+			{
+				maximum_height = m_panel_max_size.height_q6();
+			}
+			Dim minimum_width = maximum_width < (280u << 6) ? maximum_width : (280u << 6);
+			Dim minimum_height = maximum_height < (160u << 6) ? maximum_height : (160u << 6);
+			int64_t requested_width = (int64_t)m_interaction_start_size.width_q6() + delta_x;
+			int64_t requested_height = (int64_t)m_interaction_start_size.height_q6() + delta_y;
+			if (requested_width < minimum_width)
+			{
+				requested_width = minimum_width;
+			}
+			if (requested_height < minimum_height)
+			{
+				requested_height = minimum_height;
+			}
+			if (requested_width > maximum_width)
+			{
+				requested_width = maximum_width;
+			}
+			if (requested_height > maximum_height)
+			{
+				requested_height = maximum_height;
+			}
+			m_panel_size = Size();
+			m_panel_size.width_q6((Dim)requested_width);
+			m_panel_size.height_q6((Dim)requested_height);
+			m_panel_size_explicit = true;
+			m_panel_position_user_set = true;
+			UIManager::invalidator()->dirty(this, Invalidator::GEOMETRY);
+		}
+		if (event.state() == TouchEvent::TOUCH_UP)
+		{
+			UIManager::notifier()->release_touch(widget);
+			m_interaction_widget = nullptr;
+			m_interaction = Interaction::NONE;
+		}
+	}
 }

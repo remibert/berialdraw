@@ -67,6 +67,19 @@ void MessageBoxDialog::test1()
 	dialog.details("");
 	assert(dialog.details().size() == 0);
 	assert(details->collapsed());
+	dialog.details("The operation can be reversed later.");
+	assert(dialog.show());
+	TouchEvent context_menu(Point(100, 100), TouchEvent::TOUCH_CONTEXT_MENU);
+	dialog.on_message_touch(dialog.m_message, context_menu);
+	assert(dialog.m_context_menu && dialog.m_context_menu->is_open());
+	assert(dialog.m_context_menu_list && dialog.m_context_menu_list->count() == 1);
+	ListItem* copy_all = dialog.m_context_menu_list->at(0);
+	assert(copy_all->text() == dialog.translate("edit_copy_all"));
+	ClickEvent copy_click(Point(), copy_all);
+	dialog.on_context_menu_item_click(copy_all, copy_click);
+	assert(UIManager::clipboard()->text() ==
+		"Continue with this operation?\n\nThe operation can be reversed later.");
+	dialog.close();
 }
 
 // Verify accepted and cancelled results are sent to the owner.

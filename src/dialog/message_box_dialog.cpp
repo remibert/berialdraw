@@ -12,13 +12,31 @@ MessageBoxDialog::MessageBoxDialog(Window* owner) :
 	if (m_message)
 	{
 		m_message_text = m_message->text();
+		m_message->bind(this, &MessageBoxDialog::on_message_touch);
 	}
 	if (m_details)
 	{
 		m_details_text = m_details->text();
+		m_details->bind(this, &MessageBoxDialog::on_message_touch);
 	}
 	accept_text(translate("dialog_ok"));
 	cancel_text(translate("dialog_cancel"));
+}
+
+// Close the context popup and unregister callbacks before its widgets are destroyed.
+MessageBoxDialog::~MessageBoxDialog()
+{
+	if (m_context_menu)
+	{
+		m_context_menu->close();
+	}
+	if (m_context_menu_list && UIManager::notifier())
+	{
+		for (int index = 0; index < (int)m_context_menu_list->count(); index++)
+		{
+			UIManager::notifier()->remove(m_context_menu_list->at(index));
+		}
+	}
 }
 
 // Set the main message.
@@ -94,6 +112,12 @@ MessageBoxIcon MessageBoxDialog::icon() const
 	return m_icon_type;
 }
 
+// Rewrap message text after the shared dialog panel is resized.
+void MessageBoxDialog::on_panel_size_changed()
+{
+	update_wrapped_text();
+}
+
 // Recalculate wrapping whenever the display width or text changes.
 bool MessageBoxDialog::show()
 {
@@ -143,14 +167,77 @@ void MessageBoxDialog::publish_result(MessageBoxResult result)
 	}
 }
 
-// Apply a screen-constrained width to the message and details before panel sizing.
+// Open the Copy All popup when either message text area receives a context click.
+void MessageBoxDialog::on_message_touch(Widget* widget, const TouchEvent& event)
+{
+	if ((widget == m_message || widget == m_details) &&
+		event.state() == TouchEvent::TOUCH_CONTEXT_MENU)
+	{
+		show_context_menu(event.position());
+	}
+}
+
+// Create or reuse the one-action context popup and position it at the pointer.
+bool MessageBoxDialog::show_context_menu(const Point& position)
+{
+	bool result = false;
+	if (m_message && (m_message_text.size() > 0 || m_details_text.size() > 0))
+	{
+		if (m_context_menu && m_context_menu->is_open())
+		{
+			m_context_menu->close();
+		}
+		if (m_context_menu == nullptr)
+		{
+			m_context_menu = new Popup(this);
+			m_context_menu_list = new List(m_context_menu);
+			m_context_menu_list->extend(Extend::EXTEND_ALL);
+			m_context_menu_list->margin(0);
+			m_context_menu_list->thickness(0);
+			m_context_menu_list->selection_mode(ListSelectionMode::LIST_NO_SELECTION);
+		}
+		m_context_menu_list->clear();
+		ListItem* copy_all = m_context_menu_list->append(translate("edit_copy_all"));
+		copy_all->bind(this, &MessageBoxDialog::on_context_menu_item_click);
+		copy_all->borders((uint16_t)(copy_all->borders() & ~(uint16_t)Borders::BOTTOM_BORDER));
+		result = m_context_menu->open_at(position);
+	}
+	return result;
+}
+
+// Copy the complete message and optional details, then dismiss the popup.
+void MessageBoxDialog::on_context_menu_item_click(Widget* widget, const ClickEvent& event)
+{
+	(void)event;
+	ListItem* item = dynamic_cast<ListItem*>(widget);
+	if (item && m_context_menu_list && item == m_context_menu_list->at(0))
+	{
+		String text = m_message_text;
+		if (m_details_text.size() > 0)
+		{
+			text += "\n\n";
+			text += m_details_text;
+		}
+		if (UIManager::clipboard())
+		{
+			UIManager::clipboard()->copy_text(text);
+		}
+	}
+	if (m_context_menu)
+	{
+		m_context_menu->close();
+	}
+}
+
+// Wrap the message and details to the current panel width.
 void MessageBoxDialog::update_wrapped_text()
 {
 	if (m_message || m_details)
 	{
 		Size available = UIManager::renderer()->size();
-		Dim panel_width = available.width_q6() > (32u << 6) ?
-			available.width_q6() - (32u << 6) : available.width_q6();
+		Dim panel_width = m_panel_size_explicit && m_panel && m_panel->size().width_q6() > 0 ?
+			m_panel->size().width_q6() :
+			(available.width_q6() > (32u << 6) ? available.width_q6() - (32u << 6) : available.width_q6());
 		if (panel_width > (720u << 6))
 		{
 			panel_width = 720u << 6;

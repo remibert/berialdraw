@@ -2,9 +2,13 @@
 #include "dialog/dialog_base.hpp"
 namespace berialdraw
 {
+	class ClickEvent;
 	class Label;
 	class Font;
+	class List;
+	class ListItem;
 	class Picture;
+	class Popup;
 
 	/** Optional status icon displayed by a message box. */
 	enum class MessageBoxIcon : uint8_t
@@ -22,6 +26,8 @@ namespace berialdraw
 	public:
 		/** Create a message box owned by a window. The owner receives the response event. */
 		MessageBoxDialog(Window* owner);
+		/** Close and release transient context-menu state. */
+		~MessageBoxDialog() override;
 
 		/** Set or return the main message. */
 		void message(const String& text);
@@ -60,14 +66,20 @@ namespace berialdraw
 #endif
 
 	private:
+		void on_panel_size_changed() override;
 		Label* m_message = nullptr;
 		Label* m_details = nullptr;
 		Picture* m_icon = nullptr;
+		Popup* m_context_menu = nullptr;
+		List* m_context_menu_list = nullptr;
 		MessageBoxIcon m_icon_type = MessageBoxIcon::NONE;
 		String m_message_text;
 		String m_details_text;
 
 		void publish_result(MessageBoxResult result);
+		void on_message_touch(Widget* widget, const TouchEvent& event);
+		void on_context_menu_item_click(Widget* widget, const ClickEvent& event);
+		bool show_context_menu(const Point& position);
 		void update_wrapped_text();
 		static void set_wrapped_text(Label* label, const String& text, Dim width, Font* font);
 

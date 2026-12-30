@@ -97,6 +97,12 @@ void bind_dialog_base(py::module_& m)
 		.def_property("shadow",
 			[](const berialdraw::DialogBase& self) { return self.shadow(); },
 			[](berialdraw::DialogBase& self, bool enabled) { self.shadow(enabled); })
+		.def_property("movable",
+			[](const berialdraw::DialogBase& self) { return self.movable(); },
+			[](berialdraw::DialogBase& self, bool enabled) { self.movable(enabled); })
+		.def_property("resizable",
+			[](const berialdraw::DialogBase& self) { return self.resizable(); },
+			[](berialdraw::DialogBase& self, bool enabled) { self.resizable(enabled); })
 		.def_property("retry_visible",
 			[](const berialdraw::DialogBase& self) { return self.retry_visible(); },
 			[](berialdraw::DialogBase& self, bool visible) { self.retry_visible(visible); })
@@ -122,5 +128,9 @@ void bind_dialog_base(py::module_& m)
 		.def("panel_size", [](berialdraw::DialogBase& self, uint32_t width, uint32_t height)
 		{
 			self.panel_size(berialdraw::Size(width, height));
+		}, py::arg("width"), py::arg("height"))
+		.def("panel_max_size", [](berialdraw::DialogBase& self, uint32_t width, uint32_t height)
+		{
+			self.panel_max_size(berialdraw::Size(width, height));
 		}, py::arg("width"), py::arg("height"));
 }

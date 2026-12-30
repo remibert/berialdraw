@@ -1,5 +1,6 @@
 #pragma once
 #include "dialog/overlay_base.hpp"
+#include "event/touch_event.hpp"
 namespace berialdraw
 {
 	class Button;
@@ -8,6 +9,7 @@ namespace berialdraw
 	class KeyEvent;
 	class Label;
 	class Pane;
+	class Picture;
 	class Row;
 
 	/** Shared title, content and footer shell for top-level dialogs. */
@@ -71,6 +73,18 @@ namespace berialdraw
 		void panel_size(const Size& size);
 		const Size& panel_size() const { return m_panel_size; }
 
+		/** Set or return the maximum resizable panel size before screen constraints. */
+		void panel_max_size(const Size& size);
+		const Size& panel_max_size() const { return m_panel_max_size; }
+
+		/** Enable or disable dragging the dialog by its title bar. */
+		void movable(bool enabled);
+		bool movable() const { return m_movable; }
+
+		/** Enable or disable resizing the dialog from its lower-right corner. */
+		void resizable(bool enabled);
+		bool resizable() const { return m_resizable; }
+
 		/** Set the labels on the shared footer actions. */
 		void cancel_text(const String& text);
 		void accept_text(const String& text);
@@ -92,8 +106,12 @@ namespace berialdraw
 		/** Load the common shell and the concrete dialog's dialog_content layout. */
 		DialogBase(Window* owner, const char* style_name, const char* title_id);
 
-		/** Place the centered dialog panel. */
+		/** Place the dialog panel and its resize handle. */
 		void place() override;
+		/** React to a changed panel size after the layout has been updated. */
+		virtual void on_panel_size_changed();
+		/** Prioritize the resize handle over the full-panel content hit area. */
+		Widget* hovered(const Region& parent_region, const Point& position) override;
 		/** Return whether all shared shell controls were created. */
 		bool common_shell_ready() const;
 
@@ -109,6 +127,7 @@ namespace berialdraw
 		Button* m_accept_button = nullptr;
 		Button* m_retry_button = nullptr;
 		Button* m_other_button = nullptr;
+		Picture* m_resize_handle = nullptr;
 		String m_retry_label;
 		String m_other_label;
 		static constexpr Dim PANEL_ID = 7001;
@@ -120,8 +139,21 @@ namespace berialdraw
 		static constexpr Dim ACCEPT_BUTTON_ID = 7021;
 		static constexpr Dim RETRY_BUTTON_ID = 7026;
 		static constexpr Dim OTHER_BUTTON_ID = 7027;
+		static constexpr Dim RESIZE_HANDLE_ID = 7028;
 		Size m_panel_size;
+		Size m_panel_max_size = Size(720, 600);
+		Size m_last_placed_panel_size;
+		Point m_panel_position;
+		Point m_interaction_start;
+		Point m_interaction_start_position;
+		Size m_interaction_start_size;
+		Widget* m_interaction_widget = nullptr;
+		enum class Interaction : uint8_t { NONE, MOVE, RESIZE };
+		Interaction m_interaction = Interaction::NONE;
 		bool m_panel_size_explicit = false;
+		bool m_panel_position_user_set = false;
+		bool m_movable = true;
+		bool m_resizable = true;
 		uint32_t m_enabled_shadow_color = 0;
 		uint32_t m_enabled_shadow_thickness = 0;
 		bool m_shadow_enabled = true;
@@ -132,6 +164,7 @@ namespace berialdraw
 		void on_accept_click(Widget* widget, const ClickEvent& event);
 		void on_retry_click(Widget* widget, const ClickEvent& event);
 		void on_other_click(Widget* widget, const ClickEvent& event);
+		void on_dialog_touch(Widget* widget, const TouchEvent& event);
 	/// @endcond
 	};
 }

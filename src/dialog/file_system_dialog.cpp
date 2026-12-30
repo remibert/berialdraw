@@ -20,8 +20,9 @@ FileSystemDialog::FileSystemDialog(Window* owner, const char* classname, const c
 	DialogBase(owner, classname, title_id)
 {
 	full_screen(false);
-	// Use a spacious browser panel; DialogBase shrinks it to leave a screen margin.
+	// Start spacious and permit further resizing on large displays.
 	panel_size(Size(720, 600));
+	panel_max_size(Size(1000, 2000));
 	if (m_title_bar)
 	{
 		m_title_bar->size(0, 50);
