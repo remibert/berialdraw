@@ -63,6 +63,7 @@
     "directory_dialog_create_prompt": "Créer…",
     "directory_dialog_create_title": "Créer un dossier",
     "directory_dialog_new_name": "Nom du nouveau dossier",
-    "directory_dialog_hidden_folders": "Dossiers cachés"
+    "directory_dialog_hidden_folders": "Dossiers cachés",
+    "color_selector_hex": "Hex"
   }
 }

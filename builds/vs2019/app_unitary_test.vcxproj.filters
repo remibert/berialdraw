@@ -147,6 +147,12 @@
     <ClCompile Include="..\..\test\widget\date_entry_test.cpp">
       <Filter>test\widget</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\test\widget\color_picker_test.cpp">
+      <Filter>test\widget</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\test\widget\color_selector_test.cpp">
+      <Filter>test\widget</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\test\widget\widget_test.cpp">
       <Filter>test\widget</Filter>
     </ClCompile>

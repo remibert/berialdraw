@@ -1,0 +1,91 @@
+
+# Overall color selector panel and shared appearance
+{
+	"color"       : 0x00000037, # PANE_COLOR
+	"border_color": 0x00000038, # PANE_BORDER_COLOR
+	"thickness"   : 1,
+	"radius"      : 2,
+	"size"        : {"width":280,"height":280},
+	"margin"      : 0,
+	"align"       : "left",
+	"focusable"   : True,
+	"extend"      : "none",
+	"widget_layout": {
+		"children": [
+			{
+				"type": "column",
+				"id": 100,
+				"margin": 4,
+				"size_policy": "enlarge-width",
+				"children": [
+					# Selected-color preview area
+					{"type":"pane","id":101,"size":{"width":112,"height":18},"margin":{"top":2,"left":2,"bottom":2,"right":2},"padding":0,"thickness":0,"color":0x00000000},
+
+					# Clickable color palette: white, theme colors, then black
+					{
+						"type":"row","id":102,
+						"margin":2,"size_policy":"shrink-width",
+						"children":[
+							{"type":"button","id":8100,"text":"","size":{"width":3,"height":4},"color":0x00000000,"border_color":0xFF808080,"thickness":1,"radius":0,"padding":0,"margin":{"top" : 0,"left" : 1,"bottom" : 0,"right" : 0},"focusable":False},
+							{"type":"button","id":8101,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False},
+							{"type":"button","id":8102,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False},
+							{"type":"button","id":8103,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False},
+							{"type":"button","id":8104,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False},
+							{"type":"button","id":8105,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False},
+							{"type":"button","id":8106,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False},
+							{"type":"button","id":8107,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False},
+							{"type":"button","id":8108,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False},
+							{"type":"button","id":8109,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False},
+							{"type":"button","id":8110,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False},
+							{"type":"button","id":8111,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False},
+							{"type":"button","id":8112,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False},
+							{"type":"button","id":8113,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False},
+							{"type":"button","id":8114,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False},
+							{"type":"button","id":8115,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False},
+							{"type":"button","id":8116,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False},
+							{"type":"button","id":8117,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False},
+							{"type":"button","id":8118,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False},
+							{"type":"button","id":8119,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False},
+							{"type":"button","id":8120,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False},
+							{"type":"button","id":8121,"text":"","size":{"width":3,"height":4},"color":0x00000000,"thickness":0,"radius":0,"padding":0,"margin":0,"focusable":False}
+						]
+					},
+					# Hue zone: H label and multicolor gradient strip
+					{"type":"row","id":103,"margin":{"top":2,"left":0,"bottom":0,"right":0},"size_policy":"enlarge-width","children":[
+						 {"type":"label","id":104,"text":"H","size":{"height":14},"size_policy":"shrink-width","margin":{"top" : 0,"left" : 3,"bottom" : 0,"right" : 2},"padding":0,"align":"center"},
+						 {"type":"pane","id":110,"size":{"width":100,"height":2},"margin":0,"padding":0,"thickness":0,"color":0x00000000}]},
+
+					# Hue slider: selects an angle from 0 to 359 degrees
+					{"type":"row","id":105,"margin":0,"size_policy":"enlarge-width","children":[
+						 {"type":"pane","id":106,"size":{"width":14,"height":1},"margin":0,"padding":0,"thickness":0,"color":0x00000000},
+						 {"type":"slider","id":111,"min_value":0,"max_value":359,"size_policy":"enlarge-width","margin":{"top":0,"left":5,"bottom":0,"right":5}}]},
+
+					# Saturation zone: S label and gradient from gray to full color
+					{"type":"row","id":113,"margin":0,"size_policy":"enlarge-width","children":[
+						 {"type":"label","id":114,"text":"S","size":{"height":14},"size_policy":"shrink-width","margin":{"top" : 0,"left" : 3,"bottom" : 0,"right" : 2},"padding":0,"align":"center"},
+						 {"type":"pane","id":120,"size":{"width":100,"height":2},"margin":0,"padding":0,"thickness":0,"color":0x00000000}]},
+
+					# Saturation slider: selects a percentage from 0 to 100
+					{"type":"row","id":115,"margin":0,"size_policy":"enlarge-width","children":[
+						 {"type":"pane","id":116,"size":{"width":14,"height":1},"margin":0,"padding":0,"thickness":0,"color":0x00000000},
+						 {"type":"slider","id":121,"min_value":0,"max_value":100,"size_policy":"enlarge-width","margin":{"top":0,"left":5,"bottom":0,"right":5}}]},
+
+					# Lightness zone: L label and gradient from black through the selected color to white
+					{"type":"row","id":123,"margin":0,"size_policy":"enlarge-width","children":[
+						 {"type":"label","id":124,"text":"L","size":{"height":14},"size_policy":"shrink-width","margin":{"top" : 0,"left" : 3,"bottom" : 0,"right" : 2},"padding":0,"align":"center"},
+						 {"type":"pane","id":130,"size":{"width":100,"height":2},"margin":0,"padding":0,"thickness":0,"color":0x00000000}]},
+
+					# Lightness slider: selects a percentage from 0 to 100
+					{"type":"row","id":125,"margin":0,"size_policy":"enlarge-width","children":[
+						 {"type":"pane","id":126,"size":{"width":14,"height":1},"margin":0,"padding":0,"thickness":0,"color":0x00000000},
+						 {"type":"slider","id":131,"min_value":0,"max_value":100,"size_policy":"enlarge-width","margin":{"top":0,"left":5,"bottom":0,"right":5}}]},
+					
+					# Hexadecimal zone: displays the HEX label and accepts a six-digit RGB value
+					{"type":"row","id":139,"margin":0,"children":[
+						 {"type":"label","id":140,"text":"","size_policy":"shrink-width","margin":0,"padding":0},
+						 {"type":"edit","id":141,"size":{"width":80,"height":34},"max_columns":6,"margin":0}]}
+				]
+			}
+		]
+	}
+}

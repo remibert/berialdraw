@@ -124,6 +124,7 @@ extern "C" void bd_redirect_printf(void (*callback)(const char* format, va_list 
 // Event 
 #include "event/event.hpp"
 #include "event/key_event.hpp"
+#include "event/color_event.hpp"
 #include "event/check_event.hpp"
 #include "event/calendar_event.hpp"
 #include "event/touch_event.hpp"
@@ -207,6 +208,8 @@ extern "C" void bd_redirect_printf(void (*callback)(const char* format, va_list 
 #include "widget/button.hpp"
 #include "widget/edit.hpp"
 #include "widget/combo.hpp"
+#include "widget/color_selector.hpp"
+#include "widget/color_picker.hpp"
 #include "widget/keyboard.hpp"
 #include "widget/scrollable_content.hpp"
 #include "widget/scroll_view.hpp"

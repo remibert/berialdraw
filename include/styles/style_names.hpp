@@ -328,6 +328,8 @@ namespace berialdraw
 		static constexpr char TYPE_CHECKBOX[] = "checkbox";
 		static constexpr char TYPE_COLUMN[] = "column";
 		static constexpr char TYPE_COMBO[] = "combo";
+		static constexpr char TYPE_COLOR_PICKER[] = "color_picker";
+		static constexpr char TYPE_COLOR_SELECTOR[] = "color_selector";
 		static constexpr char TYPE_DATE_ENTRY[] = "date_entry";
 		static constexpr char TYPE_EDIT[] = "edit";
 		static constexpr char TYPE_FILE_DIALOG[] = "file_dialog";

@@ -241,7 +241,7 @@ namespace berialdraw
 		@param it JSON iterator.    */
 		void serialize(const char * name, JsonIterator & it) const;
 
-		/** Unserialize the margin from JSON.
+		/** Unserialize uniform integer or per-side object margins from JSON.
 		@param name Name of the JSON field.
 		@param it JSON iterator.     */
 		void unserialize(const char * name, JsonIterator & it);

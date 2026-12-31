@@ -357,6 +357,9 @@
     <ClCompile Include="..\..\src\event\calendar_event.cpp">
       <Filter>berialdraw\event</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\event\color_event.cpp">
+      <Filter>berialdraw\event</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\event\click_event.cpp">
       <Filter>berialdraw\event</Filter>
     </ClCompile>
@@ -1160,6 +1163,12 @@
       <Filter>berialdraw\widget</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\widget\date_entry.cpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\widget\color_picker.cpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\widget\color_selector.cpp">
       <Filter>berialdraw\widget</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\widget\list.cpp">
@@ -2426,6 +2435,15 @@
     </ClInclude>
     <ClInclude Include="..\..\include\widget\date_entry.hpp">
       <Filter>berialdraw\widget</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\widget\color_picker.hpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\widget\color_selector.hpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\event\color_event.hpp">
+      <Filter>berialdraw\event</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\widget\list.hpp">
       <Filter>berialdraw\widget</Filter>

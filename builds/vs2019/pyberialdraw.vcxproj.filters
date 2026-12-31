@@ -435,6 +435,15 @@
     <ClCompile Include="..\..\pybind\src\pybind\widget\date_entry.cpp">
       <Filter>pybind\widget</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\widget\color_selector.cpp">
+      <Filter>pybind\widget</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\widget\color_picker.cpp">
+      <Filter>pybind\widget</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\pybind\src\pybind\event\color_event.cpp">
+      <Filter>pybind\event</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\pybind\src\pybind\widget\list.cpp">
       <Filter>pybind\widget</Filter>
     </ClCompile>

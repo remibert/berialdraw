@@ -19,7 +19,8 @@ namespace berialdraw
 		// Disable window shadows for regular test snapshots.
 		Window::test_shadows(false);
 
-		// DateEntry::test();
+		ColorPicker::test();
+		ColorSelector::test();
 		// test_samples();
 
 		test_widget();
@@ -38,6 +39,8 @@ namespace berialdraw
 			// Widget
 			Button::test();
 			Calendar::test();
+			ColorSelector::test();
+			ColorPicker::test();
 			DateEntry::test();
 			Canvas::test();
 			Checkbox::test();

@@ -14,6 +14,8 @@ static Widget * create_child_widget(const String & type, Widget * parent)
 	else if (type == StyleNames::TYPE_CHECKBOX)     result = new Checkbox(parent);
 	else if (type == StyleNames::TYPE_COLUMN)       result = new Column(parent);
 	else if (type == StyleNames::TYPE_COMBO)        result = new Combo(parent);
+	else if (type == StyleNames::TYPE_COLOR_PICKER) result = new ColorPicker(parent);
+	else if (type == StyleNames::TYPE_COLOR_SELECTOR) result = new ColorSelector(parent);
 	else if (type == StyleNames::TYPE_DATE_ENTRY)   result = new DateEntry(parent);
 	else if (type == StyleNames::TYPE_EDIT)         result = new Edit(parent);
 	else if (type == StyleNames::TYPE_GRID)         result = new Grid(parent);

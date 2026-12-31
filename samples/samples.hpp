@@ -94,6 +94,9 @@ void sample_calendar(berialdraw::Widget * widget, const berialdraw::ClickEvent &
 // Sample function to show DateEntry widget
 void sample_date_entry(berialdraw::Widget * widget, const berialdraw::ClickEvent & evt);
 
+// Sample function to show ColorPicker and ColorSelector widgets
+void sample_color_picker(berialdraw::Widget * widget, const berialdraw::ClickEvent & evt);
+
 // Sample function to show LineChart
 void sample_line_chart(berialdraw::Widget * widget, const berialdraw::ClickEvent & evt);
 

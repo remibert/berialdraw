@@ -96,6 +96,8 @@ set(SRCS_LIB
 	src/widget/table_view.cpp
 	src/widget/calendar.cpp
 	src/widget/date_entry.cpp
+	src/widget/color_selector.cpp
+	src/widget/color_picker.cpp
 	src/widget/list.cpp
 	src/widget/list_item.cpp
 	src/widget/tree_grid.cpp
@@ -113,6 +115,7 @@ set(SRCS_LIB
 	src/dialog/message_box_dialog.cpp
 	src/dialog/text_input_dialog.cpp
 	src/event/menu_dialog_event.cpp
+	src/event/color_event.cpp
 
 	src/styles/invalidator.cpp
 	src/styles/border_style.cpp

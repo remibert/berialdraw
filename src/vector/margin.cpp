@@ -34,35 +34,47 @@ void Margin::serialize(const char * name, JsonIterator & it) const
 void Margin::unserialize(const char * name, JsonIterator & it)
 {
 	JsonIterator margin = it[name];
-	if (margin.exists(q6(StyleNames::MARGIN_TOP)))
+	if (margin.type() == JsonType::INT)
+	{
+		int value = margin;
+		if (value >= 0)
+		{
+			Dim value_q6 = (Dim)value << 6;
+			m_top = (uint16_t)value_q6;
+			m_left = (uint16_t)value_q6;
+			m_bottom = (uint16_t)value_q6;
+			m_right = (uint16_t)value_q6;
+		}
+	}
+	else if (margin.type() == JsonType::OBJECT && margin.exists(q6(StyleNames::MARGIN_TOP)))
 	{
 		m_top = margin[q6(StyleNames::MARGIN_TOP)] | m_top;
 	}
-	else if (margin.exists(StyleNames::MARGIN_TOP))
+	else if (margin.type() == JsonType::OBJECT && margin.exists(StyleNames::MARGIN_TOP))
 	{
 		m_top = (Dim)(margin[StyleNames::MARGIN_TOP] | (int)(m_top >> 6)) << 6;
 	}
-	if (margin.exists(q6(StyleNames::MARGIN_LEFT)))
+	if (margin.type() == JsonType::OBJECT && margin.exists(q6(StyleNames::MARGIN_LEFT)))
 	{
 		m_left = margin[q6(StyleNames::MARGIN_LEFT)] | m_left;
 	}
-	else if (margin.exists(StyleNames::MARGIN_LEFT))
+	else if (margin.type() == JsonType::OBJECT && margin.exists(StyleNames::MARGIN_LEFT))
 	{
 		m_left = (Dim)(margin[StyleNames::MARGIN_LEFT] | (int)(m_left >> 6)) << 6;
 	}
-	if (margin.exists(q6(StyleNames::MARGIN_BOTTOM)))
+	if (margin.type() == JsonType::OBJECT && margin.exists(q6(StyleNames::MARGIN_BOTTOM)))
 	{
 		m_bottom = margin[q6(StyleNames::MARGIN_BOTTOM)] | m_bottom;
 	}
-	else if (margin.exists(StyleNames::MARGIN_BOTTOM))
+	else if (margin.type() == JsonType::OBJECT && margin.exists(StyleNames::MARGIN_BOTTOM))
 	{
 		m_bottom = (Dim)(margin[StyleNames::MARGIN_BOTTOM] | (int)(m_bottom >> 6)) << 6;
 	}
-	if (margin.exists(q6(StyleNames::MARGIN_RIGHT)))
+	if (margin.type() == JsonType::OBJECT && margin.exists(q6(StyleNames::MARGIN_RIGHT)))
 	{
 		m_right = margin[q6(StyleNames::MARGIN_RIGHT)] | m_right;
 	}
-	else if (margin.exists(StyleNames::MARGIN_RIGHT))
+	else if (margin.type() == JsonType::OBJECT && margin.exists(StyleNames::MARGIN_RIGHT))
 	{
 		m_right = (Dim)(margin[StyleNames::MARGIN_RIGHT] | (int)(m_right >> 6)) << 6;
 	}

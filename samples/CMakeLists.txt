@@ -30,6 +30,7 @@ set(SRCS_SAMPLE
 	sample_combo.cpp
 	sample_calendar.cpp
 	sample_date_entry.cpp
+	sample_color_picker.cpp
 	sample_chart.cpp
 	sample_list.cpp
 	sample_popup.cpp

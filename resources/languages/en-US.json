@@ -63,6 +63,7 @@
     "directory_dialog_create_prompt": "New folder…",
     "directory_dialog_create_title": "Create folder",
     "directory_dialog_new_name": "New folder name",
-    "directory_dialog_hidden_folders": "Hidden folders"
+    "directory_dialog_hidden_folders": "Hidden folders",
+    "color_selector_hex": "Hex"
   }
 }

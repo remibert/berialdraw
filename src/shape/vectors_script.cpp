@@ -339,7 +339,10 @@ enum VectorsScript::Error VectorsScript::parse()
 #endif
 				m_polygon.next_contour();
 				next();
-				next();
+				if (get_char() == ';')
+				{
+					next();
+				}
 			}
 			else
 			{

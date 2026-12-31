@@ -13,6 +13,7 @@ Pane::Pane(const char * classname, Widget * parent, size_t size_of_widget):
 	UIManager::styles()->apply(this, (CommonStyle*)this);
 	UIManager::styles()->apply(this, (WidgetStyle*)this);
 	UIManager::styles()->apply(this, (BorderStyle*)this);
+	UIManager::styles()->apply(this, (PaddingStyle*)this);
 }
 
 Pane::~Pane()
@@ -25,6 +26,7 @@ void Pane::copy(const Pane & pane)
 	*((CommonStyle*)this) = *(CommonStyle*)(&pane);
 	*((WidgetStyle*)this) = *(WidgetStyle*)(&pane);
 	*((BorderStyle*)this)   = *(BorderStyle*)(&pane);
+	*((PaddingStyle*)this) = *(PaddingStyle*)(&pane);
 }
 
 /** Copy all styles of the pane */
@@ -43,6 +45,7 @@ void Pane::serialize(JsonIterator& it)
 	CommonStyle::serialize(it);
 	WidgetStyle::serialize(it);
 	BorderStyle::serialize(it);
+	PaddingStyle::serialize(it);
 }
 
 /** Unserialize the content of widget from json */
@@ -51,6 +54,7 @@ void Pane::unserialize(JsonIterator& it)
 	CommonStyle::unserialize(it);
 	WidgetStyle::unserialize(it);
 	BorderStyle::unserialize(it);
+	PaddingStyle::unserialize(it);
 }
 
 StyleCascadeMode Pane::style_cascade_mode() const
