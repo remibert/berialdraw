@@ -55,8 +55,18 @@ void bind_navigator(py::module_& m)
 			}
 			else if (py::isinstance<py::function>(callback))
 			{
-				py::function function = callback.cast<py::function>();
-				self.on_empty([function]() { function(); });
+				auto function = std::shared_ptr<py::function>(
+					new py::function(callback.cast<py::function>()),
+					[](py::function* value)
+					{
+						py::gil_scoped_acquire acquire;
+						delete value;
+					});
+				self.on_empty([function]()
+				{
+					py::gil_scoped_acquire acquire;
+					(*function)();
+				});
 			}
 			else
 			{

@@ -118,14 +118,13 @@ class SampleWindow(SampleScreen):
 			self.drag_window = None
 			self.drag_started = False
 
-	def _on_screen_closed(self):
-		# These extra top-level windows are not children of the navigated sample screen.
+	def _cleanup_sample(self):
+		# Defer destruction until dispatch has unwound; these windows are not screen children.
 		self.timer.stop()
 		UIManager.desktop().remove(self.window1)
 		UIManager.desktop().remove(self.window2)
 		UIManager.desktop().remove(self.window3)
 		UIManager.desktop().remove(self.bottom_window)
-		super()._on_screen_closed()
 
 
 def sample_window(widget, event):

@@ -91,8 +91,9 @@ bool Navigator::pop_current()
 		m_transitioning = false;
 		if (became_empty && m_on_empty)
 		{
-			std::function<void()> callback = m_on_empty;
-			callback();
+			// Invoke in place: copying a Python-backed std::function here can incref its
+			// bound method while Desktop::mainloop() has released the GIL.
+			m_on_empty();
 		}
 	}
 	return result;
@@ -155,10 +156,10 @@ void Navigator::remove(ScreenBase* screen)
 					m_screens[(int32_t)m_screens.size() - 1]->show();
 				}
 				bool became_empty = was_current && m_screens.size() == 0;
-				std::function<void()> callback = became_empty ? m_on_empty : std::function<void()>();
+				std::function<void()> callback;
 				if (became_empty)
 				{
-					m_on_empty = std::function<void()>();
+					callback = std::move(m_on_empty);
 				}
 				m_transitioning = false;
 				if (callback)

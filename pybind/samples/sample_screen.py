@@ -60,6 +60,7 @@ class SampleScreen:
 				UIManager.desktop().mainloop()
 			return self.selected
 		finally:
+			self._cleanup_sample()
 			self.navigator.on_empty(None)
 			self.navigator.clear()
 			screen = self.screen
@@ -69,3 +70,7 @@ class SampleScreen:
 			self.owner = None
 			UIManager.desktop().remove(screen)
 			UIManager.desktop().remove(owner)
+
+	def _cleanup_sample(self):
+		"""Release sample-specific resources after the event loop has returned."""
+		pass
