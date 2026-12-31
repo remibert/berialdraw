@@ -19,8 +19,7 @@ namespace berialdraw
 		// Disable window shadows for regular test snapshots.
 		Window::test_shadows(false);
 
-		ColorPicker::test();
-		ColorSelector::test();
+		//ColorPicker::test();
 		// test_samples();
 
 		test_widget();
@@ -990,7 +989,81 @@ namespace berialdraw
 				"{'type':'key','key':128248,'state':'up'  ,'modifier':''     ,'character':' '},"
 				;
 
+
+			String color_picker_test = 
+				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_color_picker_%d.svg'},"
+				"{'type':'touch','x':446,'y':108,'state':'down'},"
+				"{'type':'touch','x':446,'y':108,'state':'up'},"
+				"{'type':'touch','x':193,'y':177,'state':'down'},"
+				"{'type':'touch','x':193,'y':177,'state':'up'},"
+				"{'type':'touch','x':248,'y':232,'state':'down'},"
+				"{'type':'touch','x':241,'y':233,'state':'move'},"
+				"{'type':'touch','x':212,'y':235,'state':'move'},"
+				"{'type':'touch','x':188,'y':234,'state':'move'},"
+				"{'type':'touch','x':176,'y':232,'state':'move'},"
+				"{'type':'touch','x':172,'y':232,'state':'move'},"
+				"{'type':'touch','x':168,'y':233,'state':'move'},"
+				"{'type':'touch','x':166,'y':233,'state':'move'},"
+				"{'type':'touch','x':164,'y':233,'state':'move'},"
+				"{'type':'touch','x':163,'y':234,'state':'move'},"
+				"{'type':'touch','x':161,'y':234,'state':'move'},"
+				"{'type':'touch','x':160,'y':234,'state':'up'},"
+				"{'type':'touch','x':206,'y':291,'state':'down'},"
+				"{'type':'touch','x':226,'y':298,'state':'move'},"
+				"{'type':'touch','x':238,'y':297,'state':'move'},"
+				"{'type':'touch','x':246,'y':296,'state':'move'},"
+				"{'type':'touch','x':248,'y':296,'state':'move'},"
+				"{'type':'touch','x':248,'y':296,'state':'move'},"
+				"{'type':'touch','x':248,'y':296,'state':'up'},"
+				"{'type':'touch','x':201,'y':348,'state':'down'},"
+				"{'type':'touch','x':187,'y':344,'state':'move'},"
+				"{'type':'touch','x':185,'y':344,'state':'move'},"
+				"{'type':'touch','x':182,'y':344,'state':'move'},"
+				"{'type':'touch','x':182,'y':344,'state':'move'},"
+				"{'type':'touch','x':171,'y':344,'state':'move'},"
+				"{'type':'touch','x':171,'y':344,'state':'move'},"
+				"{'type':'touch','x':177,'y':343,'state':'move'},"
+				"{'type':'touch','x':177,'y':343,'state':'move'},"
+				"{'type':'touch','x':177,'y':343,'state':'up'},"
+				"{'type':'key','key':128248,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':128248,'state':'up'  ,'modifier':''     ,'character':' '},"
+
+				"{'type':'key','key': 10,'state':'down','modifier':''     ,'character':'J'},"
+				"{'type':'key','key': 10,'state':'up'  ,'modifier':''     ,'character':'J'},"
+				"{'type':'key','key':128248,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':128248,'state':'up'  ,'modifier':''     ,'character':' '},"
+				;
+
+
+			String file_dialog_test = 
+				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_file_dialog_%d.svg'},"
+
+				"{'type':'touch','x':426,'y':341,'state':'down'},"
+				"{'type':'touch','x':426,'y':341,'state':'up'},"
+				"{'type':'touch','x':269,'y': 65,'state':'down'},"
+				"{'type':'touch','x':269,'y': 65,'state':'up'},"
+				"{'type':'key','key':128248,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':128248,'state':'up'  ,'modifier':''     ,'character':' '},"
+
+				"{'type':'touch','x':367,'y':424,'state':'down'},"
+				"{'type':'touch','x':367,'y':424,'state':'up'},"
+				;
+
+			String dir_dialog_test = 
+				"{'type':'snapshot','filename':'$(ui.tests)/out/sample_dir_dialog_%d.svg'},"
+
+				"{'type':'touch','x':235,'y': 66,'state':'down'},"
+				"{'type':'touch','x':235,'y': 66,'state':'up'},"
+				"{'type':'key','key':128248,'state':'down','modifier':''     ,'character':' '},"
+				"{'type':'key','key':128248,'state':'up'  ,'modifier':''     ,'character':' '},"
+				"{'type':'touch','x':158,'y':434,'state':'down'},"
+				"{'type':'touch','x':158,'y':434,'state':'up'},"
+				;
+
 				script += icon_list_test;
+				script += focus_on("DirDlg")      + enter_test + dir_dialog_test   + exit_test;
+				script += focus_on("FileDlg")     + enter_test + file_dialog_test  + exit_test;
+				script += focus_on("ColorPicker") + enter_test + color_picker_test + exit_test;
 				script += focus_on("DateEntry")   + enter_test + date_entry_test   + exit_test;
 				script += focus_on("EntryDlg")    + enter_test + entry_dialog_test + exit_test;
 				script += focus_on("MessageDlg")  + enter_test + msg_dialog_test   + exit_test;

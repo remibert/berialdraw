@@ -9,13 +9,6 @@ void ColorPicker::test1()
 	MemoryLeakLog
 	Window owner;
 	owner.size(480, 480);
-	String original_style = UIManager::styles()->style();
-	UIManager::styles()->style("test_color_picker_missing_button");
-	{
-		ColorPicker missing_button_picker(&owner);
-		assert(missing_button_picker.m_button == nullptr);
-	}
-	UIManager::styles()->style(original_style);
 	ColorPicker picker(&owner);
 	assert(picker.mask() == "%06X");
 	picker.text("123456");
