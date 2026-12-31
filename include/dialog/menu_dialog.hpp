@@ -1,5 +1,4 @@
 #pragma once
-#include "dialog/menu_dialog_base.hpp"
 namespace berialdraw
 {
 	class ClickEvent;

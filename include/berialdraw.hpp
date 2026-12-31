@@ -235,9 +235,11 @@ extern "C" void bd_redirect_printf(void (*callback)(const char* format, va_list 
 
 // Dialog
 #include "dialog/overlay_base.hpp"
+#include "dialog/screen_base.hpp"
+#include "dialog/navigator.hpp"
+#include "dialog/dialog_base.hpp"
 #include "dialog/menu_dialog_base.hpp"
 #include "dialog/menu_dialog.hpp"
-#include "dialog/dialog_base.hpp"
 #include "dialog/file_system_dialog.hpp"
 #include "dialog/file_dialog.hpp"
 #include "dialog/directory_dialog.hpp"

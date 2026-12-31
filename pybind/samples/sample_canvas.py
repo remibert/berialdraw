@@ -1,9 +1,9 @@
 """Python port of samples/sample_canvas.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleCanvas(Dialog):
+class SampleCanvas(SampleScreen):
 	"""Simple user interface with a canvas full of drawn shapes"""
 
 	def __init__(self):

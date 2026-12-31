@@ -1,9 +1,9 @@
 """Python port of samples/sample_date_entry.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleDateEntry(Dialog):
+class SampleDateEntry(SampleScreen):
     """Demonstrate editable date fields with different formats and calendar popups."""
 
     def __init__(self):

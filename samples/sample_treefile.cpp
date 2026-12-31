@@ -2,10 +2,10 @@
 
 using namespace berialdraw;
 
-class SampleTreeFile : public Dialog
+class SampleTreeFile : public SampleScreen
 {
 public:
-	SampleTreeFile() : Dialog(ContentMode::PLAIN)
+	SampleTreeFile() : SampleScreen(ContentMode::PLAIN)
 	{
 		Column* content = new Column(m_content);
 		m_tree = new TreeFile(content);

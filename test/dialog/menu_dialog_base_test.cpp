@@ -25,6 +25,7 @@ void MenuDialogBase::test1()
 	owner.size(480, 480);
 	MenuDialogBaseTestMenu menu(&owner);
 	assert(menu.menu_shell_ready());
+	assert(menu.content() == menu.m_content);
 	assert(menu.title().size() != 0);
 	assert(menu.m_back_button->text().find("<") == 0);
 	menu.title("Themed menu title");

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "berialdraw.hpp"
-#include "dialog.hpp"
+#include "sample_screen.hpp"
 
 
 /** Sample of icon menu */

@@ -1,4 +1,5 @@
 #include "pybind/pyberialdraw.hpp"
+#include <pybind11/functional.h>
 
 void bind_overlay_base(py::module_& m)
 {
@@ -14,9 +15,62 @@ void bind_overlay_base(py::module_& m)
 			[](berialdraw::OverlayBase& self, bool enabled) { self.full_screen(enabled); });
 }
 
+void bind_screen_base(py::module_& m)
+{
+	py::class_<berialdraw::ScreenBase, berialdraw::OverlayBase,
+		std::unique_ptr<berialdraw::ScreenBase, py::nodelete>>(m, "ScreenBase")
+		.def(py::init<berialdraw::Window*>(), py::arg("owner"), py::keep_alive<1, 2>())
+		.def("navigate_back", &berialdraw::ScreenBase::navigate_back)
+		.def_property("title",
+			[](const berialdraw::ScreenBase& self)
+			{
+				return std::string(self.title().c_str());
+			},
+			[](berialdraw::ScreenBase& self, const std::string& value)
+			{
+				self.title(berialdraw::String(value.c_str()));
+			})
+		.def("back_text", [](berialdraw::ScreenBase& self, const std::string& value)
+		{
+			self.back_text(berialdraw::String(value.c_str()));
+		})
+		.def_property_readonly("back_button", &berialdraw::ScreenBase::back_button,
+			py::return_value_policy::reference_internal)
+		.def_property_readonly("content", &berialdraw::ScreenBase::content,
+			py::return_value_policy::reference_internal);
+}
+
+void bind_navigator(py::module_& m)
+{
+	py::class_<berialdraw::Navigator>(m, "Navigator")
+		.def(py::init<berialdraw::Window*>(), py::arg("owner"), py::keep_alive<1, 2>())
+		.def("push", &berialdraw::Navigator::push, py::arg("screen"), py::keep_alive<1, 2>())
+		.def("back", &berialdraw::Navigator::back)
+		.def("clear", &berialdraw::Navigator::clear)
+		.def("on_empty", [](berialdraw::Navigator& self, py::object callback)
+		{
+			if (callback.is_none())
+			{
+				self.on_empty(std::function<void()>());
+			}
+			else if (py::isinstance<py::function>(callback))
+			{
+				py::function function = callback.cast<py::function>();
+				self.on_empty([function]() { function(); });
+			}
+			else
+			{
+				throw std::invalid_argument("on_empty expects a callable or None");
+			}
+		}, py::arg("callback"))
+		.def_property_readonly("current", &berialdraw::Navigator::current,
+			py::return_value_policy::reference_internal)
+		.def_property_readonly("depth", &berialdraw::Navigator::depth);
+}
+
 void bind_menu_dialog_base(py::module_& m)
 {
-	py::class_<berialdraw::MenuDialogBase, berialdraw::OverlayBase,
+	py::class_<berialdraw::MenuDialogBase, berialdraw::ScreenBase,
 		std::unique_ptr<berialdraw::MenuDialogBase, py::nodelete>>(m, "MenuDialogBase")
 		.def("navigate_back", &berialdraw::MenuDialogBase::navigate_back)
 		.def_property("title",

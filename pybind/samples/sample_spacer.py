@@ -1,9 +1,9 @@
 """Python port of samples/sample_spacer.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleSpacer(Dialog):
+class SampleSpacer(SampleScreen):
 	"""Demonstrate flexible horizontal and vertical space in layouts."""
 
 	def __init__(self):

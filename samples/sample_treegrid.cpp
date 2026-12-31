@@ -2,10 +2,10 @@
 
 using namespace berialdraw; // Uses the berialdraw namespace to simplify calls to classes and functions
 
-class SampleTreeGrid : public Dialog // Shows a scrollable hierarchical file listing
+class SampleTreeGrid : public SampleScreen // Shows a scrollable hierarchical file listing
 {
 public:
-	SampleTreeGrid(): Dialog(ContentMode::PLAIN) // Creates a TreeGrid sample with enough rows and columns to exercise scrolling
+	SampleTreeGrid(): SampleScreen(ContentMode::PLAIN) // Creates a TreeGrid sample with enough rows and columns to exercise scrolling
 	{
 		Column* column = new Column(m_content); // Adds the TreeGrid to the dialog's content layout
 		m_tree = new TreeGrid(column);

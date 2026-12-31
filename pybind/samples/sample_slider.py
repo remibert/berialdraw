@@ -1,9 +1,9 @@
 """Python port of samples/sample_slider.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleSlider(Dialog):
+class SampleSlider(SampleScreen):
 	"""Simple user interface with sliders and a label"""
 
 	def __init__(self):

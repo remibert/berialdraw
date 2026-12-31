@@ -1,9 +1,9 @@
 """Python port of samples/sample_combo.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleCombo(Dialog):
+class SampleCombo(SampleScreen):
     """Date-selection example built with Combo widgets"""
 
     def __init__(self):

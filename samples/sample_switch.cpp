@@ -3,12 +3,12 @@
 using namespace berialdraw; // Uses the berialdraw namespace to simplify calls to classes and functions
 
 // Declaration of the SampleSwitch class, representing a simple user interface with switchs and a label
-class SampleSwitch : public Dialog
+class SampleSwitch : public SampleScreen
 {
 public:
 	// Constructor initializes the SampleSwitch 
 	SampleSwitch() :
-		Dialog()  // Initializes m_window as the main application window
+		SampleScreen()  // Initializes m_window as the main application window
 	{
 		Column * main_layout = new Column(m_content);              // Creates a content column within the scroll view
 		Switch * switch_;                                          // Pointer for switch creation

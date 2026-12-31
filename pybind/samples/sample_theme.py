@@ -1,6 +1,6 @@
 """Python port of samples/sample_theme.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 PROGRESS_BAR_ID = 123
 PALETTE_NAME_ID = 124
@@ -30,7 +30,7 @@ _PALETTE_NAMES = {
 }
 
 
-class SampleTheme(Dialog):
+class SampleTheme(SampleScreen):
 	"""Palette selection and rendering widgets preview"""
 
 	def __init__(self):

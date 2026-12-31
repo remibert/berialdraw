@@ -2,10 +2,10 @@
 from time import perf_counter
 
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleTreeGrid(Dialog):
+class SampleTreeGrid(SampleScreen):
 	"""Scrollable hierarchical file listing with folder and file icons"""
 
 	def __init__(self):

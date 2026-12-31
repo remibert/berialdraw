@@ -106,6 +106,8 @@ set(SRCS_LIB
 	src/widget/timer.cpp
 
 	src/dialog/overlay_base.cpp
+	src/dialog/navigator.cpp
+	src/dialog/screen_base.cpp
 	src/dialog/menu_dialog_base.cpp
 	src/dialog/menu_dialog.cpp
 	src/dialog/dialog_base.cpp

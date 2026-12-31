@@ -155,10 +155,10 @@ namespace berialdraw
 		TREE_ITEM_EXPANDER_SELECTED_COLOR  = 0x00000073, ///< Selected tree item expander icon color
 
 		DIALOG_OVERLAY_COLOR               = 0x00000074, ///< Modal dialog overlay color
-		DIALOG_PANEL_COLOR                 = 0x00000075, ///< Dialog panel background color
-		DIALOG_PANEL_BORDER_COLOR          = 0x00000076, ///< Dialog panel border color
-		DIALOG_TITLE_BACKCOLOR             = 0x00000077, ///< Dialog title bar background color
-		DIALOG_TITLE_TEXT_COLOR            = 0x00000078, ///< Dialog title text color
+		DIALOG_PANEL_COLOR                 = 0x00000075, ///< SampleScreen panel background color
+		DIALOG_PANEL_BORDER_COLOR          = 0x00000076, ///< SampleScreen panel border color
+		DIALOG_TITLE_BACKCOLOR             = 0x00000077, ///< SampleScreen title bar background color
+		DIALOG_TITLE_TEXT_COLOR            = 0x00000078, ///< SampleScreen title text color
 		FILE_DIALOG_SELECTION_COLOR        = 0x00000079, ///< Selected file row background color
 		FILE_DIALOG_SELECTED_TEXT_COLOR    = 0x0000007A, ///< Selected file row text color
 		WINDOW_SHADOW_COLOR                = 0x0000007B, ///< Window shadow and lower-right border color

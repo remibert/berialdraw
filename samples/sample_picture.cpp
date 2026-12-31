@@ -3,12 +3,12 @@
 using namespace berialdraw; // Uses the berialdraw namespace to simplify calls to classes and functions
 
 // Declaration of the SamplePicture class, representing a simple user interface with picture display
-class SamplePicture : public Dialog
+class SamplePicture : public SampleScreen
 {
 public:
 	// Constructor initializes the SamplePicture 
 	SamplePicture() :
-		Dialog()  // Initializes m_window as the main application window
+		SampleScreen()  // Initializes m_window as the main application window
 	{
 		Row * row = new Row(m_content);                           // Creates a row layout within the scroll view
 			row->margin(20);                                      // Adds margin around the row

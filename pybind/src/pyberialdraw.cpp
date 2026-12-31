@@ -176,6 +176,8 @@ PYBIND11_MODULE(pyberialdraw, m) {
 
     // Bind dialog classes after their Window and overlay dependencies.
     bind_overlay_base(m);
+    bind_screen_base(m);
+    bind_navigator(m);
     bind_menu_dialog_base(m);
     bind_menu_dialog(m);
     bind_dialog_base(m);

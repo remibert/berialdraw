@@ -3,12 +3,12 @@
 using namespace berialdraw; // Uses the berialdraw namespace to simplify calls to classes and functions
 
 // Declaration of the SampleList class, representing a simple user interface with a list widget
-class SampleList : public Dialog
+class SampleList : public SampleScreen
 {
 public:
 	// Constructor initializes the SampleList
 	SampleList() :
-		Dialog()  // Initializes m_window as the main application window
+		SampleScreen()  // Initializes m_window as the main application window
 	{
 		Column * column = new Column(m_content);                  // Creates a content column within the scroll view
 

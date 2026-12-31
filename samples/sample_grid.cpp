@@ -3,12 +3,12 @@
 using namespace berialdraw; // Uses the berialdraw namespace to simplify calls to classes and functions
 
 // Declaration of the SampleGrid class, representing a simple user interface with buttons and a label
-class SampleGrid : public Dialog
+class SampleGrid : public SampleScreen
 {
 public:
 	// Constructor initializes the SampleGrid 
 	SampleGrid() :
-		Dialog()  // Initializes m_window as the main application window
+		SampleScreen()  // Initializes m_window as the main application window
 	{
 		m_grid = new Grid(m_content);                    // Creates a content grid within the scroll view
 

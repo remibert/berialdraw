@@ -1,9 +1,9 @@
 """Python port of samples/sample_keyboard.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleKeyboard(Dialog):
+class SampleKeyboard(SampleScreen):
 	"""Simple user interface with an edit field and a keyboard"""
 
 	def __init__(self):

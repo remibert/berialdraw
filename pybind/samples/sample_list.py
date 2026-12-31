@@ -1,9 +1,9 @@
 """Python port of samples/sample_list.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleList(Dialog):
+class SampleList(SampleScreen):
 	"""Simple user interface with a list widget"""
 
 	def __init__(self):

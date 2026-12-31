@@ -1,9 +1,9 @@
 """Python port of samples/sample_tab_view.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleTabView(Dialog):
+class SampleTabView(SampleScreen):
 	"""Tab view showing a labeled widget on each page"""
 
 	def __init__(self):

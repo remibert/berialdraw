@@ -2,7 +2,7 @@
 
 set(SRCS_SAMPLE
 	sample_speedometer.cpp
-	dialog.cpp
+	sample_screen.cpp
 	samples.cpp
 	sample_button.cpp
 	sample_column.cpp

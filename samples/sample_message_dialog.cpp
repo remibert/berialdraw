@@ -2,11 +2,11 @@
 
 using namespace berialdraw;
 
-class SampleMessageDialog : public Dialog
+class SampleMessageDialog : public SampleScreen
 {
 public:
 	SampleMessageDialog() :
-		Dialog(ContentMode::PLAIN),
+		SampleScreen(ContentMode::PLAIN),
 		m_message_box(&m_window)
 	{
 		Column* content = new Column(m_content);

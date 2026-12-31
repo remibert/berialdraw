@@ -1,9 +1,9 @@
 """Python port of samples/sample_label.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleLabel(Dialog):
+class SampleLabel(SampleScreen):
 	"""Simple user interface with a variety of labels"""
 
 	def __init__(self):

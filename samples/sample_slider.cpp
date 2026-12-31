@@ -3,12 +3,12 @@
 using namespace berialdraw; // Uses the berialdraw namespace to simplify calls to classes and functions
 
 // Declaration of the SampleSlider class, representing a simple user interface with sliders and a label
-class SampleSlider : public Dialog
+class SampleSlider : public SampleScreen
 {
 public:
 	// Constructor initializes the SampleSlider 
 	SampleSlider() :
-		Dialog()  // Initializes m_window as the main application window
+		SampleScreen()  // Initializes m_window as the main application window
 	{
 		Column * main_layout = new Column(m_content);      // Creates a content column within the scroll view
 		Slider * slider;                                          // Pointer for slider creation

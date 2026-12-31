@@ -2,11 +2,11 @@
 
 using namespace berialdraw;
 
-class SampleLineChart : public Dialog                                  // Line chart that grows each time a month is added.
+class SampleLineChart : public SampleScreen                                  // Line chart that grows each time a month is added.
 {
 public:
 	SampleLineChart() :
-		Dialog(ContentMode::PLAIN)                                     // Use the available window area without scrolling.
+		SampleScreen(ContentMode::PLAIN)                                     // Use the available window area without scrolling.
 	{
 		Column * content = new Column(m_content);                      // Stack the chart and the button vertically.
 		content->size_policy(SizePolicy::ENLARGE_ALL);
@@ -59,11 +59,11 @@ private:
 	ChartSeries * m_oslo = nullptr;                                    // Second series.
 };
 
-class SampleBarChart : public Dialog                                   // Grouped bar chart.
+class SampleBarChart : public SampleScreen                                   // Grouped bar chart.
 {
 public:
 	SampleBarChart() :
-		Dialog(ContentMode::PLAIN)                                     // Use the available window area without scrolling.
+		SampleScreen(ContentMode::PLAIN)                                     // Use the available window area without scrolling.
 	{
 		Column * content = new Column(m_content);                      // Stack the chart vertically.
 		content->size_policy(SizePolicy::ENLARGE_ALL);
@@ -105,11 +105,11 @@ public:
 	}
 };
 
-class SamplePieChart : public Dialog                                   // Pie chart with percentages.
+class SamplePieChart : public SampleScreen                                   // Pie chart with percentages.
 {
 public:
 	SamplePieChart() :
-		Dialog(ContentMode::PLAIN)                                     // Use the available window area without scrolling.
+		SampleScreen(ContentMode::PLAIN)                                     // Use the available window area without scrolling.
 	{
 		Column * content = new Column(m_content);                      // Stack the chart vertically.
 		content->size_policy(SizePolicy::ENLARGE_ALL);

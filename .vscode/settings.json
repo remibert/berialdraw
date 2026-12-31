@@ -79,5 +79,5 @@
 
 	"window.zoomLevel": 0.8, // Ecran verticaux
 	// "window.zoomLevel": -1,
-	// "window.zoomLevel": -0.5, // macbk
+	"window.zoomLevel": -0.5, // macbk
 }

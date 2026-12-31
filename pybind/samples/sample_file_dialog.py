@@ -1,9 +1,9 @@
 """Python port of samples/sample_file_dialog.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleFileDialog(Dialog):
+class SampleFileDialog(SampleScreen):
 	"""Simple interface that opens a native file picker."""
 
 	def __init__(self):

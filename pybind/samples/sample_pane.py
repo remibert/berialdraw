@@ -1,6 +1,6 @@
 """Python port of samples/sample_pane.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 _PANES = [
 	# (radius, position)
@@ -10,7 +10,7 @@ _PANES = [
 ]
 
 
-class SamplePane(Dialog):
+class SamplePane(SampleScreen):
 	"""Simple user interface with a few panes"""
 
 	def __init__(self):

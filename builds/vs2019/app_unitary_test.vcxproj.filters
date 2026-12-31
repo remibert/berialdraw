@@ -180,6 +180,9 @@
     <ClCompile Include="..\..\test\dialog\menu_dialog_base_test.cpp">
       <Filter>test\dialog</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\test\dialog\navigator_test.cpp">
+      <Filter>test\dialog</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\test\dialog\menu_dialog_test.cpp">
       <Filter>test\dialog</Filter>
     </ClCompile>

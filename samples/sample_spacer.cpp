@@ -2,11 +2,11 @@
 
 using namespace berialdraw;
 
-class SampleSpacer : public Dialog
+class SampleSpacer : public SampleScreen
 {
 public:
 	SampleSpacer() :
-		Dialog(Dialog::ContentMode::PLAIN)
+		SampleScreen(SampleScreen::ContentMode::PLAIN)
 	{
 		Column * content = dynamic_cast<Column*>(m_content);
 

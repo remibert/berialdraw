@@ -2,11 +2,11 @@
 
 using namespace berialdraw;
 
-class SampleGradient : public Dialog
+class SampleGradient : public SampleScreen
 {
 public:
 	SampleGradient() :
-		Dialog(Dialog::ContentMode::PLAIN)
+		SampleScreen(SampleScreen::ContentMode::PLAIN)
 	{
 		Column * content = dynamic_cast<Column*>(m_content);
 

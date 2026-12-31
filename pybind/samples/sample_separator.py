@@ -1,9 +1,9 @@
 """Python port of samples/sample_separator.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleSeparator(Dialog):
+class SampleSeparator(SampleScreen):
 	"""Show vertical and horizontal separators with different thicknesses."""
 
 	def __init__(self):

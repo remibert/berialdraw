@@ -1,9 +1,9 @@
 """Python port of samples/sample_scrollview.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleScrollView(Dialog):
+class SampleScrollView(SampleScreen):
 	"""Simple user interface with horizontal and vertical scroll views"""
 
 	def __init__(self):

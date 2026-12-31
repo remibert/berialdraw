@@ -1,9 +1,9 @@
 """Python port of samples/sample_progress_bar.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleProgressBar(Dialog):
+class SampleProgressBar(SampleScreen):
 	"""Simple user interface with progress bars and a label"""
 
 	def __init__(self):

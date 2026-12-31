@@ -4,12 +4,12 @@ using namespace berialdraw; // Uses the berialdraw namespace to simplify calls t
 
 /** Declaration of the SampleSpeedometer class.
 Represents a speedometer UI component that displays speed with a sliding control. */
-class SampleSpeedometer : public Dialog
+class SampleSpeedometer : public SampleScreen
 {
 public:
 	/** Constructor initializes the SampleSpeedometer interface.
 	Links it to the sets up the main layout, and creates the speed slider. */
-	SampleSpeedometer() : Dialog()  // Initializes the base dialog
+	SampleSpeedometer() : SampleScreen()  // Initializes the base dialog
 	{
 		// Creates the main layout for the speedometer interface
 		Column * main_layout = new Column(m_content);

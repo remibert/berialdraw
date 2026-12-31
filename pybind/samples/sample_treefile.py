@@ -2,10 +2,10 @@
 from pathlib import Path as FilePath
 
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleTreeFile(Dialog):
+class SampleTreeFile(SampleScreen):
 	"""Browse folders and files with lazy tree expansion."""
 
 	def __init__(self):

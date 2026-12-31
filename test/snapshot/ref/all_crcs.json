@@ -4071,132 +4071,132 @@
 		},
 		"$(ui.tests)/out/sample_buton_1.svg" : 
 		{
-			"scale_2" : 3330653248,
+			"scale_2" : 2955944762,
 			"scale_1" : 3594442386
 		},
 		"$(ui.tests)/out/sample_canvas_1.svg" : 
 		{
-			"scale_2" : 2726113903,
+			"scale_2" : 1890877576,
 			"scale_1" : 850786299
 		},
 		"$(ui.tests)/out/sample_column_1.svg" : 
 		{
-			"scale_2" : 2143659304,
+			"scale_2" : 3708338352,
 			"scale_1" : 1900280740
 		},
 		"$(ui.tests)/out/sample_column_2.svg" : 
 		{
-			"scale_2" : 3248040219,
+			"scale_2" : 3759676711,
 			"scale_1" : 1398318855
 		},
 		"$(ui.tests)/out/sample_edit_1.svg" : 
 		{
-			"scale_2" : 966338527,
+			"scale_2" : 3105596126,
 			"scale_1" : 2304320693
 		},
 		"$(ui.tests)/out/sample_edit_2.svg" : 
 		{
-			"scale_2" : 966338527,
+			"scale_2" : 3105596126,
 			"scale_1" : 2304320693
 		},
 		"$(ui.tests)/out/sample_edit_3.svg" : 
 		{
-			"scale_2" : 3230440620,
+			"scale_2" : 406575061,
 			"scale_1" : 3425933707
 		},
 		"$(ui.tests)/out/sample_grid_1.svg" : 
 		{
-			"scale_2" : 41773131,
+			"scale_2" : 2095679160,
 			"scale_1" : 1047375404
 		},
 		"$(ui.tests)/out/sample_icon_1.svg" : 
 		{
-			"scale_2" : 3746163880,
+			"scale_2" : 415335910,
 			"scale_1" : 2287970936
 		},
 		"$(ui.tests)/out/sample_keyboard_1.svg" : 
 		{
-			"scale_2" : 3580295326,
+			"scale_2" : 656225857,
 			"scale_1" : 3548766146
 		},
 		"$(ui.tests)/out/sample_label_1.svg" : 
 		{
-			"scale_2" : 3925967741,
+			"scale_2" : 2411601422,
 			"scale_1" : 1441272518
 		},
 		"$(ui.tests)/out/sample_pane_1.svg" : 
 		{
-			"scale_2" : 1689911231,
+			"scale_2" : 1360970025,
 			"scale_1" : 1619520569
 		},
 		"$(ui.tests)/out/sample_pane_2.svg" : 
 		{
-			"scale_2" : 732309284,
+			"scale_2" : 3024300225,
 			"scale_1" : 2497256825
 		},
 		"$(ui.tests)/out/sample_progress_1.svg" : 
 		{
-			"scale_2" : 2636465191,
+			"scale_2" : 2674274250,
 			"scale_1" : 569149813
 		},
 		"$(ui.tests)/out/sample_progress_2.svg" : 
 		{
-			"scale_2" : 1011888865,
+			"scale_2" : 3350811357,
 			"scale_1" : 1454170649
 		},
 		"$(ui.tests)/out/sample_row_1.svg" : 
 		{
-			"scale_2" : 653821175,
+			"scale_2" : 868842593,
 			"scale_1" : 863502924
 		},
 		"$(ui.tests)/out/sample_row_2.svg" : 
 		{
-			"scale_2" : 1539051654,
+			"scale_2" : 64512323,
 			"scale_1" : 1693562245
 		},
 		"$(ui.tests)/out/sample_scroll_1.svg" : 
 		{
-			"scale_2" : 26613417,
+			"scale_2" : 704289188,
 			"scale_1" : 2847435342
 		},
 		"$(ui.tests)/out/sample_scroll_2.svg" : 
 		{
-			"scale_2" : 26613417,
+			"scale_2" : 892753029,
 			"scale_1" : 2847435342
 		},
 		"$(ui.tests)/out/sample_scroll_3.svg" : 
 		{
-			"scale_2" : 3354568932,
+			"scale_2" : 3185434429,
 			"scale_1" : 2741081307
 		},
 		"$(ui.tests)/out/sample_slider_1.svg" : 
 		{
-			"scale_2" : 3143744149,
+			"scale_2" : 3889377458,
 			"scale_1" : 433331765
 		},
 		"$(ui.tests)/out/sample_switch_1.svg" : 
 		{
-			"scale_2" : 1814269684,
+			"scale_2" : 2204349305,
 			"scale_1" : 276061996
 		},
 		"$(ui.tests)/out/sample_switch_2.svg" : 
 		{
-			"scale_2" : 1516890776,
+			"scale_2" : 3234305074,
 			"scale_1" : 1429094386
 		},
 		"$(ui.tests)/out/sample_window_1.svg" : 
 		{
-			"scale_2" : 493198332,
+			"scale_2" : 1180493958,
 			"scale_1" : 134581232
 		},
 		"$(ui.tests)/out/sample_speed_1.svg" : 
 		{
-			"scale_2" : 1917840707,
+			"scale_2" : 2344332204,
 			"scale_1" : 3178201023
 		},
 		"$(ui.tests)/out/sample_speed_2.svg" : 
 		{
-			"scale_2" : 368589271,
+			"scale_2" : 4224701566,
 			"scale_1" : 1136379111
 		},
 		"$(ui.tests)/out/sample_theme_1.svg" : 
@@ -4591,202 +4591,202 @@
 		},
 		"$(ui.tests)/out/sample_palette_1.svg" : 
 		{
-			"scale_2" : 1934833606,
+			"scale_2" : 438453660,
 			"scale_1" : 3447459406
 		},
 		"$(ui.tests)/out/sample_palette_2.svg" : 
 		{
-			"scale_2" : 3123608853,
+			"scale_2" : 1974513902,
 			"scale_1" : 1850532103
 		},
 		"$(ui.tests)/out/sample_palette_3.svg" : 
 		{
-			"scale_2" : 1736710804,
+			"scale_2" : 1501795390,
 			"scale_1" : 3485434852
 		},
 		"$(ui.tests)/out/sample_palette_4.svg" : 
 		{
-			"scale_2" : 633907688,
+			"scale_2" : 1742421379,
 			"scale_1" : 2697973103
 		},
 		"$(ui.tests)/out/sample_palette_5.svg" : 
 		{
-			"scale_2" : 957910039,
+			"scale_2" : 3579272901,
 			"scale_1" : 3267082797
 		},
 		"$(ui.tests)/out/sample_palette_6.svg" : 
 		{
-			"scale_2" : 2314586898,
+			"scale_2" : 2515134897,
 			"scale_1" : 391482703
 		},
 		"$(ui.tests)/out/sample_palette_7.svg" : 
 		{
-			"scale_2" : 1796141705,
+			"scale_2" : 3791503161,
 			"scale_1" : 2725590384
 		},
 		"$(ui.tests)/out/sample_palette_8.svg" : 
 		{
-			"scale_2" : 3852707069,
+			"scale_2" : 4132894513,
 			"scale_1" : 1493981732
 		},
 		"$(ui.tests)/out/sample_palette_9.svg" : 
 		{
-			"scale_2" : 3114157877,
+			"scale_2" : 466086636,
 			"scale_1" : 537204901
 		},
 		"$(ui.tests)/out/sample_palette_10.svg" : 
 		{
-			"scale_2" : 2962334127,
+			"scale_2" : 4171947855,
 			"scale_1" : 3569460501
 		},
 		"$(ui.tests)/out/sample_palette_11.svg" : 
 		{
-			"scale_2" : 2030150228,
+			"scale_2" : 1519181909,
 			"scale_1" : 360807920
 		},
 		"$(ui.tests)/out/sample_palette_12.svg" : 
 		{
-			"scale_2" : 2800512048,
+			"scale_2" : 3909549275,
 			"scale_1" : 3834167420
 		},
 		"$(ui.tests)/out/sample_palette_13.svg" : 
 		{
-			"scale_2" : 3306815322,
+			"scale_2" : 4096806902,
 			"scale_1" : 1430461447
 		},
 		"$(ui.tests)/out/sample_palette_14.svg" : 
 		{
-			"scale_2" : 2887925453,
+			"scale_2" : 3011217908,
 			"scale_1" : 1648977
 		},
 		"$(ui.tests)/out/sample_palette_15.svg" : 
 		{
-			"scale_2" : 2844271217,
+			"scale_2" : 2891102776,
 			"scale_1" : 597763425
 		},
 		"$(ui.tests)/out/sample_palette_16.svg" : 
 		{
-			"scale_2" : 3848960982,
+			"scale_2" : 244148803,
 			"scale_1" : 2326590557
 		},
 		"$(ui.tests)/out/sample_palette_17.svg" : 
 		{
-			"scale_2" : 2933072443,
+			"scale_2" : 2377820070,
 			"scale_1" : 3992474785
 		},
 		"$(ui.tests)/out/sample_palette_18.svg" : 
 		{
-			"scale_2" : 2540220121,
+			"scale_2" : 4226424338,
 			"scale_1" : 3972920943
 		},
 		"$(ui.tests)/out/sample_palette_19.svg" : 
 		{
-			"scale_2" : 2074689440,
+			"scale_2" : 3534274460,
 			"scale_1" : 2932058858
 		},
 		"$(ui.tests)/out/sample_palette_20.svg" : 
 		{
-			"scale_2" : 33159691,
+			"scale_2" : 4047019691,
 			"scale_1" : 1520102879
 		},
 		"$(ui.tests)/out/sample_palette_21.svg" : 
 		{
-			"scale_2" : 479948533,
+			"scale_2" : 2503008807,
 			"scale_1" : 3790674200
 		},
 		"$(ui.tests)/out/sample_palette_22.svg" : 
 		{
-			"scale_2" : 871314935,
+			"scale_2" : 1528407113,
 			"scale_1" : 632617930
 		},
 		"$(ui.tests)/out/sample_palette_23.svg" : 
 		{
-			"scale_2" : 2161962457,
+			"scale_2" : 3800642732,
 			"scale_1" : 3763177601
 		},
 		"$(ui.tests)/out/sample_palette_24.svg" : 
 		{
-			"scale_2" : 2836006712,
+			"scale_2" : 2681809022,
 			"scale_1" : 3890888013
 		},
 		"$(ui.tests)/out/sample_palette_25.svg" : 
 		{
-			"scale_2" : 4136562588,
+			"scale_2" : 2722670663,
 			"scale_1" : 532633418
 		},
 		"$(ui.tests)/out/sample_palette_26.svg" : 
 		{
-			"scale_2" : 3398393246,
+			"scale_2" : 1816596739,
 			"scale_1" : 2288589035
 		},
 		"$(ui.tests)/out/sample_palette_27.svg" : 
 		{
-			"scale_2" : 2209821092,
+			"scale_2" : 984639985,
 			"scale_1" : 2786416099
 		},
 		"$(ui.tests)/out/sample_palette_28.svg" : 
 		{
-			"scale_2" : 2946752127,
+			"scale_2" : 2466028010,
 			"scale_1" : 2415022971
 		},
 		"$(ui.tests)/out/sample_palette_29.svg" : 
 		{
-			"scale_2" : 4271181804,
+			"scale_2" : 883091627,
 			"scale_1" : 825180808
 		},
 		"$(ui.tests)/out/sample_palette_30.svg" : 
 		{
-			"scale_2" : 223501765,
+			"scale_2" : 2482184849,
 			"scale_1" : 3010724534
 		},
 		"$(ui.tests)/out/sample_palette_31.svg" : 
 		{
-			"scale_2" : 131938167,
+			"scale_2" : 2634635608,
 			"scale_1" : 2209830801
 		},
 		"$(ui.tests)/out/sample_palette_32.svg" : 
 		{
-			"scale_2" : 365880256,
+			"scale_2" : 1453091690,
 			"scale_1" : 3427206046
 		},
 		"$(ui.tests)/out/sample_palette_33.svg" : 
 		{
-			"scale_2" : 1103181746,
+			"scale_2" : 609715404,
 			"scale_1" : 3381495527
 		},
 		"$(ui.tests)/out/sample_palette_34.svg" : 
 		{
-			"scale_2" : 966359828,
+			"scale_2" : 3545236604,
 			"scale_1" : 3933739096
 		},
 		"$(ui.tests)/out/sample_palette_35.svg" : 
 		{
-			"scale_2" : 434400945,
+			"scale_2" : 3619160845,
 			"scale_1" : 1406933157
 		},
 		"$(ui.tests)/out/sample_palette_36.svg" : 
 		{
-			"scale_2" : 1583184528,
+			"scale_2" : 2629437354,
 			"scale_1" : 1755333331
 		},
 		"$(ui.tests)/out/sample_palette_37.svg" : 
 		{
-			"scale_2" : 1648818427,
+			"scale_2" : 2925327489,
 			"scale_1" : 4075758740
 		},
 		"$(ui.tests)/out/sample_palette_38.svg" : 
 		{
-			"scale_2" : 340118565,
+			"scale_2" : 326758854,
 			"scale_1" : 3150875701
 		},
 		"$(ui.tests)/out/sample_palette_39.svg" : 
 		{
-			"scale_2" : 2705423439,
+			"scale_2" : 2925089634,
 			"scale_1" : 458862802
 		},
 		"$(ui.tests)/out/sample_palette_40.svg" : 
 		{
-			"scale_2" : 1683502726,
+			"scale_2" : 3381147409,
 			"scale_1" : 924911035
 		},
 		"$(ui.tests)/out/canvas2_1.svg" : 
@@ -5146,7 +5146,7 @@
 		},
 		"$(ui.tests)/out/sample_picture_1.svg" : 
 		{
-			"scale_2" : 4177022141,
+			"scale_2" : 3907992296,
 			"scale_1" : 833592182
 		},
 		"$(ui.tests)/out/label5_2.svg" : 
@@ -5598,7 +5598,7 @@
 		"$(ui.tests)/out/sample_combo_1.svg" : 
 		{
 			"scale_1" : 3981199690,
-			"scale_2" : 3709919257
+			"scale_2" : 2272535716
 		},
 		"$(ui.tests)/out/tab_view3_1.svg" : 
 		{
@@ -5677,7 +5677,7 @@
 		"$(ui.tests)/out/sample_table_view_1.svg" : 
 		{
 			"scale_1" : 1411239726,
-			"scale_2" : 3017360524
+			"scale_2" : 1985493380
 		},
 		"$(ui.tests)/out/tab_view4_1.svg" : 
 		{
@@ -5707,17 +5707,17 @@
 		"$(ui.tests)/out/sample_list_1.svg" : 
 		{
 			"scale_1" : 840119251,
-			"scale_2" : 1208041287
+			"scale_2" : 1649297085
 		},
 		"$(ui.tests)/out/sample_popup_1.svg" : 
 		{
 			"scale_1" : 877408740,
-			"scale_2" : 1365735700
+			"scale_2" : 1979833442
 		},
 		"$(ui.tests)/out/sample_popup_2.svg" : 
 		{
 			"scale_1" : 3083065625,
-			"scale_2" : 3730097238
+			"scale_2" : 1665607559
 		},
 		"$(ui.tests)/out/button14_1.svg" : 
 		{
@@ -5791,7 +5791,7 @@
 		"$(ui.tests)/out/sample_calendar_1.svg" : 
 		{
 			"scale_1" : 103238712,
-			"scale_2" : 2544806420
+			"scale_2" : 4238025354
 		},
 		"$(ui.tests)/out/barchart3_1.svg" : 
 		{
@@ -6027,43 +6027,43 @@
 		},
 		"$(ui.tests)/out/sample_tree_grid_1.svg" : 
 		{
-			"scale_2" : 297316352
+			"scale_2" : 475950149
 		},
 		"$(ui.tests)/out/sample_tree_grid_2.svg" : 
 		{
-			"scale_2" : 3154404660
+			"scale_2" : 3366612791
 		},
 		"$(ui.tests)/out/sample_tree_grid_3.svg" : 
 		{
-			"scale_2" : 3373304230
+			"scale_2" : 635040814
 		},
 		"$(ui.tests)/out/sample_tree_grid_4.svg" : 
 		{
-			"scale_2" : 2256890828
+			"scale_2" : 823649105
 		},
 		"$(ui.tests)/out/sample_tree_grid_5.svg" : 
 		{
-			"scale_2" : 1692568498
+			"scale_2" : 11269284
 		},
 		"$(ui.tests)/out/sample_tree_grid_6.svg" : 
 		{
-			"scale_2" : 235724243
+			"scale_2" : 3924505360
 		},
 		"$(ui.tests)/out/sample_bar_chart_1.svg" : 
 		{
-			"scale_2" : 3411141351
+			"scale_2" : 999483630
 		},
 		"$(ui.tests)/out/sample_line_chart_1.svg" : 
 		{
-			"scale_2" : 1983131331
+			"scale_2" : 1276463931
 		},
 		"$(ui.tests)/out/sample_pie_chart_1.svg" : 
 		{
-			"scale_2" : 2183946867
+			"scale_2" : 4136827285
 		},
 		"$(ui.tests)/out/sample_tab_view_1.svg" : 
 		{
-			"scale_2" : 3694742592
+			"scale_2" : 3847345878
 		},
 		"$(ui.tests)/out/dialog_base_1.svg" : 
 		{
@@ -6151,43 +6151,43 @@
 		},
 		"$(ui.tests)/out/sample_entry_dialog_1.svg" : 
 		{
-			"scale_2" : 590460441
+			"scale_2" : 898306279
 		},
 		"$(ui.tests)/out/sample_entry_dialog_2.svg" : 
 		{
-			"scale_2" : 3404274094
+			"scale_2" : 2400815902
 		},
 		"$(ui.tests)/out/sample_msg_dialog_1.svg" : 
 		{
-			"scale_2" : 1794281318
+			"scale_2" : 45802304
 		},
 		"$(ui.tests)/out/sample_msg_dialog_2.svg" : 
 		{
-			"scale_2" : 2736058372
+			"scale_2" : 3907000254
 		},
 		"$(ui.tests)/out/sample_date_entry_1.svg" : 
 		{
-			"scale_2" : 2983625052
+			"scale_2" : 688639476
 		},
 		"$(ui.tests)/out/sample_date_entry_2.svg" : 
 		{
-			"scale_2" : 1835915240
+			"scale_2" : 1143071079
 		},
 		"$(ui.tests)/out/sample_date_entry_3.svg" : 
 		{
-			"scale_2" : 841531122
+			"scale_2" : 2824828634
 		},
 		"$(ui.tests)/out/sample_msg_dialog_3.svg" : 
 		{
-			"scale_2" : 947294820
+			"scale_2" : 758584211
 		},
 		"$(ui.tests)/out/sample_msg_dialog_4.svg" : 
 		{
-			"scale_2" : 3262123773
+			"scale_2" : 2471058164
 		},
 		"$(ui.tests)/out/sample_msg_dialog_5.svg" : 
 		{
-			"scale_2" : 2698915894
+			"scale_2" : 1312991998
 		},
 		"$(ui.tests)/out/button22_1.svg" : 
 		{
@@ -6203,18 +6203,18 @@
 		},
 		"$(ui.tests)/out/sample_dir_dialog_1.svg" : 
 		{
-			"scale_2" : 1970100812
+			"scale_2" : 391234531
 		},
 		"$(ui.tests)/out/sample_file_dialog_1.svg" : 
 		{
-			"scale_2" : 2085834281
+			"scale_2" : 183309022
 		},
 		"$(ui.tests)/out/sample_color_picker_1.svg" : 
 		{
-			"scale_2" : 1179188108
+			"scale_2" : 1301592274
 		},
 		"$(ui.tests)/out/sample_color_picker_2.svg" : 
 		{
-			"scale_2" : 2276568508
+			"scale_2" : 2476850098
 		}
 	}

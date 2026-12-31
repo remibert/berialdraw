@@ -3,11 +3,11 @@
 using namespace berialdraw;
 
 // Declaration of the SampleTabView class, with one labeled widget on each tab.
-class SampleTabView : public Dialog
+class SampleTabView : public SampleScreen
 {
 public:
 	SampleTabView() :
-		Dialog()                                             // Initializes the dialog and its content area
+		SampleScreen()                                             // Initializes the dialog and its content area
 	{
 		Column * content = new Column(m_content);            // Creates a column for the tab view
 		content->margin(8);                                  // Adds spacing around the tab view

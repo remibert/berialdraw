@@ -3,12 +3,12 @@
 using namespace berialdraw; // Uses the berialdraw namespace to simplify calls to classes and functions
 
 // Declaration of the SampleRow class, representing a simple user interface with buttons and a label
-class SampleRow : public Dialog
+class SampleRow : public SampleScreen
 {
 public:
 	// Constructor initializes the SampleRow 
 	SampleRow() :
-		Dialog()  // Initializes m_window as the main application window
+		SampleScreen()  // Initializes m_window as the main application window
 	{
 		ScrollView * scroll = dynamic_cast<ScrollView*>(m_content);
 		scroll->scroll_direction(ScrollDirection::SCROLL_HORIZONTAL); // Set the scroll view in horizontal mode

@@ -3,7 +3,7 @@
 using namespace berialdraw; // Uses the berialdraw namespace to simplify calls to classes and functions
 
 // Declaration of the SampleWindow class, representing four draggable windows
-class SampleWindow : public Dialog
+class SampleWindow : public SampleScreen
 {
 public:
 	/** Constructor initializes three overlapping windows and one bottom-aligned window. */
@@ -74,6 +74,15 @@ public:
 	}
 
 protected:
+	// Raise the sample's floating windows after the full-screen sample page is shown.
+	void on_screen_shown() override
+	{
+		for (uint32_t index = 0; index < 4; index++)
+		{
+			m_windows[index].front();
+		}
+	}
+
 	// Increment all overlapping window labels once per timer period.
 	void on_timer(Widget * widget, const TimerEvent & event)
 	{

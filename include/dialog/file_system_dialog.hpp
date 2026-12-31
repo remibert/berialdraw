@@ -1,5 +1,4 @@
 #pragma once
-#include "dialog/dialog_base.hpp"
 namespace berialdraw
 {
 	class Checkbox;

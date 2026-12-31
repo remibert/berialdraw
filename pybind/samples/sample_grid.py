@@ -1,9 +1,9 @@
 """Python port of samples/sample_grid.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleGrid(Dialog):
+class SampleGrid(SampleScreen):
 	"""Simple user interface with a grid of buttons"""
 
 	def __init__(self):

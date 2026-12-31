@@ -1,9 +1,9 @@
 """Python port of samples/sample_tableview.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleTableView(Dialog):
+class SampleTableView(SampleScreen):
 	"""Simple user interface with a table view"""
 
 	def __init__(self):

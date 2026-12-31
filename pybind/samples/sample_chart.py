@@ -1,9 +1,9 @@
 """Python port of samples/sample_chart.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleLineChart(Dialog):
+class SampleLineChart(SampleScreen):
 	"""Line chart that grows each time a month is added"""
 
 	def __init__(self):
@@ -39,7 +39,7 @@ class SampleLineChart(Dialog):
 		self.oslo.add((index * 5) % 12 - 4)
 
 
-class SampleBarChart(Dialog):
+class SampleBarChart(SampleScreen):
 	"""Grouped bar chart"""
 
 	def __init__(self):
@@ -70,7 +70,7 @@ class SampleBarChart(Dialog):
 		self.chart = chart                                   # Keeps the chart alive with the dialog
 
 
-class SamplePieChart(Dialog):
+class SamplePieChart(SampleScreen):
 	"""Pie chart with percentages"""
 
 	def __init__(self):

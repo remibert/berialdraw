@@ -6,10 +6,10 @@ not exposed in pyberialdraw, so the graduation repetition is done here with
 an explicit Python loop instead.
 """
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleSpeedometer(Dialog):
+class SampleSpeedometer(SampleScreen):
 	"""Speedometer UI component that displays speed with a sliding control"""
 
 	def __init__(self):

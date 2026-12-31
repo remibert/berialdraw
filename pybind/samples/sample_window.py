@@ -1,9 +1,9 @@
 """Python port of samples/sample_window.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleWindow(Dialog):
+class SampleWindow(SampleScreen):
 	"""Simple interface demonstrating overlapping top-level windows."""
 
 	def __init__(self):
@@ -78,6 +78,11 @@ class SampleWindow(Dialog):
 			self.counters[index] += event.elapsed_ticks
 			label.text = str(self.counters[index])
 
+	def _on_screen_shown(self):
+		# Keep the independent top-level demo windows above the full-screen sample page.
+		for window in (self.window1, self.window2, self.window3, self.bottom_window):
+			window.front()
+
 	def _on_window_click(self, widget, _event):
 		window = widget.root                                   # Gets the clicked top-level window
 		window.front()                                         # Moves the clicked window to the foreground
@@ -113,15 +118,14 @@ class SampleWindow(Dialog):
 			self.drag_window = None
 			self.drag_started = False
 
-	def _on_menu_quit(self, widget, event):
-		if isinstance(widget, Button):
-			# These extra top-level windows aren't cleaned up by Dialog.exec()
-			self.timer.stop()
-			UIManager.desktop().remove(self.window1)
-			UIManager.desktop().remove(self.window2)
-			UIManager.desktop().remove(self.window3)
-			UIManager.desktop().remove(self.bottom_window)
-		super()._on_menu_quit(widget, event)
+	def _on_screen_closed(self):
+		# These extra top-level windows are not children of the navigated sample screen.
+		self.timer.stop()
+		UIManager.desktop().remove(self.window1)
+		UIManager.desktop().remove(self.window2)
+		UIManager.desktop().remove(self.window3)
+		UIManager.desktop().remove(self.bottom_window)
+		super()._on_screen_closed()
 
 
 def sample_window(widget, event):

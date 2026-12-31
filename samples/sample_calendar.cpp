@@ -3,12 +3,12 @@
 using namespace berialdraw;
 
 // Declaration of the SampleCalendar class, demonstrating calendar selection and date-change events.
-class SampleCalendar : public Dialog
+class SampleCalendar : public SampleScreen
 {
 public:
 	// Constructor initializes the Calendar sample dialog.
 	SampleCalendar() :
-		Dialog()
+		SampleScreen()
 	{
 		Column * content = new Column(m_content);                           // Stack the instructions, date preview, and calendar.
 		content->margin(16);                                                // Add spacing around the sample content.

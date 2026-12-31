@@ -3,12 +3,12 @@
 using namespace berialdraw; // Uses the berialdraw namespace to simplify calls to classes and functions
 
 // Declaration of the SamplePopup class, representing a counter controlled by a popup menu
-class SamplePopup : public Dialog
+class SamplePopup : public SampleScreen
 {
 public:
 	// Constructor initializes the SamplePopup
 	SamplePopup() :
-		Dialog() // Initializes m_window as the main application window
+		SampleScreen() // Initializes m_window as the main application window
 	{
 		Column * column = new Column(m_content);                    // Creates a content column within the scroll view
 
@@ -39,7 +39,7 @@ public:
 	void on_dialog_click(Widget * widget, const ClickEvent & evt)
 	{
 		Button * button = dynamic_cast<Button*>(widget);             // Checks whether the click hit a button
-		bool is_back_button = button && widget->parent() == m_header; // Identifies the dialog's Back button
+		bool is_back_button = button && widget == m_screen.back_button(); // Identifies the shared screen Back button
 		if (is_back_button == false && m_popup->contains(widget) == false)
 		{
 			m_popup->open_at(evt.position());                        // Opens the popup at the click position

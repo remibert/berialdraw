@@ -5,13 +5,13 @@ using namespace berialdraw; // Uses the berialdraw namespace to simplify calls t
 #define PROGRESS_BAR_ID 123
 #define PALETTE_NAME_ID 124
 // Declaration of the SampleTheme class, representing a palette selection
-class SampleTheme : public Dialog
+class SampleTheme : public SampleScreen
 {
 public:
 	/** Constructor initializes the SampleTheme .
 	 * Sets up two separate windows with different layouts and properties. */
 	SampleTheme() :
-		Dialog()    // Initializes the base Dialog
+		SampleScreen()    // Initializes the base SampleScreen
 	{
 		Column * column = new Column(m_content);                  // Creates a content row within the scroll view
 

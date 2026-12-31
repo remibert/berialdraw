@@ -1,6 +1,4 @@
 #pragma once
-#include "dialog/overlay_base.hpp"
-#include "event/touch_event.hpp"
 namespace berialdraw
 {
 	class Button;

@@ -1,9 +1,9 @@
 """Python port of samples/sample_icon.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleIcon(Dialog):
+class SampleIcon(SampleScreen):
 	"""Simple user interface with icons and a label"""
 
 	def __init__(self):

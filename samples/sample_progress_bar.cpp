@@ -3,12 +3,12 @@
 using namespace berialdraw; // Uses the berialdraw namespace to simplify calls to classes and functions
 
 // Declaration of the SampleProgressBar class, representing a simple user interface with progress_bars and a label
-class SampleProgressBar : public Dialog
+class SampleProgressBar : public SampleScreen
 {
 public:
 	// Constructor initializes the SampleProgressBar 
 	SampleProgressBar() :
-		Dialog()  // Initializes m_window as the main application window
+		SampleScreen()  // Initializes m_window as the main application window
 	{
 		Column * main_layout = new Column(m_content);              // Creates a content column within the scroll view
 		ProgressBar * progress_bar;                                // Pointer for progress bar creation

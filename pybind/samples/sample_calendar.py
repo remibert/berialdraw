@@ -1,9 +1,9 @@
 """Python port of samples/sample_calendar.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleCalendar(Dialog):
+class SampleCalendar(SampleScreen):
     """Demonstrate the Calendar widget and its date-change event"""
 
     def __init__(self):

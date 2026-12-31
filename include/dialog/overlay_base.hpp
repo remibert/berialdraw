@@ -1,5 +1,4 @@
 #pragma once
-#include "widget/window.hpp"
 namespace berialdraw
 {
 	/** Shared ownership, visibility and modality for top-level overlays. */

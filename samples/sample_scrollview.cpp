@@ -3,14 +3,14 @@
 using namespace berialdraw; // Uses the berialdraw namespace to simplify calls to classes and functions
 
 // Declaration of the SampleScrollView class, representing a simple user interface with buttons and a scroll_view
-class SampleScrollView : public Dialog
+class SampleScrollView : public SampleScreen
 {
 public:
 	// Constructor initializes the SampleScrollView 
 	SampleScrollView() :
-		Dialog()  // Initializes m_window as the main application window
+		SampleScreen()  // Initializes m_window as the main application window
 	{
-		delete m_content;                                                       // Remove scroll view created in Dialog class
+		delete m_content;                                                       // Remove scroll view created in SampleScreen class
 		m_content = new Column(m_main_layout);                                  // Creates a content column within the scroll view
 
 		Label * label = new Label(m_content);                                   // Creates a label

@@ -3,12 +3,12 @@
 using namespace berialdraw;
 
 // Demonstrate editable date fields with configurable formats and calendar popups.
-class SampleDateEntry : public Dialog
+class SampleDateEntry : public SampleScreen
 {
 public:
 	// Create date entries in day-first and year-first formats.
 	SampleDateEntry() :
-		Dialog()
+		SampleScreen()
 	{
 		Column * content = new Column(m_content);
 		content->margin(16);

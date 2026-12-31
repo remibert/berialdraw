@@ -20,6 +20,7 @@ namespace berialdraw
 		Window::test_shadows(false);
 
 		//ColorPicker::test();
+		test_dialog();
 		// test_samples();
 
 		test_widget();
@@ -107,6 +108,7 @@ namespace berialdraw
 			MemoryLeakLog
 			done = true;
 			MenuDialog::test();
+			Navigator::test();
 			MenuDialogBase::test();
 			DialogBase::test();
 			TextInputDialog::test();

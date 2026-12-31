@@ -1,26 +1,18 @@
 #pragma once
-#include "dialog/overlay_base.hpp"
 namespace berialdraw
 {
-	class Button;
-	class ClickEvent;
-	class Column;
-	class KeyEvent;
-	class Label;
-	class Pane;
-
-	/** Shared full-screen navigation shell for menu-style overlays. */
-	class MenuDialogBase : public OverlayBase
+	/** Compatibility base for menu dialogs using the shared screen shell. */
+	class MenuDialogBase : public ScreenBase
 	{
 	public:
-		/** Destroy the menu shell. */
-		virtual ~MenuDialogBase();
+		/** Destroy the menu dialog shell. */
+		~MenuDialogBase() override;
 
 		/** Open the menu when its owner and shared shell are available. */
 		bool show() override;
 
 		/** Return to the previous menu page, or close the menu at its root. */
-		virtual void navigate_back();
+		void navigate_back() override;
 
 		/** Set or return the menu title. */
 		void title(const String& text);
@@ -36,32 +28,11 @@ namespace berialdraw
 #endif
 
 	protected:
-		/** Create a full-screen menu shell using the named content style. */
+		/** Create a menu dialog using the shared screen shell. */
 		MenuDialogBase(Window* owner, const char* classname, const char* title_id);
-
-		/** Fill the screen with the menu panel while visible. */
-		void place() override;
 
 		/** Return whether all shared menu-shell controls were created. */
 		bool menu_shell_ready() const;
-
-		/** Translate a message using the active UI language. */
-		String translate(const char* message_id) const;
-
-		Pane* m_panel = nullptr;
-		Pane* m_header = nullptr;
-		Button* m_back_button = nullptr;
-		Label* m_title = nullptr;
-		Column* m_content = nullptr;
-
-		static constexpr Dim PANEL_ID = 7201;
-		static constexpr Dim HEADER_ID = 7203;
-		static constexpr Dim BACK_BUTTON_ID = 7205;
-		static constexpr Dim TITLE_ID = 7206;
-		static constexpr Dim CONTENT_ID = 7207;
-
-		void on_key(Widget* widget, const KeyEvent& event);
-		void on_back_click(Widget* widget, const ClickEvent& event);
 	/// @endcond
 	};
 }

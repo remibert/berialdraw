@@ -4,12 +4,12 @@
 using namespace berialdraw; // Uses the berialdraw namespace to simplify calls to classes and functions
 
 // Declaration of the SamplePane class, representing a simple user interface with buttons and a pane
-class SamplePane : public Dialog
+class SamplePane : public SampleScreen
 {
 public:
 	// Constructor initializes the SamplePane 
 	SamplePane() :
-		Dialog()  // Initializes m_window as the main application window
+		SampleScreen()  // Initializes m_window as the main application window
 	{
 		{
 			Pane * pane = new Pane(m_content);                // Creates a pane container within the scroll view

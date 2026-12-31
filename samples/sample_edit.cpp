@@ -3,12 +3,12 @@
 using namespace berialdraw; // Uses the berialdraw namespace to simplify calls to classes and functions
 
 // Declaration of the SampleEdit class, representing a simple user interface with buttons and a edit
-class SampleEdit : public Dialog
+class SampleEdit : public SampleScreen
 {
 public:
 	// Constructor initializes the SampleEdit 
 	SampleEdit() :
-		Dialog()  // Initializes m_window as the main application window
+		SampleScreen()  // Initializes m_window as the main application window
 	{
 		// Creates a content column within the scroll view
 		Column * column = new Column(m_content);

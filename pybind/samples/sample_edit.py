@@ -1,9 +1,9 @@
 """Python port of samples/sample_edit.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleEdit(Dialog):
+class SampleEdit(SampleScreen):
 	"""Simple user interface with buttons and an edit"""
 
 	def __init__(self):

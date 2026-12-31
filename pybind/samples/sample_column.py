@@ -1,9 +1,9 @@
 """Python port of samples/sample_column.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleColumn(Dialog):
+class SampleColumn(SampleScreen):
 	"""Simple user interface with a column of buttons"""
 
 	def __init__(self):

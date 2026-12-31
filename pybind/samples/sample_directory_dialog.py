@@ -1,9 +1,9 @@
 """Python port of samples/sample_directory_dialog.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleDirectoryDialog(Dialog):
+class SampleDirectoryDialog(SampleScreen):
 	"""Simple interface that opens a directory picker."""
 
 	def __init__(self):

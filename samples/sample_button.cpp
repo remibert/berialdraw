@@ -3,12 +3,12 @@
 using namespace berialdraw; // Uses the berialdraw namespace to simplify calls to classes and functions
 
 // Declaration of the SampleButton class, representing a simple user interface with buttons and a label
-class SampleButton : public Dialog
+class SampleButton : public SampleScreen
 {
 public:
 	// Constructor initializes the SampleButton 
 	SampleButton() :
-		Dialog() // Initializes m_window as the main application window
+		SampleScreen() // Initializes m_window as the main application window
 	{
 		Column * column = new Column(m_content);                  // Creates a content column within the scroll view
 

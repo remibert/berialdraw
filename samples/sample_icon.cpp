@@ -3,12 +3,12 @@
 using namespace berialdraw; // Uses the berialdraw namespace to simplify calls to classes and functions
 
 // Declaration of the SampleIcon class, representing a simple user interface with icons and a label
-class SampleIcon : public Dialog
+class SampleIcon : public SampleScreen
 {
 public:
 	// Constructor initializes the SampleIcon 
 	SampleIcon() :
-		Dialog()  // Initializes m_window as the main application window
+		SampleScreen()  // Initializes m_window as the main application window
 	{
 		m_row = new Row(m_content);                               // Creates a row layout within the scroll view
 		m_row->flow(true);                                        // Enables flow layout for automatic positioning of elements

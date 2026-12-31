@@ -1,9 +1,9 @@
 """Python sample for TextInputDialog."""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleEntryDialog(Dialog):
+class SampleEntryDialog(SampleScreen):
 	"""Show a text-entry dialog and display its result."""
 
 	def __init__(self):

@@ -1,9 +1,9 @@
 """Python port of samples/sample_popup.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SamplePopup(Dialog):
+class SamplePopup(SampleScreen):
 	"""Open a popup at the click position to change a counter"""
 
 	def __init__(self):

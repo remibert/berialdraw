@@ -1,9 +1,9 @@
 """Python port of samples/sample_switch.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleSwitch(Dialog):
+class SampleSwitch(SampleScreen):
 	"""Simple user interface with switches, radios, checkbox and a label"""
 
 	def __init__(self):

@@ -2,11 +2,11 @@
 
 using namespace berialdraw;
 
-class SampleCombo : public Dialog                                      // Date-selection example built with Combo widgets.
+class SampleCombo : public SampleScreen                                      // Date-selection example built with Combo widgets.
 {
 public:
 	SampleCombo() :
-		Dialog()                                                       // Initialize the base dialog.
+		SampleScreen()                                                       // Initialize the base dialog.
 	{
 		Column * content = new Column(m_content);                      // Stack the fields and preview vertically.
 		content->margin(16);                                           // Add space around the sample content.

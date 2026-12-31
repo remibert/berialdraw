@@ -1,9 +1,9 @@
 """Python sample for MessageBoxDialog."""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleMessageDialog(Dialog):
+class SampleMessageDialog(SampleScreen):
 	"""Show a confirmation message and display its response."""
 
 	def __init__(self):

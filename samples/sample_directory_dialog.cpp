@@ -2,11 +2,11 @@
 
 using namespace berialdraw;
 
-class SampleDirectoryDialog : public Dialog
+class SampleDirectoryDialog : public SampleScreen
 {
 public:
 	SampleDirectoryDialog() :
-		Dialog(ContentMode::PLAIN),
+		SampleScreen(ContentMode::PLAIN),
 		m_directory_dialog(&m_window)
 	{
 		Column* content = new Column(m_content);

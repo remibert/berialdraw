@@ -1,9 +1,9 @@
 """Python sample for the combo-like ColorPicker and reusable ColorSelector."""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleColorPicker(Dialog):
+class SampleColorPicker(SampleScreen):
 	"""Demonstrate the popup picker and embedded selector surfaces."""
 
 	def __init__(self):

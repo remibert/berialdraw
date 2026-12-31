@@ -1,9 +1,9 @@
 """Python port of samples/sample_gradient.cpp"""
 from pyberialdraw import *
-from samples.dialog import Dialog
+from samples.sample_screen import SampleScreen
 
 
-class SampleGradient(Dialog):
+class SampleGradient(SampleScreen):
 	"""Interactively adjust gradient endpoint colors and HSL lightness."""
 	START_HUE_SLIDER = 8101
 	STOP_HUE_SLIDER = 8102

@@ -2,11 +2,11 @@
 
 using namespace berialdraw;
 
-class SampleColorPicker : public Dialog
+class SampleColorPicker : public SampleScreen
 {
 public:
 	SampleColorPicker() :
-		Dialog()
+		SampleScreen()
 	{
 		Column* content = new Column(m_content);
 		content->margin(16);

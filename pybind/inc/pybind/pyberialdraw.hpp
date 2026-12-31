@@ -628,8 +628,10 @@ void bind_desktop(pybind11::module_& m);
 void bind_timer(pybind11::module_& m);
 void bind_uimanager(pybind11::module_& m);
 
-// Dialog bindings
+// SampleScreen bindings
 void bind_overlay_base(pybind11::module_& m);
+void bind_screen_base(pybind11::module_& m);
+void bind_navigator(pybind11::module_& m);
 void bind_menu_dialog_base(pybind11::module_& m);
 void bind_menu_dialog(pybind11::module_& m);
 void bind_menu_dialog_event(pybind11::module_& m);
