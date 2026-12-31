@@ -174,6 +174,32 @@ void ColorSelector::test2()
 	assert(receiver.count == 3);
 	assert(receiver.color == selector.color());
 	assert(receiver.selection == false);
+	auto click_gradient = [](Pane* gradient, Slider* slider, uint32_t numerator, uint32_t denominator)
+	{
+		const Area& area = gradient->foreclip();
+		Coord x = area.x() + (Coord)(((uint64_t)area.width_q6() * numerator / denominator + 32) >> 6);
+		Coord y = area.y() + (Coord)(area.height_q6() >> 7);
+		int64_t offset = ((int64_t)x << 6) - area.x_q6();
+		int64_t width = area.width_q6();
+		int32_t expected = slider->min_value() +
+			(int32_t)((offset * (slider->max_value() - slider->min_value())) / width);
+		UIManager::notifier()->click(x, y, gradient);
+		UIManager::notifier()->dispatch();
+		return expected;
+	};
+	int32_t clicked_hue = click_gradient(selector.m_hue_gradient, selector.m_hue_slider, 1, 4);
+	assert(selector.hue() == (uint32_t)clicked_hue);
+	assert(selector.m_hue_slider->value() == clicked_hue);
+	int32_t clicked_saturation = click_gradient(selector.m_saturation_gradient,
+		selector.m_saturation_slider, 3, 4);
+	assert(selector.saturation() == (uint32_t)clicked_saturation);
+	assert(selector.m_saturation_slider->value() == clicked_saturation);
+	int32_t clicked_lightness = click_gradient(selector.m_lightness_gradient,
+		selector.m_lightness_slider, 1, 3);
+	assert(selector.lightness() == (uint32_t)clicked_lightness);
+	assert(selector.m_lightness_slider->value() == clicked_lightness);
+	assert(receiver.color == selector.color());
+	assert(receiver.selection == false);
 	UIManager::desktop()->dispatch("$(ui.tests)/out/color_selector2.svg");
 
 	Json serialized;
@@ -185,7 +211,7 @@ void ColorSelector::test2()
 	KeyEvent enter((wchar_t)ReservedKey::KEY_ENTER, KeyEvent::KEY_DOWN);
 	selector.on_key(nullptr, enter);
 	UIManager::notifier()->dispatch();
-	assert(receiver.count == 4);
+	assert(receiver.count == 7);
 	assert(receiver.color == selector.color());
 	assert(receiver.selection);
 }

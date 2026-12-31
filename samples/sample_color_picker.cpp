@@ -28,10 +28,6 @@ private:
 		{
 			update_value(m_picker_value, event.color());
 		}
-		else if (widget == m_selector)
-		{
-			update_value(m_selector_value, event.color());
-		}
 	}
 
 	void update_value(Label* label, uint32_t color)
@@ -40,9 +36,7 @@ private:
 	}
 
 	ColorPicker* m_picker = nullptr;
-	ColorSelector* m_selector = nullptr;
 	Label* m_picker_value = nullptr;
-	Label* m_selector_value = nullptr;
 };
 
 // Open the ColorPicker and reusable ColorSelector sample.

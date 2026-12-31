@@ -39,6 +39,7 @@ ColorPicker::ColorPicker(Widget* parent) :
 	UIManager::styles()->apply(this, (PaddingStyle*)this);
 	bind(this, &ColorPicker::on_key);
 	UIManager::styles()->apply_widget_layout(this);
+	m_preview = dynamic_cast<Pane*>(search(PREVIEW_ID));
 	Widget* child = children();
 	while (child && m_button == nullptr)
 	{
@@ -190,6 +191,10 @@ void ColorPicker::update_display()
 	String hex;
 	hex.print("%06X", (unsigned int)(m_color & 0x00FFFFFF));
 	text(hex);
+	if (m_preview)
+	{
+		m_preview->color(m_color);
+	}
 }
 
 // Reserve space for the separate dropdown icon button.
@@ -197,6 +202,10 @@ Size ColorPicker::content_size()
 {
 	Size result = Edit::content_size();
 	result.width_q6(result.width_q6() + (BUTTON_WIDTH << 6));
+	if (m_preview)
+	{
+		result.width_q6(result.width_q6() + ((PREVIEW_SIZE + PREVIEW_GAP) << 6));
+	}
 	return result;
 }
 
@@ -210,6 +219,34 @@ void ColorPicker::place(const Area& area, bool in_layout)
 		button_width_q6 = m_contentclip.width_q6();
 	}
 	m_contentclip.width_q6(m_contentclip.width_q6() - button_width_q6);
+	if (m_preview)
+	{
+		Dim preview_slot_q6 = (PREVIEW_SIZE + PREVIEW_GAP) << 6;
+		if (preview_slot_q6 > m_contentclip.width_q6())
+		{
+			preview_slot_q6 = m_contentclip.width_q6();
+		}
+		Dim preview_width_q6 = PREVIEW_SIZE << 6;
+		if (preview_width_q6 > preview_slot_q6)
+		{
+			preview_width_q6 = preview_slot_q6;
+		}
+		Dim preview_height_q6 = PREVIEW_SIZE << 6;
+		if (preview_height_q6 > m_contentclip.height_q6())
+		{
+			preview_height_q6 = m_contentclip.height_q6();
+		}
+		if (preview_height_q6 > m_foreclip.height_q6())
+		{
+			preview_height_q6 = m_foreclip.height_q6();
+		}
+		Coord preview_x = m_contentclip.x_q6() - m_foreclip.x_q6();
+		Coord preview_y = (Coord)((m_foreclip.height_q6() - preview_height_q6) / 2);
+		m_preview->position_q6(preview_x, preview_y);
+		m_preview->size_q6(preview_width_q6, preview_height_q6);
+		m_contentclip.x_q6(m_contentclip.x_q6() + (Coord)preview_slot_q6);
+		m_contentclip.width_q6(m_contentclip.width_q6() - preview_slot_q6);
+	}
 	if (m_contentclip.width_q6() > m_text_size.width_q6())
 	{
 		m_contentclip.width_q6(m_text_size.width_q6());
@@ -265,7 +302,14 @@ void ColorPicker::on_button_click(Widget* widget, const ClickEvent& event)
 	}
 	else
 	{
-		open();
+		if (open())
+		{
+			Window* window = dynamic_cast<Window*>(root());
+			if (window)
+			{
+				window->focus_to(this);
+			}
+		}
 	}
 }
 
@@ -277,6 +321,10 @@ void ColorPicker::on_text_changed(const String& previous_text)
 	if (parse_color_value(input(), m_color, parsed) && parsed != m_color)
 	{
 		m_color = parsed;
+		if (m_preview)
+		{
+			m_preview->color(m_color);
+		}
 		if (m_selector)
 		{
 			m_selector->color(m_color);

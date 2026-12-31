@@ -11,8 +11,11 @@ void ColorPicker::test1()
 	owner.size(480, 480);
 	ColorPicker picker(&owner);
 	assert(picker.mask() == "%06X");
+	assert(picker.m_preview != nullptr);
+	assert(picker.m_preview->color() == Color::WHITE);
 	picker.text("123456");
 	assert(picker.color() == 0xFF123456);
+	assert(picker.m_preview->color() == 0xFF123456);
 	picker.text("12345");
 	assert(picker.color() == 0xFF123456);
 	picker.text("12G456");
@@ -22,9 +25,12 @@ void ColorPicker::test1()
 	picker.text("123456");
 	picker.color(0xFF123456);
 	assert(picker.color() == 0xFF123456);
+	picker.color(0x7FABCDEF);
+	assert(picker.m_preview->color() == 0x7FABCDEF);
+	picker.color(0xFF123456);
 	Size edit_size = picker.Edit::content_size();
 	Size picker_size = picker.content_size();
-	assert(picker_size.width_q6() == edit_size.width_q6() + (28 << 6));
+	assert(picker_size.width_q6() == edit_size.width_q6() + ((28 + 16 + 4) << 6));
 	Area placement_area(0, 0, 480, 480);
 	picker.position(10, 10);
 	picker.size(200, 200);
@@ -63,6 +69,7 @@ void ColorPicker::test1()
 	picker.m_selector->lightness(0);
 	UIManager::notifier()->dispatch();
 	assert(picker.color() != 0xFF123456);
+	assert(picker.m_preview->color() == picker.color());
 	assert(picker.m_selector->hue() == 210);
 	assert(picker.m_selector->saturation() == 80);
 	assert(picker.m_selector->lightness() == 0);
@@ -80,6 +87,7 @@ void ColorPicker::test1()
 	ClickEvent button_click(Point(), picker.m_button);
 	picker.on_button_click(picker.m_button, button_click);
 	assert(picker.is_open());
+	assert(picker.focused());
 	picker.on_button_click(picker.m_button, button_click);
 	assert(picker.is_open() == false);
 	KeyEvent alt_down((wchar_t)ReservedKey::KEY_DOWN, KeyEvent::KEY_DOWN, KeyEvent::MODIFIER_ALT);

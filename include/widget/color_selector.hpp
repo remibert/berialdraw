@@ -51,6 +51,7 @@ namespace berialdraw
 		void on_hue_slide(Widget* widget, const SlideEvent& event);
 		void on_saturation_slide(Widget* widget, const SlideEvent& event);
 		void on_lightness_slide(Widget* widget, const SlideEvent& event);
+		void on_gradient_click(Widget* widget, const ClickEvent& event);
 		void on_palette_click(Widget* widget, const ClickEvent& event);
 		void on_hex_changed(Widget* widget, const TextEvent& event);
 		void on_key(Widget* widget, const KeyEvent& event);

@@ -103,6 +103,18 @@ void ColorSelector::initialize_controls()
 		m_lightness_slider = dynamic_cast<Slider*>(search(LIGHTNESS_SLIDER_ID));
 		m_hex_edit = dynamic_cast<Edit*>(search(HEX_EDIT_ID));
 		Label* hex_label = dynamic_cast<Label*>(search(HEX_LABEL_ID));
+		if (m_hue_gradient)
+		{
+			m_hue_gradient->bind(this, &ColorSelector::on_gradient_click);
+		}
+		if (m_saturation_gradient)
+		{
+			m_saturation_gradient->bind(this, &ColorSelector::on_gradient_click);
+		}
+		if (m_lightness_gradient)
+		{
+			m_lightness_gradient->bind(this, &ColorSelector::on_gradient_click);
+		}
 		if (hex_label)
 		{
 			Language* language = UIManager::language();
@@ -301,6 +313,57 @@ void ColorSelector::on_lightness_slide(Widget* widget, const SlideEvent& event)
 	(void)widget;
 	m_lightness = (uint32_t)event.value();
 	update_from_hsl(true);
+}
+
+// Set the matching HSL slider from a click along its gradient.
+void ColorSelector::on_gradient_click(Widget* widget, const ClickEvent& event)
+{
+	Pane* gradient = nullptr;
+	Slider* slider = nullptr;
+	if (widget == m_hue_gradient)
+	{
+		gradient = m_hue_gradient;
+		slider = m_hue_slider;
+	}
+	else if (widget == m_saturation_gradient)
+	{
+		gradient = m_saturation_gradient;
+		slider = m_saturation_slider;
+	}
+	else if (widget == m_lightness_gradient)
+	{
+		gradient = m_lightness_gradient;
+		slider = m_lightness_slider;
+	}
+
+	if (gradient && slider && gradient->foreclip().width_q6() > 0)
+	{
+		int64_t offset = (int64_t)event.position().x_q6() - gradient->foreclip().x_q6();
+		int64_t width = gradient->foreclip().width_q6();
+		if (offset < 0)
+		{
+			offset = 0;
+		}
+		else if (offset > width)
+		{
+			offset = width;
+		}
+		int32_t range = slider->max_value() - slider->min_value();
+		int32_t value = slider->min_value() + (int32_t)((offset * range) / width);
+		SlideEvent slide(value, slider);
+		if (slider == m_hue_slider)
+		{
+			on_hue_slide(slider, slide);
+		}
+		else if (slider == m_saturation_slider)
+		{
+			on_saturation_slide(slider, slide);
+		}
+		else
+		{
+			on_lightness_slide(slider, slide);
+		}
+	}
 }
 
 // Select white, a theme color or black from the quick palette.

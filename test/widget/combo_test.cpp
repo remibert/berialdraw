@@ -131,6 +131,7 @@ void Combo::test1()
 	ClickEvent button_click(Point(), combo->m_button);
 	combo->on_button_click(combo->m_button, button_click);
 	assert(combo->is_open());
+	assert(combo->focused());
 	combo->select(0);
 	assert(combo->m_list->select_previous() == 0);
 	assert(combo->selected_index() == 0);

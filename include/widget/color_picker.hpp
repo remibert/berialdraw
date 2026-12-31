@@ -5,6 +5,7 @@ namespace berialdraw
 {
 	class Button;
 	class ColorSelector;
+	class Pane;
 	class Popup;
 	class ColorEvent;
 	class ClickEvent;
@@ -43,12 +44,16 @@ namespace berialdraw
 		Widget* hovered(const Region& parent_region, const Point& position) override;
 
 		uint32_t m_color = Color::WHITE;
+		Pane* m_preview = nullptr;
 		Button* m_button = nullptr;
 		Popup* m_popup = nullptr;
 		ColorSelector* m_selector = nullptr;
 
 		static constexpr Dim BUTTON_ID = 1;
+		static constexpr Dim PREVIEW_ID = 2;
 		static constexpr Dim SELECTOR_ID = 2;
 		static constexpr Dim BUTTON_WIDTH = 28;
+		static constexpr Dim PREVIEW_SIZE = 16;
+		static constexpr Dim PREVIEW_GAP = 4;
 	};
 }

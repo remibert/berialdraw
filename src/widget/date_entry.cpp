@@ -249,7 +249,14 @@ void DateEntry::on_button_click(Widget * widget, const ClickEvent & event)
 	}
 	else
 	{
-		open();
+		if (open())
+		{
+			Window * window = dynamic_cast<Window*>(root());
+			if (window)
+			{
+				window->focus_to(this);
+			}
+		}
 	}
 }
 

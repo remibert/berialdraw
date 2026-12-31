@@ -167,6 +167,7 @@ void DateEntry::test3()
 	ClickEvent click(Point(), entry);
 	entry->on_button_click(entry, click);
 	assert(entry->is_open());
+	assert(entry->focused());
 	entry->on_button_click(entry, click);
 	assert(entry->is_open() == false);
 
