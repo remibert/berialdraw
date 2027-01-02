@@ -162,6 +162,11 @@ namespace berialdraw
 		FILE_DIALOG_SELECTION_COLOR        = 0x00000079, ///< Selected file row background color
 		FILE_DIALOG_SELECTED_TEXT_COLOR    = 0x0000007A, ///< Selected file row text color
 		WINDOW_SHADOW_COLOR                = 0x0000007B, ///< Window shadow and lower-right border color
+		ROLLER_COLOR                        = 0x0000007C, ///< Roller wheel background color
+		ROLLER_TEXT_COLOR                   = 0x0000007D, ///< Unselected Roller text color
+		ROLLER_BORDER_COLOR                 = 0x0000007E, ///< Roller border and separator color
+		ROLLER_SELECTED_COLOR               = 0x0000007F, ///< Selected Roller band background color
+		ROLLER_SELECTED_TEXT_COLOR          = 0x00000080, ///< Selected Roller text color
 		FILE_DIALOG_OVERLAY_COLOR          = DIALOG_OVERLAY_COLOR,
 		FILE_DIALOG_PANEL_COLOR            = DIALOG_PANEL_COLOR,
 		FILE_DIALOG_PANEL_BORDER_COLOR     = DIALOG_PANEL_BORDER_COLOR,

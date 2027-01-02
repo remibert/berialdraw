@@ -38,6 +38,7 @@ static const MenuBinding menu_bindings[] =
 	{"PieChart",    "$(ui.icons)/filter_vintage.icn",     Color::PALETTE_SLATE,    sample_pie_chart   },
 	{"Popup",       "$(ui.icons)/more_vert.icn",          Color::PALETTE_RED,      sample_popup       },
 	{"ProgressBar", "$(ui.icons)/sliders.icn",            Color::PALETTE_ORANGE,   sample_progress_bar},
+	{"Roller",      "$(ui.icons)/schedule.icn",           Color::PALETTE_ROSEWOOD, sample_roller      },
 	{"Row",         "$(ui.icons)/calendar_view_week.icn", Color::PALETTE_YELLOW,   sample_row         },
 	{"ScrollView",  "$(ui.icons)/scrollable_header.icn",  Color::PALETTE_LIME,     sample_scroll_view },
 	{"Separator",   "$(ui.icons)/remove.icn",             Color::PALETTE_AZURE,    sample_separator   },

@@ -15,7 +15,7 @@ int main(int argc, char* args[])
 	UIManager::init(new DeviceScreen("Samples BerialDraw"), SCREEN_WIDTH, SCREEN_HEIGHT, Framebuf::ARGB8888, ZOOM, "../resources;./resources;zip://resources.zip/resources", WindowMode::RESIZABLE);
 
 	// Starts the user event logger, useful if you want to script user interface tests
-	// UIManager::notifier()->log();
+	UIManager::notifier()->log();
 	// UIManager::device()->position(1400+480+480+300,1100);;
 
 	// Execute menu with all samples

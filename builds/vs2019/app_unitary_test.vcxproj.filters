@@ -195,6 +195,9 @@
     <ClCompile Include="..\..\test\widget\combo_test.cpp">
       <Filter>test\widget</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\test\widget\roller_test.cpp">
+      <Filter>test\widget</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\test\widget\entry_test.cpp">
       <Filter>test\widget</Filter>
     </ClCompile>

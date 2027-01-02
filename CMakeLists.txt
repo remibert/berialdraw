@@ -65,6 +65,7 @@ endif()
 set(SRCS_LIB
 	src/widget/edit.cpp
 	src/widget/combo.cpp
+	src/widget/roller.cpp
 	src/widget/desktop.cpp
 	src/widget/grid.cpp
 	src/widget/cells.cpp
@@ -133,6 +134,7 @@ set(SRCS_LIB
 	src/styles/common_style.cpp
 	src/styles/edit_style.cpp
 	src/styles/combo_style.cpp
+	src/styles/roller_style.cpp
 	src/styles/switch_style.cpp
 	src/styles/radio_style.cpp
 	src/styles/checkbox_style.cpp

@@ -57,6 +57,7 @@ PYBIND11_MODULE(pyberialdraw, m) {
     bind_progress_bar_style(m);
     bind_edit_style(m);
     bind_combo_style(m);
+    bind_roller_style(m);
     bind_pie_style(m);
     bind_scroll_view_style(m);
     bind_scrollbar_style(m);
@@ -144,6 +145,7 @@ PYBIND11_MODULE(pyberialdraw, m) {
     bind_entry(m);
     bind_edit(m);
     bind_combo(m);
+    bind_roller(m);
     bind_slider(m);
     bind_progress_bar(m);
     bind_row(m);

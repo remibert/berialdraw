@@ -554,6 +554,22 @@ void Notifier::wheel(Coord lines, const Point & position)
 			}
 			ancestor = ancestor->parent();
 		}
+
+		// Deliver wheel input to explicit custom scroll handlers when no container claimed it.
+		if (handled == false && hovered)
+		{
+			for (uint32_t index = 0; index < m_callbacks.size(); index++)
+			{
+				Callable* callback = m_callbacks[index];
+				if (callback && callback->type() == ScrollEvent::type_id() && callback->widget() == hovered)
+				{
+					Point shift(0, lines);
+					push_event(new ScrollEvent(shift, hovered));
+					handled = true;
+					break;
+				}
+			}
+		}
 	}
 }
 
@@ -985,7 +1001,7 @@ const char * Notifier::next_step_script()
 			JsonIterator evt(arr[m_json_index++]);
 
 			// String s = evt.serialize();
-			// bd_printf("%s\n",s.c_str());
+			// bd_printf("%s\n",s.c_str()); // BERTHO
 			if (evt["type"] == "snapshot")
 			{
 				snapshot(evt["filename"]);

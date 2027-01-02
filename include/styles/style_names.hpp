@@ -41,6 +41,13 @@ namespace berialdraw
 		static constexpr char COMBO_BUTTON_WIDTH[] = "button_width";
 		static constexpr char COMBO_MAX_POPUP_HEIGHT[] = "max_popup_height";
 
+		// Roller style
+		static constexpr char ROLLER_WHEEL_COLOR[] = "wheel_color";
+		static constexpr char ROLLER_TEXT_COLOR[] = "text_color";
+		static constexpr char ROLLER_SELECTED_COLOR[] = "selected_color";
+		static constexpr char ROLLER_SELECTED_TEXT_COLOR[] = "selected_text_color";
+		static constexpr char ROLLER_POPUP_CLOSE_DELAY[] = "popup_close_delay";
+
 		// Common style
 		static constexpr char COMMON_COLOR[] = "color";
 		static constexpr char COMMON_LINEAR_GRADIENT[] = "linear_gradient";
@@ -347,6 +354,7 @@ namespace berialdraw
 		static constexpr char TYPE_PICTURE[] = "picture";
 		static constexpr char TYPE_PROGRESS_BAR[] = "progress_bar";
 		static constexpr char TYPE_RADIO[] = "radio";
+		static constexpr char TYPE_ROLLER[] = "roller";
 		static constexpr char TYPE_ROW[] = "row";
 		static constexpr char TYPE_SCROLL_VIEW[] = "scroll_view";
 		static constexpr char TYPE_SEPARATOR[] = "separator";

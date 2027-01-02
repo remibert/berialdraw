@@ -425,6 +425,7 @@ template bool Styles::apply<PictureStyle>(Widget* widget, PictureStyle* properti
 template bool Styles::apply<ListItemStyle>(Widget* widget, ListItemStyle* properties);
 template bool Styles::apply<ListStyle>(Widget* widget, ListStyle* properties);
 template bool Styles::apply<ComboStyle>(Widget* widget, ComboStyle* properties);
+template bool Styles::apply<RollerStyle>(Widget* widget, RollerStyle* properties);
 template bool Styles::apply<PaddingStyle>(Widget* widget, PaddingStyle* properties);
 template bool Styles::apply<CalendarStyle>(Widget* widget, CalendarStyle* properties);
 

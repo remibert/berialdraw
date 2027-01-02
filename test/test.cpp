@@ -46,6 +46,7 @@ namespace berialdraw
 			Checkbox::test();
 			Column::test();
 			Combo::test();
+			Roller::test();
 			Edit::test();
 			Grid::test();
 			Icon::test();

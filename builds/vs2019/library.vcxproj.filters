@@ -1183,6 +1183,9 @@
     <ClCompile Include="..\..\src\widget\combo.cpp">
       <Filter>berialdraw\widget</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\widget\roller.cpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\styles\grid_style.cpp">
       <Filter>berialdraw\styles</Filter>
     </ClCompile>
@@ -1226,6 +1229,9 @@
       <Filter>berialdraw\styles</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\styles\combo_style.cpp">
+      <Filter>berialdraw\styles</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\styles\roller_style.cpp">
       <Filter>berialdraw\styles</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\styles\list_selection_mode.cpp">
@@ -2463,6 +2469,9 @@
     <ClInclude Include="..\..\include\widget\combo.hpp">
       <Filter>berialdraw\widget</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\widget\roller.hpp">
+      <Filter>berialdraw\widget</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\styles\table_view_style.hpp">
       <Filter>berialdraw\styles</Filter>
     </ClInclude>
@@ -2524,6 +2533,9 @@
       <Filter>berialdraw\styles</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\styles\combo_style.hpp">
+      <Filter>berialdraw\styles</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\styles\roller_style.hpp">
       <Filter>berialdraw\styles</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\styles\list_selection_mode.hpp">

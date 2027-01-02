@@ -114,6 +114,7 @@ public:
 @property (nonatomic, assign) BOOL appStarted;
 @property (nonatomic, assign) CGFloat scrollWheelRemainder;
 @property (nonatomic, strong) id globalEventMonitor;
+@property (nonatomic, strong) id localEventMonitor;
 - (void)updateBuffer:(uint8_t*)buffer width:(Dim)width height:(Dim)height;
 - (BOOL)performKeyEquivalent:(NSEvent *)event;
 - (void)keyDown:(NSEvent *)event;
@@ -122,6 +123,7 @@ public:
 - (KeyEvent::Modifier)getModifierFromEvent:(NSEvent*)event;
 // Private helper methods
 - (berialdraw::Point)getMousePositionFromEvent:(NSEvent *)event;
+- (berialdraw::Point)getMousePositionFromScreenLocation:(NSPoint)screenLocation;
 - (void)sendMouseEventWithType:(int)touchType position:(berialdraw::Point)position
 	modifier:(berialdraw::KeyEvent::Modifier)modifier;
 - (void)sendKeyEventWithKey:(wchar_t)key keyEventType:(int)keyEventType modifier:(berialdraw::KeyEvent::Modifier)modifier;
@@ -385,7 +387,6 @@ public:
 // Helper method: Extract mouse position from event and convert to buffer coordinates
 - (berialdraw::Point)getMousePositionFromEvent:(NSEvent *)event
 {
-	// Convert event location to view coordinates
 	NSPoint location = [self convertPoint:event.locationInWindow fromView:nil];
 	location.y = self.bounds.size.height - location.y;
 
@@ -398,6 +399,24 @@ public:
 	position.adapt_scale();
 
 	return position;
+}
+
+// Convert a global screen location into this view's buffer coordinates, even outside its bounds.
+- (berialdraw::Point)getMousePositionFromScreenLocation:(NSPoint)screenLocation
+{
+	berialdraw::Point result;
+	NSWindow* window = [self window];
+	if (window)
+	{
+		NSPoint windowLocation = [window convertPointFromScreen:screenLocation];
+		NSPoint viewLocation = [self convertPoint:windowLocation fromView:nil];
+		viewLocation.y = self.bounds.size.height - viewLocation.y;
+		float scaleX = (float)self.bufferWidth / self.bounds.size.width;
+		float scaleY = (float)self.bufferHeight / self.bounds.size.height;
+		result.set(viewLocation.x * scaleX, viewLocation.y * scaleY);
+		result.adapt_scale();
+	}
+	return result;
 }
 
 // Helper method: Send a mouse/touch event to the notifier
@@ -423,32 +442,52 @@ public:
 {
 	// Stop any existing monitor first
 	[self stopGlobalMouseTracking];
+
+	// Capture drags anywhere in this application and prevent tracking from ending at the view edge.
+	self.localEventMonitor = [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskLeftMouseDragged | NSEventMaskLeftMouseUp
+		handler:^NSEvent*(NSEvent* event)
+		{
+			if (self.mouseDown && self.device)
+			{
+				NSPoint screenLocation = [NSEvent mouseLocation];
+				berialdraw::Point position = [self getMousePositionFromScreenLocation:screenLocation];
+				if (event.type == NSEventTypeLeftMouseUp)
+				{
+					self.mouseDown = NO;
+					[self sendMouseEventWithType:TouchEvent::TOUCH_UP position:position
+						modifier:[self getModifierFromEvent:event]];
+					[self stopGlobalMouseTracking];
+				}
+				else
+				{
+					[self sendMouseEventWithType:TouchEvent::TOUCH_MOVE position:position
+						modifier:[self getModifierFromEvent:event]];
+				}
+				return nil;
+			}
+			return event;
+		}];
 	
-	// Create a global event monitor for mouse moved events
-	self.globalEventMonitor = [NSEvent addGlobalMonitorForEventsMatchingMask:NSEventMaskMouseMoved | NSEventMaskLeftMouseDragged
+	// Capture drag movement after the pointer leaves this application window.
+	self.globalEventMonitor = [NSEvent addGlobalMonitorForEventsMatchingMask:NSEventMaskMouseMoved |
+		NSEventMaskLeftMouseDragged | NSEventMaskLeftMouseUp
 		handler:^(NSEvent *event) 
 		{
 			@autoreleasepool
 			{
 				if (self.mouseDown && self.device && UIManager::notifier())
 				{
-					// Get mouse position in window coordinates
-					NSWindow *window = [self window];
-					if (window)
+					NSPoint screenLocation = [NSEvent mouseLocation];
+					berialdraw::Point position = [self getMousePositionFromScreenLocation:screenLocation];
+					if (event.type == NSEventTypeLeftMouseUp)
 					{
-						NSPoint screenLocation = [NSEvent mouseLocation];
-						NSPoint windowLocation = [window convertPointFromScreen:screenLocation];
-						NSPoint viewLocation = [self convertPoint:windowLocation fromView:nil];
-						
-						// Convert to buffer coordinates
-						viewLocation.y = self.bounds.size.height - viewLocation.y;
-						float scaleX = (float)self.bufferWidth / self.bounds.size.width;
-						float scaleY = (float)self.bufferHeight / self.bounds.size.height;
-						
-						berialdraw::Point position(viewLocation.x * scaleX, viewLocation.y * scaleY);
-						position.adapt_scale();
-						
-						// Send touch move event
+						self.mouseDown = NO;
+						[self sendMouseEventWithType:TouchEvent::TOUCH_UP position:position
+							modifier:[self getModifierFromEvent:event]];
+						[self stopGlobalMouseTracking];
+					}
+					else
+					{
 						[self sendMouseEventWithType:TouchEvent::TOUCH_MOVE position:position
 							modifier:[self getModifierFromEvent:event]];
 					}
@@ -460,6 +499,11 @@ public:
 // Stop global mouse tracking
 - (void)stopGlobalMouseTracking
 {
+	if (self.localEventMonitor)
+	{
+		[NSEvent removeMonitor:self.localEventMonitor];
+		self.localEventMonitor = nil;
+	}
 	if (self.globalEventMonitor)
 	{
 		[NSEvent removeMonitor:self.globalEventMonitor];
