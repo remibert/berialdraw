@@ -67,6 +67,12 @@ namespace berialdraw
 #ifdef _DEBUG
 		static void test();
 		static void test1();
+		static void test2();
+		static void test3();
+		static void test4();
+		static void test5();
+		static void test6();
+		static void test7();
 #endif
 
 	protected:
@@ -84,6 +90,7 @@ namespace berialdraw
 
 	private:
 		friend class RollerWheel;
+		void ensure_value_button();
 		void set_button_text();
 		void preview_select(int index);
 

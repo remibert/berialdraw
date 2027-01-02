@@ -452,7 +452,13 @@ Roller::Roller(Widget* parent) :
 	UIManager::styles()->apply_widget_layout(this);
 	bind(this, &Roller::on_key);
 	bind(this, &Roller::on_touch);
+	ensure_value_button();
+	bind(this, &Roller::on_button_click);
+}
 
+// Find the layout button or create a default field when the layout has none.
+void Roller::ensure_value_button()
+{
 	Widget* child = children();
 	while (child && m_value_button == nullptr)
 	{
@@ -481,7 +487,6 @@ Roller::Roller(Widget* parent) :
 		m_value_button->bind(this, &Roller::on_button_click);
 		m_value_button->bind(this, &Roller::on_touch);
 	}
-	bind(this, &Roller::on_button_click);
 }
 
 // Close and destroy the transient popup owned by this roller.
@@ -654,8 +659,7 @@ size_t Roller::count() const
 // Return an option by index, or an empty string when the index is invalid.
 const String& Roller::at(int index) const
 {
-	static const String empty;
-	const String* result = &empty;
+	const String* result = &String::empty;
 	int normalized = index < 0 ? (int)m_options.size() + index : index;
 	if (normalized >= 0 && normalized < (int)m_options.size())
 	{
@@ -701,9 +705,8 @@ void Roller::preview_select(int index)
 // Return the displayed selected option text.
 const String& Roller::value() const
 {
-	static const String empty;
 	const String& result = m_selected_index >= 0 && m_selected_index < (int)m_options.size() ?
-		m_options[m_selected_index] : empty;
+		m_options[m_selected_index] : String::empty;
 	return result;
 }
 
@@ -931,3 +934,4 @@ void Roller::on_popup_close_timer(Widget* widget, const TimerEvent& event)
 		close();
 	}
 }
+

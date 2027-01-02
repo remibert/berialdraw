@@ -11,6 +11,8 @@ using namespace berialdraw;
 namespace
 {
 	constexpr CGFloat BUFFER_PIXELS_PER_POINT = 2.0;
+	constexpr uint32_t COCOA_MAINTENANCE_INTERVAL_MS = 250;
+	constexpr uint32_t COCOA_PENDING_WORK_INTERVAL_MS = 16;
 }
 
 // macOS Key Code Constants (from Carbon/HIToolbox)
@@ -79,6 +81,7 @@ public:
 	WindowState   m_window_state = WindowState::NORMAL;
 	String        m_title;
 	bool          m_app_initialized;
+	bool          m_idle_wait_optimization = true;
 
 	DeviceCocoaImpl(const char* title, Dim width, Dim height, Coord x, Coord y);
 	~DeviceCocoaImpl();
@@ -840,12 +843,6 @@ bool berialdraw::DeviceCocoaImpl::initialize_app()
 			[NSApp finishLaunching];
 			[NSApp activateIgnoringOtherApps:YES];
 
-			// Polling loop with 1 ms sleeps: opt out of App Nap and timer coalescing
-			static id activity = [[NSProcessInfo processInfo]
-				beginActivityWithOptions:(NSActivityUserInitiated | NSActivityLatencyCritical)
-				reason:@"BerialDraw interactive UI"];
-			(void)activity;
-
 			m_app_initialized = true;
 			result = true;
 		}
@@ -1035,7 +1032,7 @@ void berialdraw::DeviceCocoaImpl::quit()
 	}
 }
 
-// Process all available events without blocking, or sleep if none available
+// Wait briefly for native events, then process queued events and due timers.
 bool berialdraw::DeviceCocoaImpl::dispatch(bool blocking)
 {
 	bool result = false;
@@ -1062,22 +1059,41 @@ bool berialdraw::DeviceCocoaImpl::dispatch(bool blocking)
 
 	@try
 	{
-		uint32_t count = 0;
 		bool has_more_events = true;
+		// Callbacks run after the refresh, so pending work waits one frame at most, never the idle timeout.
+		bool work_pending = UIManager::is_initialized() &&
+			(UIManager::invalidator()->is_dirty() || UIManager::notifier()->has_pending_events());
+		bool wait_for_event = blocking && m_idle_wait_optimization;
         
-		// Process all available events in a non-blocking manner
+		// Wait for one native event or the next maintenance/timer deadline, then drain queued events.
 		while (has_more_events)
 		{
 			@autoreleasepool
 			{
+				NSDate* deadline = [NSDate distantPast];
+				if (wait_for_event)
+				{
+					uint32_t wait_ms = work_pending ? COCOA_PENDING_WORK_INTERVAL_MS : COCOA_MAINTENANCE_INTERVAL_MS;
+					TimerManager* timer_manager = UIManager::timer_manager();
+					if (timer_manager)
+					{
+						uint32_t timer_wait_ms = timer_manager->milliseconds_until_next_timer();
+						if (timer_wait_ms < wait_ms)
+						{
+							wait_ms = timer_wait_ms;
+						}
+					}
+					deadline = [NSDate dateWithTimeIntervalSinceNow:(NSTimeInterval)wait_ms / 1000.0];
+				}
+				wait_for_event = false;
+
 				NSEvent* event = [NSApp nextEventMatchingMask:NSEventMaskAny
-										untilDate:[NSDate distantPast]  // Non-blocking
+									untilDate:deadline
 										inMode:NSDefaultRunLoopMode
 										dequeue:YES];
 
 				if (event)
 				{
-					count++;
 					[NSApp sendEvent:event];
 				}
 				else
@@ -1102,12 +1118,6 @@ bool berialdraw::DeviceCocoaImpl::dispatch(bool blocking)
 			{
 				UIManager::clipboard()->sync_from_system();
 			}
-		}
-
-		// If no events were processed and blocking is requested, sleep briefly
-		if (count == 0 && blocking)
-		{
-			sleep_us(1000); // 1ms pause to avoid busy-waiting
 		}
 
 		// Return whether the application loop should continue
@@ -1376,6 +1386,16 @@ bool DeviceCocoa::dispatch(bool blocking)
 	refresh();
 	blit();
 	return m_impl->dispatch(blocking);
+}
+
+bool DeviceCocoa::idle_wait_optimization() const
+{
+	return m_impl->m_idle_wait_optimization;
+}
+
+void DeviceCocoa::idle_wait_optimization(bool enabled)
+{
+	m_impl->m_idle_wait_optimization = enabled;
 }
 
 // Main event loop

@@ -61,6 +61,26 @@ uint32_t TimerManagerBase::stop_all()
 	return count;
 }
 
+// Return the time remaining until the earliest active timer deadline.
+uint32_t TimerManagerBase::milliseconds_until_next_timer() const
+{
+	uint32_t result = UINT32_MAX;
+	if (m_timers.size() > 0)
+	{
+		uint64_t now = SystemTime::get_time_ms();
+		for (uint32_t index = 0; index < m_timers.size(); index++)
+		{
+			uint64_t remaining = m_timers[index].deadline_ms > now ?
+				m_timers[index].deadline_ms - now : 0;
+			if (remaining < result)
+			{
+				result = (uint32_t)remaining;
+			}
+		}
+	}
+	return result;
+}
+
 // Schedule a new timer
 uint32_t TimerManagerBase::schedule(uint32_t delay_ms, bool recurring, Widget* widget)
 {

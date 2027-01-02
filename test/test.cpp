@@ -12,6 +12,7 @@ namespace berialdraw
 
 		MemoryLeakLog
 
+		UIManager::device()->idle_wait_optimization(false);
 		UIManager::styles()->style("pearl");
 		UIManager::colors()->appearance("light");
 		UIManager::colors()->palette(Color::PALETTE_LIME);
@@ -19,8 +20,9 @@ namespace berialdraw
 		// Disable window shadows for regular test snapshots.
 		Window::test_shadows(false);
 
-		//ColorPicker::test();
-		test_dialog();
+		// Roller::test();
+
+		// test_dialog();
 		// test_samples();
 
 		test_widget();
@@ -46,7 +48,6 @@ namespace berialdraw
 			Checkbox::test();
 			Column::test();
 			Combo::test();
-			Roller::test();
 			Edit::test();
 			Grid::test();
 			Icon::test();
@@ -59,6 +60,7 @@ namespace berialdraw
 			Picture::test();
 			ProgressBar::test();
 			Radio::test();
+			Roller::test();
 			Row::test();
 			ScrollView::test();
 			Separator::test();

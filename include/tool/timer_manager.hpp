@@ -34,6 +34,9 @@ namespace berialdraw
 		Platform-native implementations may do nothing here (events come via native callbacks).
 		Polling implementations check current time and push TimerEvents for expired timers. */
 		virtual void check_timers() = 0;
+
+		/** Return milliseconds until the next timer deadline, or UINT32_MAX when unavailable. */
+		virtual uint32_t milliseconds_until_next_timer() const { return UINT32_MAX; }
 	/** Create the appropriate TimerManager implementation for the given device
 	@param device The Device instance to detect platform type
 	@return A new TimerManager instance (caller must manage lifetime) */

@@ -57,6 +57,9 @@ namespace berialdraw
 		/** Dispatch all events stored */
 		void dispatch();
 
+		/** Indicate whether events are waiting to be dispatched */
+		bool has_pending_events() const { return m_events.size() > 0; }
+
 		/** Enumeration for different types of log events. */
 		enum LogEvent
 		{

@@ -24,6 +24,33 @@ public:
 	}
 };
 
+// Restore deadline-aware waiting while timer tests wait for their own deadlines.
+class TimerWaitOptimizationScope
+{
+public:
+	TimerWaitOptimizationScope() :
+		m_device(UIManager::device()),
+		m_previous_enabled(m_device ? m_device->idle_wait_optimization() : true)
+	{
+		if (m_device)
+		{
+			m_device->idle_wait_optimization(true);
+		}
+	}
+
+	~TimerWaitOptimizationScope()
+	{
+		if (m_device)
+		{
+			m_device->idle_wait_optimization(m_previous_enabled);
+		}
+	}
+
+private:
+	Device* m_device;
+	bool m_previous_enabled;
+};
+
 /// @endcond
 
 void Timer::test1()
@@ -45,6 +72,7 @@ void Timer::test1()
 	// Start timer
 	timer->start();
 	assert(timer->is_running());
+	assert(UIManager::timer_manager()->milliseconds_until_next_timer() <= timer->interval());
 	
 	// Render window
 	UIManager::desktop()->dispatch();
@@ -137,6 +165,8 @@ void Timer::test3()
 	// Stop timer
 	timer->stop();
 	assert(!timer->is_running());
+	// Drain any recurring event queued by the device at the end of the prior dispatch.
+	UIManager::notifier()->dispatch();
 	
 	uint32_t final_count = counter.m_count;
 	
@@ -210,6 +240,7 @@ void Timer::test()
 	{
 		MemoryLeakLog
 		done = true;
+		TimerWaitOptimizationScope timer_wait_optimization;
 		test4();
 		test3();
 		test2();

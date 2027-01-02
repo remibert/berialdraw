@@ -31,6 +31,9 @@ namespace berialdraw
 		@return Number of timers cancelled */
 		virtual uint32_t stop_all() override;
 
+		/** Return milliseconds until the next software timer deadline. */
+		virtual uint32_t milliseconds_until_next_timer() const override;
+
 	protected:
 /// @cond DOXYGEN_IGNORE
 		/** Timer record structure - common to all implementations */

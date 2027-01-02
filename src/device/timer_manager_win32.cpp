@@ -43,6 +43,7 @@ uint32_t TimerManagerWin32::schedule(uint32_t delay_ms, bool recurring, Widget* 
 	record.delay_ms = delay_ms;
 	record.recurring = recurring;
 	record.last_fire_ms = SystemTime::get_time_ms();
+	record.deadline_ms = record.last_fire_ms + delay_ms;
 	record.widget = widget;
 
 	m_timers.push_back(record);
@@ -108,6 +109,7 @@ bool TimerManagerWin32::on_timer_message(uint32_t timer_id)
 			// Push timer event
 			push_timer_event(m_timers[i].id, elapsed_ticks, m_timers[i].widget);
 			m_timers[i].last_fire_ms = now;
+			m_timers[i].deadline_ms = now + m_timers[i].delay_ms;
 
 			if (!m_timers[i].recurring)
 			{

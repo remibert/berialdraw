@@ -327,8 +327,8 @@ bool Desktop::dispatch(const char * snapshot)
 	UIManager::notifier()->dispatch();
 
 #if defined(_DEBUG) && defined(USE_COCOA_DEVICE)
-	// Get event from screen device
-	result = UIManager::device()->dispatch();
+	// Process any events that arrived during callbacks without blocking the next redraw.
+	UIManager::device()->dispatch(false);
 #endif
 
 	return result;

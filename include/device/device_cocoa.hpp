@@ -25,6 +25,12 @@ namespace berialdraw
 		@return True if an event was dispatched, false otherwise */
 		virtual bool dispatch(bool blocking = true) override;
 
+		/** Get whether adaptive idle waiting is enabled. */
+		bool idle_wait_optimization() const override;
+
+		/** Enable or disable adaptive idle waiting. */
+		void idle_wait_optimization(bool enabled) override;
+
 		/** Enter the main event loop */
 		virtual void mainloop() override;
 
