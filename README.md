@@ -41,6 +41,8 @@ Click on the image to see the source code that produces this screen, example cod
 [<img src="test/snapshot/ref/sample_window_1.svg"    width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_window.cpp)
 [<img src="test/snapshot/ref/sample_calendar_1.svg"  width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_calendar.cpp)
 [<img src="test/snapshot/ref/sample_combo_1.svg"     width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_combo.cpp)
+[<img src="test/snapshot/ref/sample_roller_1.svg"    width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_roller.cpp)
+[<img src="test/snapshot/ref/sample_timer_1.svg"     width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_timer.cpp)
 [<img src="test/snapshot/ref/sample_date_entry_1.svg" width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_date_entry.cpp)
 [<img src="test/snapshot/ref/sample_color_picker_1.svg" width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_color_picker.cpp)
 [<img src="test/snapshot/ref/sample_color_picker_2.svg" width="200" height="200" style="margin-right: 10px;box-shadow: 10px 10px 15px rgba(0, 0, 0, 0.3);">](samples/sample_color_picker.cpp)

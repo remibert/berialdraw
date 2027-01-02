@@ -991,7 +991,7 @@
 		},
 		"$(ui.tests)/out/button10_2.svg" : 
 		{
-			"scale_2" : 2655653619,
+			"scale_2" : 2061384953,
 			"scale_1" : 1442561197
 		},
 		"$(ui.tests)/out/button9_1.svg" : 
@@ -4066,7 +4066,7 @@
 		},
 		"$(ui.tests)/out/sample_icon_list_1.svg" : 
 		{
-			"scale_2" : 2095057725,
+			"scale_2" : 1924305761,
 			"scale_1" : 1971304011
 		},
 		"$(ui.tests)/out/sample_buton_1.svg" : 
@@ -6216,5 +6216,25 @@
 		"$(ui.tests)/out/sample_color_picker_2.svg" : 
 		{
 			"scale_2" : 2476850098
+		},
+		"$(ui.tests)/out/roller3_1.svg" : 
+		{
+			"scale_2" : 1111009600
+		},
+		"$(ui.tests)/out/roller3_2.svg" : 
+		{
+			"scale_2" : 1940030546
+		},
+		"$(ui.tests)/out/roller1.svg" : 
+		{
+			"scale_2" : 383988717
+		},
+		"$(ui.tests)/out/sample_timer_1.svg" : 
+		{
+			"scale_2" : 1158356351
+		},
+		"$(ui.tests)/out/sample_roller_1.svg" : 
+		{
+			"scale_2" : 1131458947
 		}
 	}

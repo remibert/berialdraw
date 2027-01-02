@@ -30,7 +30,9 @@ from samples.sample_tableview import sample_tableview
 from samples.sample_treegrid import sample_treegrid
 from samples.sample_treefile import sample_treefile
 from samples.sample_picture import sample_picture
+from samples.sample_roller import sample_roller
 from samples.sample_combo import sample_combo
+from samples.sample_timer import sample_timer
 from samples.sample_date_entry import sample_date_entry
 from samples.sample_color_picker import sample_color_picker
 from samples.sample_list import sample_list
@@ -48,7 +50,7 @@ menu_bindings = [
 	("Column",      "$(ui.icons)/table_rows_narrow.icn",  Color.PALETTE_GREEN,    sample_column),
 	("Combo",       "$(ui.icons)/sort.icn",               Color.PALETTE_JADE,     sample_combo),
 	("DateEntry",   "$(ui.icons)/calendar_month.icn",     Color.PALETTE_BLUE,     sample_date_entry),
-	("ColorPicker", "$(ui.icons)/filter_vintage.icn",     Color.PALETTE_FUSHIA,   sample_color_picker),
+	("ColorPicker", "$(ui.icons)/palette.icn",            Color.PALETTE_FUSHIA,   sample_color_picker),
 	("DirDialog",   "$(ui.icons)/folder_open.icn",        Color.PALETTE_BLUE,     sample_directory_dialog),
 	("Edit",        "$(ui.icons)/text_fields_alt.icn",    Color.PALETTE_CYAN,     sample_edit),
 	("EntryDlg",    "$(ui.icons)/text_fields_alt.icn",    Color.PALETTE_PURPLE,   sample_entry_dialog),
@@ -66,6 +68,7 @@ menu_bindings = [
 	("PieChart",    "$(ui.icons)/filter_vintage.icn",     Color.PALETTE_SLATE,    sample_pie_chart),
 	("Popup",       "$(ui.icons)/more_vert.icn",          Color.PALETTE_RED,      sample_popup),
 	("ProgressBar", "$(ui.icons)/sliders.icn",            Color.PALETTE_ORANGE,   sample_progress_bar),
+	("Roller",      "$(ui.icons)/menu_open.icn",          Color.PALETTE_ROSEWOOD, sample_roller),
 	("Row",         "$(ui.icons)/calendar_view_week.icn", Color.PALETTE_YELLOW,   sample_row),
 	("ScrollView",  "$(ui.icons)/scrollable_header.icn",  Color.PALETTE_LIME,     sample_scroll_view),
 	("Separator",   "$(ui.icons)/remove.icn",             Color.PALETTE_AZURE,    sample_separator),
@@ -75,6 +78,7 @@ menu_bindings = [
 	("Switch",      "$(ui.icons)/toggle_on.icn",          Color.PALETTE_JADE,     sample_switch),
 	("TableView",   "$(ui.icons)/grid_on.icn",            Color.PALETTE_BLUE,     sample_tableview),
 	("TabView",     "$(ui.icons)/tab_group.icn",          Color.PALETTE_VIOLET,   sample_tab_view),
+	("Timer",       "$(ui.icons)/timer.icn",              Color.PALETTE_CYAN,     sample_timer),
 	("TreeFile",    "$(ui.icons)/folder_open.icn",        Color.PALETTE_PURPLE,   sample_treefile),
 	("TreeGrid",    "$(ui.icons)/account_tree.icn",       Color.PALETTE_INDIGO,   sample_treegrid),
 	("Window",      "$(ui.icons)/select_window.icn",      Color.PALETTE_CYAN,     sample_window),

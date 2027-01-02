@@ -91,6 +91,9 @@ void sample_combo(berialdraw::Widget * widget, const berialdraw::ClickEvent & ev
 // Sample function to show the Roller widget.
 void sample_roller(berialdraw::Widget * widget, const berialdraw::ClickEvent & evt);
 
+// Sample function to show the Timer widget.
+void sample_timer(berialdraw::Widget * widget, const berialdraw::ClickEvent & evt);
+
 // Sample function to show Calendar widget
 void sample_calendar(berialdraw::Widget * widget, const berialdraw::ClickEvent & evt);
 

@@ -96,6 +96,9 @@
     <ClCompile Include="..\..\samples\sample_roller.cpp">
       <Filter>samples</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\samples\sample_timer.cpp">
+      <Filter>samples</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\samples\sample_chart.cpp">
       <Filter>samples</Filter>
     </ClCompile>

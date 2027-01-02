@@ -29,6 +29,7 @@ set(SRCS_SAMPLE
 	sample_picture.cpp
 	sample_combo.cpp
 	sample_roller.cpp
+	sample_timer.cpp
 	sample_calendar.cpp
 	sample_date_entry.cpp
 	sample_color_picker.cpp

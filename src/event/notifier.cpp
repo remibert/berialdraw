@@ -1001,7 +1001,7 @@ const char * Notifier::next_step_script()
 			JsonIterator evt(arr[m_json_index++]);
 
 			// String s = evt.serialize();
-			// bd_printf("%s\n",s.c_str()); // BERTHO
+			// bd_printf("%s\n",s.c_str()); // REMI
 			if (evt["type"] == "snapshot")
 			{
 				snapshot(evt["filename"]);
